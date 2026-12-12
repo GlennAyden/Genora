@@ -1,0 +1,4 @@
+interface:
+  display_name: "Genora · Academic Writing Workflow"
+  short_description: "Outline, audit, dan revisi dengan aturan internal"
+  default_prompt: "Gunakan $academic-writing-workflow untuk pekerjaan ini sesuai tahap dan cakupannya."

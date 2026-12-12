@@ -1,0 +1,2421 @@
+{
+  "domains": [
+    "Product",
+    "Experience",
+    "Engineering",
+    "Delivery",
+    "Validation",
+    "Operations"
+  ],
+  "standards": [
+    "Security & Privacy",
+    "Performance & Scalability",
+    "Quality & Maintainability",
+    "Documentation & Traceability",
+    "Risk & Compliance",
+    "Cost & Resource Efficiency"
+  ],
+  "items": [
+    {
+      "id": "P01-01",
+      "domain": "Product",
+      "group": "Visi dan riset",
+      "text": "Definisikan masalah dan dampaknya",
+      "standard": null
+    },
+    {
+      "id": "P01-02",
+      "domain": "Product",
+      "group": "Visi dan riset",
+      "text": "Tetapkan visi dan sasaran terukur",
+      "standard": null
+    },
+    {
+      "id": "P01-03",
+      "domain": "Product",
+      "group": "Visi dan riset",
+      "text": "Bandingkan pasar, kompetitor dan alternatif",
+      "standard": null
+    },
+    {
+      "id": "P01-04",
+      "domain": "Product",
+      "group": "Visi dan riset",
+      "text": "Catat metode riset dan sumber temuan",
+      "standard": null
+    },
+    {
+      "id": "P01-05",
+      "domain": "Product",
+      "group": "Visi dan riset",
+      "text": "Bedakan persona dan kebutuhan tiap segmen",
+      "standard": null
+    },
+    {
+      "id": "P01-06",
+      "domain": "Product",
+      "group": "Visi dan riset",
+      "text": "Uji proposisi nilai dengan pengguna",
+      "standard": null
+    },
+    {
+      "id": "P02-01",
+      "domain": "Product",
+      "group": "Bisnis dan metrik",
+      "text": "Petakan proses bisnis dan pemilik keputusan",
+      "standard": null
+    },
+    {
+      "id": "P02-02",
+      "domain": "Product",
+      "group": "Bisnis dan metrik",
+      "text": "Jelaskan model bisnis dan aliran pendapatan",
+      "standard": null
+    },
+    {
+      "id": "P02-03",
+      "domain": "Product",
+      "group": "Bisnis dan metrik",
+      "text": "Uji skenario harga, monetisasi dan pembatalan",
+      "standard": null
+    },
+    {
+      "id": "P02-04",
+      "domain": "Product",
+      "group": "Bisnis dan metrik",
+      "text": "Definisikan metrik keberhasilan, sumber dan periode",
+      "standard": null
+    },
+    {
+      "id": "P02-05",
+      "domain": "Product",
+      "group": "Bisnis dan metrik",
+      "text": "Petakan event analitik ke keputusan produk",
+      "standard": null
+    },
+    {
+      "id": "P02-06",
+      "domain": "Product",
+      "group": "Bisnis dan metrik",
+      "text": "Tentukan hipotesis, kelompok dan aturan berhenti eksperimen",
+      "standard": null
+    },
+    {
+      "id": "P03-01",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Batasi scope masuk dan keluar",
+      "standard": null
+    },
+    {
+      "id": "P03-02",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Pilih MVP dan prioritas fitur",
+      "standard": null
+    },
+    {
+      "id": "P03-03",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Daftarkan fungsi beserta ID REQ",
+      "standard": null
+    },
+    {
+      "id": "P03-04",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Tetapkan target nonfungsional terukur",
+      "standard": null
+    },
+    {
+      "id": "P03-05",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Rinci aturan bisnis beserta pengecualian",
+      "standard": null
+    },
+    {
+      "id": "P03-06",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Tulis user story dan manfaatnya",
+      "standard": null
+    },
+    {
+      "id": "P03-07",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Susun use case utama dan alternatif",
+      "standard": null
+    },
+    {
+      "id": "P03-08",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Uji edge case, duplikasi dan kegagalan",
+      "standard": null
+    },
+    {
+      "id": "P03-09",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Tentukan acceptance criteria yang dapat dibuktikan",
+      "standard": null
+    },
+    {
+      "id": "P03-10",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Dokumentasikan batasan dan asumsi",
+      "standard": null
+    },
+    {
+      "id": "P03-11",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Petakan dependensi dan kelayakan solusi",
+      "standard": null
+    },
+    {
+      "id": "P03-12",
+      "domain": "Product",
+      "group": "Persyaratan",
+      "text": "Hubungkan REQ ke desain, implementasi dan pengujian",
+      "standard": null
+    },
+    {
+      "id": "X04-01",
+      "domain": "Experience",
+      "group": "Arsitektur informasi",
+      "text": "Kelompokkan konten berdasarkan kebutuhan pengguna",
+      "standard": null
+    },
+    {
+      "id": "X04-02",
+      "domain": "Experience",
+      "group": "Arsitektur informasi",
+      "text": "Gambar sitemap dan hierarki",
+      "standard": null
+    },
+    {
+      "id": "X04-03",
+      "domain": "Experience",
+      "group": "Arsitektur informasi",
+      "text": "Petakan user journey dari awal hingga selesai",
+      "standard": null
+    },
+    {
+      "id": "X04-04",
+      "domain": "Experience",
+      "group": "Arsitektur informasi",
+      "text": "Susun user flow per peran",
+      "standard": null
+    },
+    {
+      "id": "X04-05",
+      "domain": "Experience",
+      "group": "Arsitektur informasi",
+      "text": "Rinci task flow untuk tiap tujuan",
+      "standard": null
+    },
+    {
+      "id": "X04-06",
+      "domain": "Experience",
+      "group": "Arsitektur informasi",
+      "text": "Hubungkan screen flow dan jalur kembali",
+      "standard": null
+    },
+    {
+      "id": "X04-07",
+      "domain": "Experience",
+      "group": "Arsitektur informasi",
+      "text": "Petakan layer, overlay, dialog dan toast",
+      "standard": null
+    },
+    {
+      "id": "X04-08",
+      "domain": "Experience",
+      "group": "Arsitektur informasi",
+      "text": "Buat wireframe dengan konten representatif",
+      "standard": null
+    },
+    {
+      "id": "X04-09",
+      "domain": "Experience",
+      "group": "Arsitektur informasi",
+      "text": "Hubungkan wireframe menjadi wireflow",
+      "standard": null
+    },
+    {
+      "id": "X05-01",
+      "domain": "Experience",
+      "group": "Interaksi dan UX",
+      "text": "Tentukan perilaku klik, sentuh dan keyboard",
+      "standard": null
+    },
+    {
+      "id": "X05-02",
+      "domain": "Experience",
+      "group": "Interaksi dan UX",
+      "text": "Uji kemudahan penyelesaian tugas",
+      "standard": null
+    },
+    {
+      "id": "X05-03",
+      "domain": "Experience",
+      "group": "Interaksi dan UX",
+      "text": "Ukur beban kognitif pada langkah rumit",
+      "standard": null
+    },
+    {
+      "id": "X05-04",
+      "domain": "Experience",
+      "group": "Interaksi dan UX",
+      "text": "Periksa diksi, instruksi, label dan UX writing",
+      "standard": null
+    },
+    {
+      "id": "X05-05",
+      "domain": "Experience",
+      "group": "Interaksi dan UX",
+      "text": "Cegah aksi keliru dan sediakan pemulihan",
+      "standard": null
+    },
+    {
+      "id": "X05-06",
+      "domain": "Experience",
+      "group": "Interaksi dan UX",
+      "text": "Tampilkan umpan balik untuk setiap tindakan",
+      "standard": null
+    },
+    {
+      "id": "X05-07",
+      "domain": "Experience",
+      "group": "Interaksi dan UX",
+      "text": "Periksa navigasi fokus, pembaca layar dan kontras",
+      "standard": null
+    },
+    {
+      "id": "X05-08",
+      "domain": "Experience",
+      "group": "Interaksi dan UX",
+      "text": "Petakan default, loading, empty dan sukses",
+      "standard": null
+    },
+    {
+      "id": "X05-09",
+      "domain": "Experience",
+      "group": "Interaksi dan UX",
+      "text": "Petakan gagal, offline, ditolak dan data parsial",
+      "standard": null
+    },
+    {
+      "id": "X05-10",
+      "domain": "Experience",
+      "group": "Interaksi dan UX",
+      "text": "Rancang validasi, hover, focus dan disabled",
+      "standard": null
+    },
+    {
+      "id": "X06-01",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Periksa hierarki visual dan prioritas aksi",
+      "standard": null
+    },
+    {
+      "id": "X06-02",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Uji layout dengan konten ekstrem",
+      "standard": null
+    },
+    {
+      "id": "X06-03",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Definisikan grid dan breakpoint",
+      "standard": null
+    },
+    {
+      "id": "X06-04",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Periksa tipografi dan keterbacaan",
+      "standard": null
+    },
+    {
+      "id": "X06-05",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Pastikan warna memiliki makna konsisten",
+      "standard": null
+    },
+    {
+      "id": "X06-06",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Gunakan skala spacing dan radius",
+      "standard": null
+    },
+    {
+      "id": "X06-07",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Beri ikon label yang dapat dikenali",
+      "standard": null
+    },
+    {
+      "id": "X06-08",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Dokumentasikan design tokens",
+      "standard": null
+    },
+    {
+      "id": "X06-09",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Tetapkan aturan design system dan versi",
+      "standard": null
+    },
+    {
+      "id": "X06-10",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Katalogkan varian komponen",
+      "standard": null
+    },
+    {
+      "id": "X06-11",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Periksa responsivitas desktop, tablet dan mobile",
+      "standard": null
+    },
+    {
+      "id": "X06-12",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Atur motion dan preferensi reduced motion",
+      "standard": null
+    },
+    {
+      "id": "X06-13",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Uji microinteractions",
+      "standard": null
+    },
+    {
+      "id": "X06-14",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Untuk desain baru bandingkan tiga alternatif radikal setelah peta",
+      "standard": null
+    },
+    {
+      "id": "X06-15",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Untuk revisi perbaiki arah yang sudah dipilih",
+      "standard": null
+    },
+    {
+      "id": "X06-16",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Uji prototipe dan catat keputusan",
+      "standard": null
+    },
+    {
+      "id": "X06-17",
+      "domain": "Experience",
+      "group": "Sistem desain",
+      "text": "Lengkapi design handoff dengan aset dan perilaku",
+      "standard": null
+    },
+    {
+      "id": "E07-01",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Petakan konteks dan batas sistem HLD",
+      "standard": null
+    },
+    {
+      "id": "E07-02",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Rinci kontrak modul dan dependensi LLD",
+      "standard": null
+    },
+    {
+      "id": "E07-03",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Jelaskan struktur internal dan pilihan stack",
+      "standard": null
+    },
+    {
+      "id": "E07-04",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Bandingkan monolit modular, layanan, serverless dan event-driven sesuai kebutuhan",
+      "standard": null
+    },
+    {
+      "id": "E07-05",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Jelaskan pilihan pola layered, clean atau hexagonal",
+      "standard": null
+    },
+    {
+      "id": "E07-06",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Pisahkan tanggung jawab tiap modul",
+      "standard": null
+    },
+    {
+      "id": "E07-07",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Modelkan entitas dan aturan domain",
+      "standard": null
+    },
+    {
+      "id": "E07-08",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Telusuri data flow serta urutan kejadian",
+      "standard": null
+    },
+    {
+      "id": "E07-09",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Petakan titik gagal tunggal dan toleransi gangguan",
+      "standard": null
+    },
+    {
+      "id": "E07-10",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Tetapkan target availability dan reliability",
+      "standard": null
+    },
+    {
+      "id": "E07-11",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Rancang jalur skalabilitas dan ekstensi",
+      "standard": null
+    },
+    {
+      "id": "E07-12",
+      "domain": "Engineering",
+      "group": "Arsitektur sistem",
+      "text": "Rekam alasan dan konsekuensi dalam ADR",
+      "standard": null
+    },
+    {
+      "id": "E08-01",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Pisahkan komponen dan tanggung jawabnya",
+      "standard": null
+    },
+    {
+      "id": "E08-02",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Petakan route, deep link dan guard",
+      "standard": null
+    },
+    {
+      "id": "E08-03",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Pisahkan state lokal dan global",
+      "standard": null
+    },
+    {
+      "id": "E08-04",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Atur server state dan sinkronisasi",
+      "standard": null
+    },
+    {
+      "id": "E08-05",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Tangani data fetching, pembatalan dan respons terlambat",
+      "standard": null
+    },
+    {
+      "id": "E08-06",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Tetapkan cache klien dan invalidasi",
+      "standard": null
+    },
+    {
+      "id": "E08-07",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Periksa formulir dan validasi input",
+      "standard": null
+    },
+    {
+      "id": "E08-08",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Uji login, sesi kedaluwarsa dan logout",
+      "standard": null
+    },
+    {
+      "id": "E08-09",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Tangani error dan pemulihan",
+      "standard": null
+    },
+    {
+      "id": "E08-10",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Tampilkan loading tanpa kehilangan konteks",
+      "standard": null
+    },
+    {
+      "id": "E08-11",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Pilih CSR, SSR, SSG atau hibrida sesuai halaman",
+      "standard": null
+    },
+    {
+      "id": "E08-12",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Evaluasi code splitting",
+      "standard": null
+    },
+    {
+      "id": "E08-13",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Ukur dampak lazy loading",
+      "standard": null
+    },
+    {
+      "id": "E08-14",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Uji kompatibilitas browser",
+      "standard": null
+    },
+    {
+      "id": "E08-15",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Periksa layout responsif dan keyboard",
+      "standard": null
+    },
+    {
+      "id": "E08-16",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Periksa i18n, zona waktu dan format lokal",
+      "standard": null
+    },
+    {
+      "id": "E08-17",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Periksa SEO, metadata dan indeksasi halaman publik",
+      "standard": null
+    },
+    {
+      "id": "E08-18",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Ukur performa web dan stabilitas layout",
+      "standard": null
+    },
+    {
+      "id": "E08-19",
+      "domain": "Engineering",
+      "group": "Frontend",
+      "text": "Uji mode offline dan sinkronisasi ulang",
+      "standard": null
+    },
+    {
+      "id": "E09-01",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Pisahkan logika bisnis dari transport",
+      "standard": null
+    },
+    {
+      "id": "E09-02",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Tetapkan layanan dan endpoint",
+      "standard": null
+    },
+    {
+      "id": "E09-03",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Validasi masukan di server",
+      "standard": null
+    },
+    {
+      "id": "E09-04",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Periksa autentikasi dan sesi",
+      "standard": null
+    },
+    {
+      "id": "E09-05",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Tegakkan otorisasi per objek",
+      "standard": null
+    },
+    {
+      "id": "E09-06",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Pisahkan service layer dan data access",
+      "standard": null
+    },
+    {
+      "id": "E09-07",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Tentukan batas transaksi dan rollback",
+      "standard": null
+    },
+    {
+      "id": "E09-08",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Kelola error tanpa membocorkan data",
+      "standard": null
+    },
+    {
+      "id": "E09-09",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Tetapkan siklus background jobs",
+      "standard": null
+    },
+    {
+      "id": "E09-10",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Uji jadwal dan zona waktu",
+      "standard": null
+    },
+    {
+      "id": "E09-11",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Kelola antrean, retry dan pesan gagal",
+      "standard": null
+    },
+    {
+      "id": "E09-12",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Atur cache dan konsistensi",
+      "standard": null
+    },
+    {
+      "id": "E09-13",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Uji concurrency dan race condition",
+      "standard": null
+    },
+    {
+      "id": "E09-14",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Pastikan idempotensi operasi berulang",
+      "standard": null
+    },
+    {
+      "id": "E09-15",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Batasi pemrosesan file sesuai tipe dan ukuran",
+      "standard": null
+    },
+    {
+      "id": "E09-16",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Uji pengiriman dan deduplikasi notifikasi",
+      "standard": null
+    },
+    {
+      "id": "E09-17",
+      "domain": "Engineering",
+      "group": "Backend",
+      "text": "Catat audit log untuk perubahan penting",
+      "standard": null
+    },
+    {
+      "id": "E10-01",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Modelkan data dan ERD",
+      "standard": null
+    },
+    {
+      "id": "E10-02",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Definisikan tipe serta skema",
+      "standard": null
+    },
+    {
+      "id": "E10-03",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Evaluasi normalisasi dan duplikasi",
+      "standard": null
+    },
+    {
+      "id": "E10-04",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Justifikasi denormalisasi berdasarkan beban",
+      "standard": null
+    },
+    {
+      "id": "E10-05",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Periksa integritas relasi dan constraints",
+      "standard": null
+    },
+    {
+      "id": "E10-06",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Ukur indeks berdasarkan kueri nyata",
+      "standard": null
+    },
+    {
+      "id": "E10-07",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Periksa rencana eksekusi kueri",
+      "standard": null
+    },
+    {
+      "id": "E10-08",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Uji isolasi transaksi dan konflik",
+      "standard": null
+    },
+    {
+      "id": "E10-09",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Siapkan migrasi kompatibel dan pemulihan",
+      "standard": null
+    },
+    {
+      "id": "E10-10",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Gunakan seed sintetis untuk pengujian",
+      "standard": null
+    },
+    {
+      "id": "E10-11",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Tentukan kebutuhan replikasi dan lag",
+      "standard": null
+    },
+    {
+      "id": "E10-12",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Evaluasi partisi dan distribusi data",
+      "standard": null
+    },
+    {
+      "id": "E10-13",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Tetapkan retensi dan siklus hidup",
+      "standard": null
+    },
+    {
+      "id": "E10-14",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Tentukan pemilik data dan tata kelola",
+      "standard": null
+    },
+    {
+      "id": "E10-15",
+      "domain": "Engineering",
+      "group": "Database",
+      "text": "Ukur kelengkapan, validitas dan konsistensi data",
+      "standard": null
+    },
+    {
+      "id": "E11-01",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Dokumentasikan kontrak API dan bentuk error",
+      "standard": null
+    },
+    {
+      "id": "E11-02",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Periksa kompatibilitas versi API",
+      "standard": null
+    },
+    {
+      "id": "E11-03",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Tentukan semantik REST dan status HTTP",
+      "standard": null
+    },
+    {
+      "id": "E11-04",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Batasi biaya kueri GraphQL",
+      "standard": null
+    },
+    {
+      "id": "E11-05",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Uji koneksi ulang WebSocket",
+      "standard": null
+    },
+    {
+      "id": "E11-06",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Uji kelanjutan event SSE",
+      "standard": null
+    },
+    {
+      "id": "E11-07",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Periksa kompatibilitas kontrak gRPC",
+      "standard": null
+    },
+    {
+      "id": "E11-08",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Validasi asal dan deduplikasi webhook",
+      "standard": null
+    },
+    {
+      "id": "E11-09",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Inventarisasi SLA dan batas layanan pihak ketiga",
+      "standard": null
+    },
+    {
+      "id": "E11-10",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Periksa scope OAuth dan alur SSO",
+      "standard": null
+    },
+    {
+      "id": "E11-11",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Dokumentasikan skema event bus",
+      "standard": null
+    },
+    {
+      "id": "E11-12",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Uji jaminan pengiriman message broker",
+      "standard": null
+    },
+    {
+      "id": "E11-13",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Tetapkan retry terbatas dan jeda",
+      "standard": null
+    },
+    {
+      "id": "E11-14",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Tetapkan timeout per dependensi",
+      "standard": null
+    },
+    {
+      "id": "E11-15",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Uji pemulihan circuit breaker",
+      "standard": null
+    },
+    {
+      "id": "E11-16",
+      "domain": "Engineering",
+      "group": "Integrasi",
+      "text": "Tentukan resolusi konflik sinkronisasi",
+      "standard": null
+    },
+    {
+      "id": "E12-01",
+      "domain": "Engineering",
+      "group": "Keamanan aplikasi",
+      "text": "Tinjau ancaman sejak perancangan",
+      "standard": null
+    },
+    {
+      "id": "E12-02",
+      "domain": "Engineering",
+      "group": "Keamanan aplikasi",
+      "text": "Petakan IAM, RBAC dan kepemilikan data",
+      "standard": null
+    },
+    {
+      "id": "E12-03",
+      "domain": "Engineering",
+      "group": "Keamanan aplikasi",
+      "text": "Terapkan hak minimum di sisi server",
+      "standard": null
+    },
+    {
+      "id": "E12-04",
+      "domain": "Engineering",
+      "group": "Keamanan aplikasi",
+      "text": "Lindungi data saat transit dan tersimpan",
+      "standard": null
+    },
+    {
+      "id": "E12-05",
+      "domain": "Engineering",
+      "group": "Keamanan aplikasi",
+      "text": "Atur penyimpanan dan rotasi secrets",
+      "standard": null
+    },
+    {
+      "id": "E12-06",
+      "domain": "Engineering",
+      "group": "Keamanan aplikasi",
+      "text": "Periksa masa berlaku dan pencabutan sesi",
+      "standard": null
+    },
+    {
+      "id": "E12-07",
+      "domain": "Engineering",
+      "group": "Keamanan aplikasi",
+      "text": "Validasi input dan encoding keluaran",
+      "standard": null
+    },
+    {
+      "id": "E12-08",
+      "domain": "Engineering",
+      "group": "Keamanan aplikasi",
+      "text": "Inventarisasi dependensi dan pembaruan keamanan",
+      "standard": null
+    },
+    {
+      "id": "E12-09",
+      "domain": "Engineering",
+      "group": "Keamanan aplikasi",
+      "text": "Tinjau minimisasi data dan privasi bawaan",
+      "standard": null
+    },
+    {
+      "id": "E12-10",
+      "domain": "Engineering",
+      "group": "Keamanan aplikasi",
+      "text": "Batasi akses dan retensi audit trail",
+      "standard": null
+    },
+    {
+      "id": "E13-01",
+      "domain": "Engineering",
+      "group": "Kualitas kode",
+      "text": "Terapkan coding standards dan naming convention",
+      "standard": null
+    },
+    {
+      "id": "E13-02",
+      "domain": "Engineering",
+      "group": "Kualitas kode",
+      "text": "Periksa keterbacaan serta kompleksitas fungsi",
+      "standard": null
+    },
+    {
+      "id": "E13-03",
+      "domain": "Engineering",
+      "group": "Kualitas kode",
+      "text": "Evaluasi SOLID sesuai paradigma",
+      "standard": null
+    },
+    {
+      "id": "E13-04",
+      "domain": "Engineering",
+      "group": "Kualitas kode",
+      "text": "Hindari duplikasi aturan bisnis dengan DRY",
+      "standard": null
+    },
+    {
+      "id": "E13-05",
+      "domain": "Engineering",
+      "group": "Kualitas kode",
+      "text": "Sederhanakan solusi sesuai KISS",
+      "standard": null
+    },
+    {
+      "id": "E13-06",
+      "domain": "Engineering",
+      "group": "Kualitas kode",
+      "text": "Hapus abstraksi spekulatif berdasarkan YAGNI",
+      "standard": null
+    },
+    {
+      "id": "E13-07",
+      "domain": "Engineering",
+      "group": "Kualitas kode",
+      "text": "Jalankan static analysis dan linting",
+      "standard": null
+    },
+    {
+      "id": "E13-08",
+      "domain": "Engineering",
+      "group": "Kualitas kode",
+      "text": "Periksa type safety di batas sistem",
+      "standard": null
+    },
+    {
+      "id": "E13-09",
+      "domain": "Engineering",
+      "group": "Kualitas kode",
+      "text": "Pastikan refactoring mempertahankan perilaku",
+      "standard": null
+    },
+    {
+      "id": "D14-01",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Tetapkan roadmap dan milestone produk",
+      "standard": null
+    },
+    {
+      "id": "D14-02",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Pilih Agile, Scrum atau Kanban sesuai tim",
+      "standard": null
+    },
+    {
+      "id": "D14-03",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Prioritaskan backlog",
+      "standard": null
+    },
+    {
+      "id": "D14-04",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Definisikan Definition of Ready",
+      "standard": null
+    },
+    {
+      "id": "D14-05",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Rencanakan sprint dan kapasitas",
+      "standard": null
+    },
+    {
+      "id": "D14-06",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Pecah task menjadi step yang dapat diverifikasi",
+      "standard": null
+    },
+    {
+      "id": "D14-07",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Estimasi waktu dan sumber daya",
+      "standard": null
+    },
+    {
+      "id": "D14-08",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Urutkan prasyarat dan jalur kritis",
+      "standard": null
+    },
+    {
+      "id": "D14-09",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Tetapkan pemilik dan mitigasi risiko",
+      "standard": null
+    },
+    {
+      "id": "D14-10",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Tetapkan Definition of Done",
+      "standard": null
+    },
+    {
+      "id": "D14-11",
+      "domain": "Delivery",
+      "group": "Perencanaan",
+      "text": "Catat tindak lanjut retrospektif",
+      "standard": null
+    },
+    {
+      "id": "D15-01",
+      "domain": "Delivery",
+      "group": "Kolaborasi",
+      "text": "Tetapkan strategi Git dan branching",
+      "standard": null
+    },
+    {
+      "id": "D15-02",
+      "domain": "Delivery",
+      "group": "Kolaborasi",
+      "text": "Sepakati konvensi commit",
+      "standard": null
+    },
+    {
+      "id": "D15-03",
+      "domain": "Delivery",
+      "group": "Kolaborasi",
+      "text": "Lengkapi deskripsi pull request",
+      "standard": null
+    },
+    {
+      "id": "D15-04",
+      "domain": "Delivery",
+      "group": "Kolaborasi",
+      "text": "Tentukan code ownership dan reviewer",
+      "standard": null
+    },
+    {
+      "id": "D15-05",
+      "domain": "Delivery",
+      "group": "Kolaborasi",
+      "text": "Lakukan code review atas dampak perubahan",
+      "standard": null
+    },
+    {
+      "id": "D15-06",
+      "domain": "Delivery",
+      "group": "Kolaborasi",
+      "text": "Pilih strategi merge dan resolusi konflik",
+      "standard": null
+    },
+    {
+      "id": "D15-07",
+      "domain": "Delivery",
+      "group": "Kolaborasi",
+      "text": "Tentukan versi semantik",
+      "standard": null
+    },
+    {
+      "id": "D15-08",
+      "domain": "Delivery",
+      "group": "Kolaborasi",
+      "text": "Perbarui changelog dan release notes",
+      "standard": null
+    },
+    {
+      "id": "D16-01",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Petakan kebutuhan compute, storage dan cloud",
+      "standard": null
+    },
+    {
+      "id": "D16-02",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Tinjau jaringan dan konektivitas",
+      "standard": null
+    },
+    {
+      "id": "D16-03",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Verifikasi DNS dan kepemilikan domain",
+      "standard": null
+    },
+    {
+      "id": "D16-04",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Kelola sertifikat TLS dan pembaruan",
+      "standard": null
+    },
+    {
+      "id": "D16-05",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Uji CDN dan invalidasi cache",
+      "standard": null
+    },
+    {
+      "id": "D16-06",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Periksa routing reverse proxy",
+      "standard": null
+    },
+    {
+      "id": "D16-07",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Uji load balancing dan health probe",
+      "standard": null
+    },
+    {
+      "id": "D16-08",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Bangun container yang dapat direproduksi",
+      "standard": null
+    },
+    {
+      "id": "D16-09",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Tentukan kebutuhan orkestrasi",
+      "standard": null
+    },
+    {
+      "id": "D16-10",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Versikan Infrastructure as Code",
+      "standard": null
+    },
+    {
+      "id": "D16-11",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Pisahkan dev, staging dan production",
+      "standard": null
+    },
+    {
+      "id": "D16-12",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Kelola konfigurasi per lingkungan",
+      "standard": null
+    },
+    {
+      "id": "D16-13",
+      "domain": "Delivery",
+      "group": "Infrastruktur",
+      "text": "Tetapkan batas dan kebijakan auto scaling",
+      "standard": null
+    },
+    {
+      "id": "D17-01",
+      "domain": "Delivery",
+      "group": "CI/CD dan rilis",
+      "text": "Bangun artefak reproducible di CI",
+      "standard": null
+    },
+    {
+      "id": "D17-02",
+      "domain": "Delivery",
+      "group": "CI/CD dan rilis",
+      "text": "Tetapkan persetujuan dan promosi CD",
+      "standard": null
+    },
+    {
+      "id": "D17-03",
+      "domain": "Delivery",
+      "group": "CI/CD dan rilis",
+      "text": "Periksa urutan migrasi dan kompatibilitas rilis",
+      "standard": null
+    },
+    {
+      "id": "D17-04",
+      "domain": "Delivery",
+      "group": "CI/CD dan rilis",
+      "text": "Tentukan rolling, blue-green atau canary sesuai risiko",
+      "standard": null
+    },
+    {
+      "id": "D17-05",
+      "domain": "Delivery",
+      "group": "CI/CD dan rilis",
+      "text": "Batasi feature flag dan tetapkan masa berlakunya",
+      "standard": null
+    },
+    {
+      "id": "D17-06",
+      "domain": "Delivery",
+      "group": "CI/CD dan rilis",
+      "text": "Tentukan ambang penghentian progressive delivery",
+      "standard": null
+    },
+    {
+      "id": "D17-07",
+      "domain": "Delivery",
+      "group": "CI/CD dan rilis",
+      "text": "Uji rollback dan pemulihan data",
+      "standard": null
+    },
+    {
+      "id": "D17-08",
+      "domain": "Delivery",
+      "group": "CI/CD dan rilis",
+      "text": "Tetapkan penanggung jawab rilis dan serah terima operasi",
+      "standard": null
+    },
+    {
+      "id": "V18-01",
+      "domain": "Validation",
+      "group": "Strategi QA",
+      "text": "Hubungkan skenario ke kriteria penerimaan",
+      "standard": null
+    },
+    {
+      "id": "V18-02",
+      "domain": "Validation",
+      "group": "Strategi QA",
+      "text": "Tentukan cakupan berdasarkan risiko",
+      "standard": null
+    },
+    {
+      "id": "V18-03",
+      "domain": "Validation",
+      "group": "Strategi QA",
+      "text": "Rinci test case, data uji dan hasil yang diharapkan",
+      "standard": null
+    },
+    {
+      "id": "V18-04",
+      "domain": "Validation",
+      "group": "Strategi QA",
+      "text": "Periksa coverage pada jalur kritis",
+      "standard": null
+    },
+    {
+      "id": "V18-05",
+      "domain": "Validation",
+      "group": "Strategi QA",
+      "text": "Jalankan batch setelah seluruh langkah selesai",
+      "standard": null
+    },
+    {
+      "id": "V18-06",
+      "domain": "Validation",
+      "group": "Strategi QA",
+      "text": "Catat defect dan tingkat keparahan",
+      "standard": null
+    },
+    {
+      "id": "V18-07",
+      "domain": "Validation",
+      "group": "Strategi QA",
+      "text": "Telusuri akar masalah dan uji ulang",
+      "standard": null
+    },
+    {
+      "id": "V18-08",
+      "domain": "Validation",
+      "group": "Strategi QA",
+      "text": "Tetapkan quality gate serta kesiapan rilis",
+      "standard": null
+    },
+    {
+      "id": "V18-09",
+      "domain": "Validation",
+      "group": "Strategi QA",
+      "text": "Simpan ID batch, versi, lingkungan dan bukti",
+      "standard": null
+    },
+    {
+      "id": "V19-01",
+      "domain": "Validation",
+      "group": "Pengujian fungsi",
+      "text": "Unit test untuk aturan dan batas",
+      "standard": null
+    },
+    {
+      "id": "V19-02",
+      "domain": "Validation",
+      "group": "Pengujian fungsi",
+      "text": "Component test untuk interaksi UI",
+      "standard": null
+    },
+    {
+      "id": "V19-03",
+      "domain": "Validation",
+      "group": "Pengujian fungsi",
+      "text": "Integration test untuk konsumen dan penyedia",
+      "standard": null
+    },
+    {
+      "id": "V19-04",
+      "domain": "Validation",
+      "group": "Pengujian fungsi",
+      "text": "API test untuk respons sukses dan gagal",
+      "standard": null
+    },
+    {
+      "id": "V19-05",
+      "domain": "Validation",
+      "group": "Pengujian fungsi",
+      "text": "Contract test untuk kompatibilitas",
+      "standard": null
+    },
+    {
+      "id": "V19-06",
+      "domain": "Validation",
+      "group": "Pengujian fungsi",
+      "text": "E2E untuk perjalanan pengguna",
+      "standard": null
+    },
+    {
+      "id": "V19-07",
+      "domain": "Validation",
+      "group": "Pengujian fungsi",
+      "text": "Functional test untuk tiap kebutuhan",
+      "standard": null
+    },
+    {
+      "id": "V19-08",
+      "domain": "Validation",
+      "group": "Pengujian fungsi",
+      "text": "Regression test untuk perilaku lama",
+      "standard": null
+    },
+    {
+      "id": "V19-09",
+      "domain": "Validation",
+      "group": "Pengujian fungsi",
+      "text": "Smoke test setelah rilis",
+      "standard": null
+    },
+    {
+      "id": "V19-10",
+      "domain": "Validation",
+      "group": "Pengujian fungsi",
+      "text": "UAT dengan pemilik produk atau pengguna",
+      "standard": null
+    },
+    {
+      "id": "V20-01",
+      "domain": "Validation",
+      "group": "Pengujian kualitas",
+      "text": "Bandingkan visual regression dengan acuan",
+      "standard": null
+    },
+    {
+      "id": "V20-02",
+      "domain": "Validation",
+      "group": "Pengujian kualitas",
+      "text": "Uji usability pada tugas nyata",
+      "standard": null
+    },
+    {
+      "id": "V20-03",
+      "domain": "Validation",
+      "group": "Pengujian kualitas",
+      "text": "Uji accessibility dengan keyboard dan teknologi bantu",
+      "standard": null
+    },
+    {
+      "id": "V20-04",
+      "domain": "Validation",
+      "group": "Pengujian kualitas",
+      "text": "Uji responsif lintas breakpoint",
+      "standard": null
+    },
+    {
+      "id": "V20-05",
+      "domain": "Validation",
+      "group": "Pengujian kualitas",
+      "text": "Uji compatibility perangkat dan browser",
+      "standard": null
+    },
+    {
+      "id": "V20-06",
+      "domain": "Validation",
+      "group": "Pengujian kualitas",
+      "text": "Ukur performa pada kondisi representatif",
+      "standard": null
+    },
+    {
+      "id": "V20-07",
+      "domain": "Validation",
+      "group": "Pengujian kualitas",
+      "text": "Uji beban target pada lingkungan yang diizinkan",
+      "standard": null
+    },
+    {
+      "id": "V20-08",
+      "domain": "Validation",
+      "group": "Pengujian kualitas",
+      "text": "Uji batas dan pemulihan pada lingkungan terisolasi",
+      "standard": null
+    },
+    {
+      "id": "V20-09",
+      "domain": "Validation",
+      "group": "Pengujian kualitas",
+      "text": "Periksa izin, privasi dan keamanan",
+      "standard": null
+    },
+    {
+      "id": "V20-10",
+      "domain": "Validation",
+      "group": "Pengujian kualitas",
+      "text": "Lakukan recovery test dari cadangan",
+      "standard": null
+    },
+    {
+      "id": "O21-01",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Pantau kesehatan layanan dan dependensi",
+      "standard": null
+    },
+    {
+      "id": "O21-02",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Kumpulkan log terstruktur tanpa rahasia",
+      "standard": null
+    },
+    {
+      "id": "O21-03",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Ukur latensi, volume, error dan saturasi",
+      "standard": null
+    },
+    {
+      "id": "O21-04",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Hubungkan distributed tracing dengan ID permintaan",
+      "standard": null
+    },
+    {
+      "id": "O21-05",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Uji diagnosis melalui dashboard observability",
+      "standard": null
+    },
+    {
+      "id": "O21-06",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Kelompokkan error tracking menurut dampak",
+      "standard": null
+    },
+    {
+      "id": "O21-07",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Uji pengiriman alert dan eskalasi",
+      "standard": null
+    },
+    {
+      "id": "O21-08",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Verifikasi health checks dan uptime",
+      "standard": null
+    },
+    {
+      "id": "O21-09",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Tetapkan rumus dan sumber SLI",
+      "standard": null
+    },
+    {
+      "id": "O21-10",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Tetapkan SLO beserta periode pengukuran",
+      "standard": null
+    },
+    {
+      "id": "O21-11",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Bandingkan SLA dengan kemampuan layanan",
+      "standard": null
+    },
+    {
+      "id": "O21-12",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Pantau error budget dan tindakan saat habis",
+      "standard": null
+    },
+    {
+      "id": "O21-13",
+      "domain": "Operations",
+      "group": "Observability dan SRE",
+      "text": "Definisikan MTTR dan ukur tren",
+      "standard": null
+    },
+    {
+      "id": "O22-01",
+      "domain": "Operations",
+      "group": "Insiden dan pemulihan",
+      "text": "Tetapkan peran dan tingkat insiden",
+      "standard": null
+    },
+    {
+      "id": "O22-02",
+      "domain": "Operations",
+      "group": "Insiden dan pemulihan",
+      "text": "Sediakan runbook respons termasuk insiden privasi",
+      "standard": null
+    },
+    {
+      "id": "O22-03",
+      "domain": "Operations",
+      "group": "Insiden dan pemulihan",
+      "text": "Uji komunikasi status dan jalur eskalasi",
+      "standard": null
+    },
+    {
+      "id": "O22-04",
+      "domain": "Operations",
+      "group": "Insiden dan pemulihan",
+      "text": "Catat root cause analysis dan tindak lanjut",
+      "standard": null
+    },
+    {
+      "id": "O22-05",
+      "domain": "Operations",
+      "group": "Insiden dan pemulihan",
+      "text": "Jadwalkan backup dan uji integritasnya",
+      "standard": null
+    },
+    {
+      "id": "O22-06",
+      "domain": "Operations",
+      "group": "Insiden dan pemulihan",
+      "text": "Uji restore terisolasi dengan bukti",
+      "standard": null
+    },
+    {
+      "id": "O22-07",
+      "domain": "Operations",
+      "group": "Insiden dan pemulihan",
+      "text": "Tetapkan target waktu pulih RTO",
+      "standard": null
+    },
+    {
+      "id": "O22-08",
+      "domain": "Operations",
+      "group": "Insiden dan pemulihan",
+      "text": "Tetapkan toleransi kehilangan data RPO",
+      "standard": null
+    },
+    {
+      "id": "O22-09",
+      "domain": "Operations",
+      "group": "Insiden dan pemulihan",
+      "text": "Latih disaster recovery dan failover",
+      "standard": null
+    },
+    {
+      "id": "O22-10",
+      "domain": "Operations",
+      "group": "Insiden dan pemulihan",
+      "text": "Jaga business continuity saat layanan terganggu",
+      "standard": null
+    },
+    {
+      "id": "O23-01",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Rencanakan kapasitas berdasarkan tren",
+      "standard": null
+    },
+    {
+      "id": "O23-02",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Tinjau biaya infrastruktur dan storage",
+      "standard": null
+    },
+    {
+      "id": "O23-03",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Ukur penggunaan API dan token",
+      "standard": null
+    },
+    {
+      "id": "O23-04",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Pantau biaya bandwidth dan transfer",
+      "standard": null
+    },
+    {
+      "id": "O23-05",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Hitung biaya per pengguna dan transaksi",
+      "standard": null
+    },
+    {
+      "id": "O23-06",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Bandingkan unit economics terhadap pendapatan",
+      "standard": null
+    },
+    {
+      "id": "O23-07",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Pasang alarm anggaran dan periksa utilisasi",
+      "standard": null
+    },
+    {
+      "id": "O23-08",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Jadwalkan pembaruan dependensi",
+      "standard": null
+    },
+    {
+      "id": "O23-09",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Prioritaskan refactoring dan technical debt",
+      "standard": null
+    },
+    {
+      "id": "O23-10",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Rekam masalah terbuka serta pemiliknya",
+      "standard": null
+    },
+    {
+      "id": "O23-11",
+      "domain": "Operations",
+      "group": "Pemeliharaan dan FinOps",
+      "text": "Rencanakan penghentian layanan dan penghapusan data",
+      "standard": null
+    },
+    {
+      "id": "M01-01",
+      "domain": "Engineering",
+      "group": "Modul · Mobile",
+      "text": "Uji native API dan penolakan izin",
+      "standard": null
+    },
+    {
+      "id": "M01-02",
+      "domain": "Engineering",
+      "group": "Modul · Mobile",
+      "text": "Ukur baterai dan penggunaan data",
+      "standard": null
+    },
+    {
+      "id": "M01-03",
+      "domain": "Engineering",
+      "group": "Modul · Mobile",
+      "text": "Uji notifikasi dan deep link",
+      "standard": null
+    },
+    {
+      "id": "M01-04",
+      "domain": "Engineering",
+      "group": "Modul · Mobile",
+      "text": "Periksa lifecycle saat aplikasi dijeda atau ditutup",
+      "standard": null
+    },
+    {
+      "id": "M02-01",
+      "domain": "Engineering",
+      "group": "Modul · Desktop",
+      "text": "Uji installer dan uninstall",
+      "standard": null
+    },
+    {
+      "id": "M02-02",
+      "domain": "Engineering",
+      "group": "Modul · Desktop",
+      "text": "Periksa auto-update dan rollback",
+      "standard": null
+    },
+    {
+      "id": "M02-03",
+      "domain": "Engineering",
+      "group": "Modul · Desktop",
+      "text": "Batasi akses filesystem",
+      "standard": null
+    },
+    {
+      "id": "M02-04",
+      "domain": "Engineering",
+      "group": "Modul · Desktop",
+      "text": "Uji integrasi OS dan penandatanganan aplikasi",
+      "standard": null
+    },
+    {
+      "id": "M03-01",
+      "domain": "Engineering",
+      "group": "Modul · AI",
+      "text": "Bandingkan model dan latensi inferensi",
+      "standard": null
+    },
+    {
+      "id": "M03-02",
+      "domain": "Engineering",
+      "group": "Modul · AI",
+      "text": "Uji evaluasi kualitas dan batasan model",
+      "standard": null
+    },
+    {
+      "id": "M03-03",
+      "domain": "Engineering",
+      "group": "Modul · AI",
+      "text": "Periksa relevansi serta izin sumber RAG",
+      "standard": null
+    },
+    {
+      "id": "M03-04",
+      "domain": "Engineering",
+      "group": "Modul · AI",
+      "text": "Kelola batas konteks dan token",
+      "standard": null
+    },
+    {
+      "id": "M03-05",
+      "domain": "Engineering",
+      "group": "Modul · AI",
+      "text": "Uji guardrails dan respons saat model gagal",
+      "standard": null
+    },
+    {
+      "id": "M04-01",
+      "domain": "Engineering",
+      "group": "Modul · SaaS",
+      "text": "Uji isolasi tenant",
+      "standard": null
+    },
+    {
+      "id": "M04-02",
+      "domain": "Engineering",
+      "group": "Modul · SaaS",
+      "text": "Periksa langganan dan perubahan paket",
+      "standard": null
+    },
+    {
+      "id": "M04-03",
+      "domain": "Engineering",
+      "group": "Modul · SaaS",
+      "text": "Cocokkan billing dengan entitlement",
+      "standard": null
+    },
+    {
+      "id": "M04-04",
+      "domain": "Engineering",
+      "group": "Modul · SaaS",
+      "text": "Validasi usage metering dan batas kuota",
+      "standard": null
+    },
+    {
+      "id": "M05-01",
+      "domain": "Engineering",
+      "group": "Modul · E-commerce",
+      "text": "Periksa reservasi stok bersamaan",
+      "standard": null
+    },
+    {
+      "id": "M05-02",
+      "domain": "Engineering",
+      "group": "Modul · E-commerce",
+      "text": "Uji siklus pesanan dan pembatalan",
+      "standard": null
+    },
+    {
+      "id": "M05-03",
+      "domain": "Engineering",
+      "group": "Modul · E-commerce",
+      "text": "Periksa fulfillment",
+      "standard": null
+    },
+    {
+      "id": "M05-04",
+      "domain": "Engineering",
+      "group": "Modul · E-commerce",
+      "text": "Rekonsiliasi pembayaran dan pengembalian dana",
+      "standard": null
+    },
+    {
+      "id": "M06-01",
+      "domain": "Engineering",
+      "group": "Modul · Real-time",
+      "text": "Uji sinkronisasi dan urutan pesan",
+      "standard": null
+    },
+    {
+      "id": "M06-02",
+      "domain": "Engineering",
+      "group": "Modul · Real-time",
+      "text": "Ukur latensi",
+      "standard": null
+    },
+    {
+      "id": "M06-03",
+      "domain": "Engineering",
+      "group": "Modul · Real-time",
+      "text": "Uji koneksi ulang",
+      "standard": null
+    },
+    {
+      "id": "M06-04",
+      "domain": "Engineering",
+      "group": "Modul · Real-time",
+      "text": "Periksa presence dan kedaluwarsa status",
+      "standard": null
+    },
+    {
+      "id": "M07-01",
+      "domain": "Engineering",
+      "group": "Modul · Game",
+      "text": "Uji kestabilan game loop",
+      "standard": null
+    },
+    {
+      "id": "M07-02",
+      "domain": "Engineering",
+      "group": "Modul · Game",
+      "text": "Periksa konsistensi simulasi fisika",
+      "standard": null
+    },
+    {
+      "id": "M07-03",
+      "domain": "Engineering",
+      "group": "Modul · Game",
+      "text": "Ukur frame time rendering",
+      "standard": null
+    },
+    {
+      "id": "M07-04",
+      "domain": "Engineering",
+      "group": "Modul · Game",
+      "text": "Validasi pipeline aset",
+      "standard": null
+    },
+    {
+      "id": "M07-05",
+      "domain": "Engineering",
+      "group": "Modul · Game",
+      "text": "Uji input lintas perangkat",
+      "standard": null
+    },
+    {
+      "id": "M08-01",
+      "domain": "Engineering",
+      "group": "Modul · IoT",
+      "text": "Uji konektivitas terputus",
+      "standard": null
+    },
+    {
+      "id": "M08-02",
+      "domain": "Engineering",
+      "group": "Modul · IoT",
+      "text": "Periksa pembaruan dan pemulihan firmware",
+      "standard": null
+    },
+    {
+      "id": "M08-03",
+      "domain": "Engineering",
+      "group": "Modul · IoT",
+      "text": "Validasi telemetri",
+      "standard": null
+    },
+    {
+      "id": "M08-04",
+      "domain": "Engineering",
+      "group": "Modul · IoT",
+      "text": "Kelola identitas dan siklus perangkat",
+      "standard": null
+    },
+    {
+      "id": "M09-01",
+      "domain": "Engineering",
+      "group": "Modul · Browser extension",
+      "text": "Batasi permissions sesuai fungsi",
+      "standard": null
+    },
+    {
+      "id": "M09-02",
+      "domain": "Engineering",
+      "group": "Modul · Browser extension",
+      "text": "Periksa ruang lingkup content script",
+      "standard": null
+    },
+    {
+      "id": "M09-03",
+      "domain": "Engineering",
+      "group": "Modul · Browser extension",
+      "text": "Uji lifecycle background worker",
+      "standard": null
+    },
+    {
+      "id": "M09-04",
+      "domain": "Engineering",
+      "group": "Modul · Browser extension",
+      "text": "Verifikasi kompatibilitas browser API",
+      "standard": null
+    },
+    {
+      "id": "M10-01",
+      "domain": "Engineering",
+      "group": "Modul · Data platform",
+      "text": "Validasi ingestion dan deduplikasi",
+      "standard": null
+    },
+    {
+      "id": "M10-02",
+      "domain": "Engineering",
+      "group": "Modul · Data platform",
+      "text": "Uji transformasi ETL atau ELT",
+      "standard": null
+    },
+    {
+      "id": "M10-03",
+      "domain": "Engineering",
+      "group": "Modul · Data platform",
+      "text": "Periksa orkestrasi, backfill dan retry",
+      "standard": null
+    },
+    {
+      "id": "M10-04",
+      "domain": "Engineering",
+      "group": "Modul · Data platform",
+      "text": "Telusuri data lineage",
+      "standard": null
+    },
+    {
+      "id": "M10-05",
+      "domain": "Engineering",
+      "group": "Modul · Data platform",
+      "text": "Evaluasi warehouse dan data lake",
+      "standard": null
+    },
+    {
+      "id": "M10-06",
+      "domain": "Engineering",
+      "group": "Modul · Data platform",
+      "text": "Rekonsiliasi metrik BI",
+      "standard": null
+    },
+    {
+      "id": "M10-07",
+      "domain": "Engineering",
+      "group": "Modul · Data platform",
+      "text": "Uji relevansi search engine dan vector database",
+      "standard": null
+    },
+    {
+      "id": "M10-08",
+      "domain": "Engineering",
+      "group": "Modul · Data platform",
+      "text": "Uji pemrosesan stream dan event terlambat",
+      "standard": null
+    },
+    {
+      "id": "S01-P",
+      "domain": "Product",
+      "group": "Security & Privacy",
+      "text": "Batasi data yang diminta menurut tujuan dan persetujuan",
+      "standard": "Security & Privacy"
+    },
+    {
+      "id": "S01-X",
+      "domain": "Experience",
+      "group": "Security & Privacy",
+      "text": "Pastikan pengguna memahami izin serta dapat mencabutnya",
+      "standard": "Security & Privacy"
+    },
+    {
+      "id": "S01-E",
+      "domain": "Engineering",
+      "group": "Security & Privacy",
+      "text": "Verifikasi izin per objek, proteksi data dan penanganan secrets",
+      "standard": "Security & Privacy"
+    },
+    {
+      "id": "S01-D",
+      "domain": "Delivery",
+      "group": "Security & Privacy",
+      "text": "Pisahkan akses pipeline dan kredensial tiap lingkungan",
+      "standard": "Security & Privacy"
+    },
+    {
+      "id": "S01-V",
+      "domain": "Validation",
+      "group": "Security & Privacy",
+      "text": "Buktikan akses yang diizinkan dan ditolak dengan data uji",
+      "standard": "Security & Privacy"
+    },
+    {
+      "id": "S01-O",
+      "domain": "Operations",
+      "group": "Security & Privacy",
+      "text": "Uji pencabutan akses, retensi log dan respons insiden privasi",
+      "standard": "Security & Privacy"
+    },
+    {
+      "id": "S02-P",
+      "domain": "Product",
+      "group": "Performance & Scalability",
+      "text": "Tetapkan target volume, latensi dan pertumbuhan",
+      "standard": "Performance & Scalability"
+    },
+    {
+      "id": "S02-X",
+      "domain": "Experience",
+      "group": "Performance & Scalability",
+      "text": "Tetapkan batas waktu respons yang dirasakan pengguna",
+      "standard": "Performance & Scalability"
+    },
+    {
+      "id": "S02-E",
+      "domain": "Engineering",
+      "group": "Performance & Scalability",
+      "text": "Ukur bottleneck, kapasitas dan penskalaan jalur kritis",
+      "standard": "Performance & Scalability"
+    },
+    {
+      "id": "S02-D",
+      "domain": "Delivery",
+      "group": "Performance & Scalability",
+      "text": "Pastikan kapasitas rilis bertahap dan autoscaling memadai",
+      "standard": "Performance & Scalability"
+    },
+    {
+      "id": "S02-V",
+      "domain": "Validation",
+      "group": "Performance & Scalability",
+      "text": "Bandingkan hasil uji beban dengan target dan persentil",
+      "standard": "Performance & Scalability"
+    },
+    {
+      "id": "S02-O",
+      "domain": "Operations",
+      "group": "Performance & Scalability",
+      "text": "Pantau saturasi, tren kapasitas dan konsumsi error budget",
+      "standard": "Performance & Scalability"
+    },
+    {
+      "id": "S03-P",
+      "domain": "Product",
+      "group": "Quality & Maintainability",
+      "text": "Pastikan tiap fitur punya perilaku terukur dan pemilik",
+      "standard": "Quality & Maintainability"
+    },
+    {
+      "id": "S03-X",
+      "domain": "Experience",
+      "group": "Quality & Maintainability",
+      "text": "Periksa konsistensi, aksesibilitas dan keterpakaian ulang komponen",
+      "standard": "Quality & Maintainability"
+    },
+    {
+      "id": "S03-E",
+      "domain": "Engineering",
+      "group": "Quality & Maintainability",
+      "text": "Tinjau modularitas, testability, extensibility dan reusability",
+      "standard": "Quality & Maintainability"
+    },
+    {
+      "id": "S03-D",
+      "domain": "Delivery",
+      "group": "Quality & Maintainability",
+      "text": "Pastikan build dapat diulang dan rollback bisa dijalankan",
+      "standard": "Quality & Maintainability"
+    },
+    {
+      "id": "S03-V",
+      "domain": "Validation",
+      "group": "Quality & Maintainability",
+      "text": "Tinjau keandalan tes dan cakupan regresi",
+      "standard": "Quality & Maintainability"
+    },
+    {
+      "id": "S03-O",
+      "domain": "Operations",
+      "group": "Quality & Maintainability",
+      "text": "Prioritaskan utang teknis, masalah berulang dan kemudahan pemulihan",
+      "standard": "Quality & Maintainability"
+    },
+    {
+      "id": "S04-P",
+      "domain": "Product",
+      "group": "Documentation & Traceability",
+      "text": "Tautkan riset dan keputusan ke REQ dan pemilik",
+      "standard": "Documentation & Traceability"
+    },
+    {
+      "id": "S04-X",
+      "domain": "Experience",
+      "group": "Documentation & Traceability",
+      "text": "Hubungkan REQ ke layar, keadaan dan keputusan desain",
+      "standard": "Documentation & Traceability"
+    },
+    {
+      "id": "S04-E",
+      "domain": "Engineering",
+      "group": "Documentation & Traceability",
+      "text": "Tautkan ADR, ERD, sequence diagram, state machine, API dan kode",
+      "standard": "Documentation & Traceability"
+    },
+    {
+      "id": "S04-D",
+      "domain": "Delivery",
+      "group": "Documentation & Traceability",
+      "text": "Tautkan task, commit, versi, panduan developer dan onboarding",
+      "standard": "Documentation & Traceability"
+    },
+    {
+      "id": "S04-V",
+      "domain": "Validation",
+      "group": "Documentation & Traceability",
+      "text": "Hubungkan skenario, hasil dan defect ke REQ serta versi",
+      "standard": "Documentation & Traceability"
+    },
+    {
+      "id": "S04-O",
+      "domain": "Operations",
+      "group": "Documentation & Traceability",
+      "text": "Perbarui runbook, troubleshooting dan panduan pengguna setelah insiden",
+      "standard": "Documentation & Traceability"
+    },
+    {
+      "id": "S05-P",
+      "domain": "Product",
+      "group": "Risk & Compliance",
+      "text": "Catat ketentuan yang berlaku, risiko dan pemilik mitigasi",
+      "standard": "Risk & Compliance"
+    },
+    {
+      "id": "S05-X",
+      "domain": "Experience",
+      "group": "Risk & Compliance",
+      "text": "Periksa keterbacaan persetujuan dan dampak pada pengguna rentan",
+      "standard": "Risk & Compliance"
+    },
+    {
+      "id": "S05-E",
+      "domain": "Engineering",
+      "group": "Risk & Compliance",
+      "text": "Evaluasi risiko dependensi, portabilitas, interoperabilitas dan ketahanan",
+      "standard": "Risk & Compliance"
+    },
+    {
+      "id": "S05-D",
+      "domain": "Delivery",
+      "group": "Risk & Compliance",
+      "text": "Pastikan persetujuan, lisensi dan rencana mitigasi sebelum rilis",
+      "standard": "Risk & Compliance"
+    },
+    {
+      "id": "S05-V",
+      "domain": "Validation",
+      "group": "Risk & Compliance",
+      "text": "Tinjau temuan terbuka, pengecualian serta keputusan penerimaan risiko",
+      "standard": "Risk & Compliance"
+    },
+    {
+      "id": "S05-O",
+      "domain": "Operations",
+      "group": "Risk & Compliance",
+      "text": "Latih pemulihan dan periksa kewajiban pelaporan insiden",
+      "standard": "Risk & Compliance"
+    },
+    {
+      "id": "S06-P",
+      "domain": "Product",
+      "group": "Cost & Resource Efficiency",
+      "text": "Tentukan batas biaya per pengguna dan model pendapatan",
+      "standard": "Cost & Resource Efficiency"
+    },
+    {
+      "id": "S06-X",
+      "domain": "Experience",
+      "group": "Cost & Resource Efficiency",
+      "text": "Kurangi transfer aset dan konsumsi perangkat tanpa merusak UX",
+      "standard": "Cost & Resource Efficiency"
+    },
+    {
+      "id": "S06-E",
+      "domain": "Engineering",
+      "group": "Cost & Resource Efficiency",
+      "text": "Ukur biaya kueri, cache, storage dan layanan pihak ketiga",
+      "standard": "Cost & Resource Efficiency"
+    },
+    {
+      "id": "S06-D",
+      "domain": "Delivery",
+      "group": "Cost & Resource Efficiency",
+      "text": "Batasi biaya pipeline, lingkungan sementara dan distribusi",
+      "standard": "Cost & Resource Efficiency"
+    },
+    {
+      "id": "S06-V",
+      "domain": "Validation",
+      "group": "Cost & Resource Efficiency",
+      "text": "Bandingkan biaya per transaksi dan penggunaan sumber daya terhadap target",
+      "standard": "Cost & Resource Efficiency"
+    },
+    {
+      "id": "S06-O",
+      "domain": "Operations",
+      "group": "Cost & Resource Efficiency",
+      "text": "Tindak lanjuti anomali biaya serta sumber daya menganggur",
+      "standard": "Cost & Resource Efficiency"
+    }
+  ]
+}

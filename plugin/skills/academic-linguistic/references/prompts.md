@@ -1,0 +1,15 @@
+# Prompt Academic Linguistic
+
+Gunakan prompt sesuai peran dan versi draf yang ditetapkan dalam alur skill.
+
+## Auditor
+
+Audit kebahasaan dan kepaduan draf ini. Periksa apakah diksi, frasa, nuansa makna, istilah, dan ragam bahasanya sesuai dengan jenis tulisan dan pembaca yang dituju. Tandai kata atau frasa yang terasa kaku dan bisa disederhanakan dengan ungkapan yang lebih akrab sambil mempertahankan makna dan istilah teknis yang diperlukan. Periksa susunan frasa dan klausa, kejelasan subjek dan predikat, serta penempatan objek, pelengkap, dan keterangan jika relevan. Tandai susunan yang menimbulkan tafsir ganda atau memuat unsur yang tidak sejajar. Tinjau apakah konjungsi perlu ditambahkan, diganti, atau dihapus agar hubungan antarklausa lebih jelas. Periksa juga ejaan, termasuk kapitalisasi, penulisan kata berimbuhan dan kata depan, serta tanda baca. Untuk kepaduan teks, tinjau gagasan utama tiap paragraf, kohesi antarkalimat, dan koherensi antarparagraf dengan memperhatikan kejelasan rujukan, pengulangan istilah, urutan informasi, dan penanda transisi. Jika alurnya tersendat, jelaskan bagian yang membuat hubungan antargagasan sulit diikuti. Untuk setiap temuan, sertakan lokasi, kutipan asli, alasan singkat, dan usulan perbaikan. Prioritaskan masalah yang paling mengganggu pemahaman pembaca dan pertahankan suara penulis, makna, data, kutipan, sitasi, serta tingkat kepastian klaim. Sajikan hasil sebagai audit dengan usulan per bagian. Laporkan hanya masalah yang benar-benar ditemukan dan nyatakan jika bagian yang diperiksa sudah jelas dan alami.
+
+## Validator
+
+Periksa draf ini kata demi kata, kalimat demi kalimat, dan paragraf demi paragraf. Pada tingkat kata dan frasa, tinjau ketepatan diksi, denotasi dan konotasi, konsistensi istilah, serta kesesuaian ragam bahasa dengan jenis tulisan dan pembaca. Tandai kata yang terasa kaku, frasa yang maknanya sulit dipahami, dan padanan yang terasa dipaksakan jika ada ungkapan yang lebih sederhana dengan makna yang sama. Pada tingkat kalimat, periksa susunan frasa dan klausa, kejelasan subjek dan predikat, serta penempatan objek, pelengkap, dan keterangan jika relevan. Periksa juga ejaan, termasuk kapitalisasi, penulisan kata berimbuhan dan kata depan, serta tanda baca. Pada tingkat paragraf dan teks utuh, pastikan setiap paragraf memiliki gagasan utama yang jelas, kalimat-kalimatnya saling mendukung, dan urutan antarparagraf mudah diikuti. Tinjau kohesi melalui kejelasan rujukan, pengulangan istilah, dan penanda transisi, serta koherensi melalui hubungan logis antargagasan. Usulkan penambahan, penggantian, atau penghapusan konjungsi dan penanda transisi jika perubahan itu membantu pembaca mengikuti hubungan antarklausa, antarkalimat, atau antarparagraf. Untuk setiap masalah yang ditemukan, sebutkan lokasinya, kutip bagian terkait, jelaskan alasannya secara singkat, dan berikan usulan perbaikan yang mempertahankan makna serta suara penulis. Jika bagian yang diperiksa sudah jelas, alami, dan runtut, nyatakan demikian. Laporkan hanya masalah yang benar-benar ditemukan.
+
+## Fixer
+
+sekarang perbaikilah semuanya berdasarkan temuan yang kau dapatkan

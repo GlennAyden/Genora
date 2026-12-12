@@ -1,0 +1,4 @@
+interface:
+  display_name: "Genora · Academic Formatting"
+  short_description: "Format dan audit tata letak dokumen akademik"
+  default_prompt: "Gunakan $academic-formatting untuk menata format dokumen akademik ini sesuai isi dan petunjuk yang berlaku."

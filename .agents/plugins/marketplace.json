@@ -1,0 +1,20 @@
+{
+  "name": "genora-local",
+  "interface": {
+    "displayName": "Genora Local"
+  },
+  "plugins": [
+    {
+      "name": "genora",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

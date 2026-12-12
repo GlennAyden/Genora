@@ -1,0 +1,758 @@
+{
+  "title": "Ruang Belajar",
+  "scope": "Demo · data ilustratif",
+  "version": "2.3.0",
+  "description": "Jelajahi alur peserta dan admin. Semua desain, data dan hasil dalam contoh ini merupakan simulasi.",
+  "tokens": {
+    "Primer": "#195c50",
+    "Aksen": "#edc471",
+    "Judul": "Segoe UI 32 / 700",
+    "Radius": "16 px"
+  },
+  "components": [
+    {
+      "name": "Header",
+      "image": "component-header.png",
+      "note": "Demo · Default"
+    },
+    {
+      "name": "Tombol",
+      "image": "component-b.png",
+      "note": "Demo · Default"
+    },
+    {
+      "name": "Kartu",
+      "image": "component-article.png",
+      "note": "Demo · Default"
+    }
+  ],
+  "history": [
+    "v0.1 · Alur masuk dan latihan",
+    "v0.2 · Simulasi hasil, ringkasan admin dan jalur kembali"
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "Rancang akses",
+      "status": "Done",
+      "milestone": "01"
+    },
+    {
+      "id": "T2",
+      "name": "Simulasi latihan",
+      "status": "In progress",
+      "depends": [
+        "T1"
+      ],
+      "milestone": "02"
+    },
+    {
+      "id": "T3",
+      "name": "Uji integrasi",
+      "status": "To do",
+      "depends": [
+        "T2"
+      ],
+      "milestone": "03"
+    }
+  ],
+  "screens": [
+    {
+      "id": "home",
+      "name": "Beranda",
+      "goal": "Pilih ruang belajarmu",
+      "route": "/",
+      "roles": [
+        "Peserta",
+        "Admin"
+      ],
+      "status": "Done",
+      "doc": "experience.md",
+      "requirement": "REQ-01 · Pilih ruang belajarmu",
+      "actions": [
+        {
+          "label": "Peserta",
+          "to": "learn",
+          "api": "Navigasi",
+          "data": "",
+          "result": "Simulasi"
+        },
+        {
+          "label": "Admin",
+          "to": "admin",
+          "api": "Navigasi",
+          "data": "",
+          "result": "Simulasi"
+        }
+      ],
+      "evidence": "Demo UI lokal · v0.2 · tanpa backend",
+      "tests": [
+        "Simulasi navigasi · ilustrasi",
+        "Persistensi · belum diuji"
+      ],
+      "views": [
+        {
+          "device": "Desktop",
+          "state": "Default",
+          "design": "home-Desktop-Default-A.png",
+          "before": "home-Desktop-Default-C.png",
+          "actual": "home-Desktop-Default-actual.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Loading",
+          "design": "home-Desktop-Loading-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Empty",
+          "design": "home-Desktop-Empty-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Error",
+          "design": "home-Desktop-Error-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Denied",
+          "design": "home-Desktop-Denied-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Default",
+          "design": "home-Tablet-Default-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Loading",
+          "design": "home-Tablet-Loading-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Empty",
+          "design": "home-Tablet-Empty-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Error",
+          "design": "home-Tablet-Error-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Denied",
+          "design": "home-Tablet-Denied-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Default",
+          "design": "home-Mobile-Default-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Loading",
+          "design": "home-Mobile-Loading-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Empty",
+          "design": "home-Mobile-Empty-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Error",
+          "design": "home-Mobile-Error-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Denied",
+          "design": "home-Mobile-Denied-A.png"
+        }
+      ],
+      "components": [
+        "Header",
+        "Kartu",
+        "Tombol"
+      ],
+      "options": [
+        {
+          "name": "A",
+          "image": "home-Desktop-Default-A.png",
+          "note": "Fokus tindakan utama",
+          "id": "A"
+        },
+        {
+          "name": "B",
+          "image": "home-Desktop-Default-B.png",
+          "note": "Navigasi dua kolom",
+          "id": "B"
+        },
+        {
+          "name": "C",
+          "image": "home-Desktop-Default-C.png",
+          "note": "Kartu terpusat",
+          "id": "C"
+        }
+      ],
+      "decision": "Ilustrasi eksplorasi · belum dipilih",
+      "layers": [
+        "Navigasi",
+        "Konten",
+        "Kartu",
+        "Tindakan",
+        "Pesan status"
+      ]
+    },
+    {
+      "id": "learn",
+      "name": "Daftar latihan",
+      "goal": "Lanjutkan belajarmu",
+      "route": "/learn",
+      "roles": [
+        "Peserta"
+      ],
+      "parent": "home",
+      "status": "In progress",
+      "doc": "experience.md",
+      "requirement": "REQ-02 · Lanjutkan belajarmu",
+      "actions": [
+        {
+          "label": "Mulai",
+          "to": "quiz",
+          "api": "Navigasi",
+          "data": "",
+          "result": "Simulasi"
+        }
+      ],
+      "evidence": "Demo UI lokal · v0.2 · tanpa backend",
+      "tests": [
+        "Simulasi navigasi · ilustrasi",
+        "Persistensi · belum diuji"
+      ],
+      "views": [
+        {
+          "device": "Desktop",
+          "state": "Default",
+          "design": "learn-Desktop-Default-A.png",
+          "before": "learn-Desktop-Default-C.png",
+          "actual": "learn-Desktop-Default-actual.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Loading",
+          "design": "learn-Desktop-Loading-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Empty",
+          "design": "learn-Desktop-Empty-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Error",
+          "design": "learn-Desktop-Error-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Denied",
+          "design": "learn-Desktop-Denied-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Default",
+          "design": "learn-Tablet-Default-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Loading",
+          "design": "learn-Tablet-Loading-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Empty",
+          "design": "learn-Tablet-Empty-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Error",
+          "design": "learn-Tablet-Error-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Denied",
+          "design": "learn-Tablet-Denied-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Default",
+          "design": "learn-Mobile-Default-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Loading",
+          "design": "learn-Mobile-Loading-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Empty",
+          "design": "learn-Mobile-Empty-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Error",
+          "design": "learn-Mobile-Error-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Denied",
+          "design": "learn-Mobile-Denied-A.png"
+        }
+      ],
+      "components": [
+        "Header",
+        "Kartu",
+        "Tombol"
+      ],
+      "options": [
+        {
+          "name": "A",
+          "image": "learn-Desktop-Default-A.png",
+          "note": "Fokus tindakan utama",
+          "id": "A"
+        },
+        {
+          "name": "B",
+          "image": "learn-Desktop-Default-B.png",
+          "note": "Navigasi dua kolom",
+          "id": "B"
+        },
+        {
+          "name": "C",
+          "image": "learn-Desktop-Default-C.png",
+          "note": "Kartu terpusat",
+          "id": "C"
+        }
+      ],
+      "decision": "Ilustrasi eksplorasi · belum dipilih",
+      "layers": [
+        "Navigasi",
+        "Konten",
+        "Kartu",
+        "Tindakan",
+        "Pesan status"
+      ]
+    },
+    {
+      "id": "quiz",
+      "name": "Latihan",
+      "goal": "Pilih jawaban yang tepat",
+      "route": "/quiz",
+      "roles": [
+        "Peserta"
+      ],
+      "parent": "learn",
+      "status": "In progress",
+      "doc": "experience.md",
+      "requirement": "REQ-03 · Pilih jawaban yang tepat",
+      "actions": [
+        {
+          "label": "Kirim",
+          "to": "result",
+          "api": "POST /latihan",
+          "data": "attempts",
+          "result": "Simulasi"
+        }
+      ],
+      "evidence": "Demo UI lokal · v0.2 · tanpa backend",
+      "tests": [
+        "Simulasi navigasi · ilustrasi",
+        "Persistensi · belum diuji"
+      ],
+      "views": [
+        {
+          "device": "Desktop",
+          "state": "Default",
+          "design": "quiz-Desktop-Default-A.png",
+          "before": "quiz-Desktop-Default-C.png",
+          "actual": "quiz-Desktop-Default-actual.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Loading",
+          "design": "quiz-Desktop-Loading-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Empty",
+          "design": "quiz-Desktop-Empty-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Error",
+          "design": "quiz-Desktop-Error-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Denied",
+          "design": "quiz-Desktop-Denied-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Default",
+          "design": "quiz-Tablet-Default-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Loading",
+          "design": "quiz-Tablet-Loading-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Empty",
+          "design": "quiz-Tablet-Empty-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Error",
+          "design": "quiz-Tablet-Error-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Denied",
+          "design": "quiz-Tablet-Denied-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Default",
+          "design": "quiz-Mobile-Default-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Loading",
+          "design": "quiz-Mobile-Loading-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Empty",
+          "design": "quiz-Mobile-Empty-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Error",
+          "design": "quiz-Mobile-Error-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Denied",
+          "design": "quiz-Mobile-Denied-A.png"
+        }
+      ],
+      "components": [
+        "Header",
+        "Kartu",
+        "Tombol"
+      ],
+      "options": [
+        {
+          "name": "A",
+          "image": "quiz-Desktop-Default-A.png",
+          "note": "Fokus tindakan utama",
+          "id": "A"
+        },
+        {
+          "name": "B",
+          "image": "quiz-Desktop-Default-B.png",
+          "note": "Navigasi dua kolom",
+          "id": "B"
+        },
+        {
+          "name": "C",
+          "image": "quiz-Desktop-Default-C.png",
+          "note": "Kartu terpusat",
+          "id": "C"
+        }
+      ],
+      "decision": "Ilustrasi eksplorasi · belum dipilih",
+      "layers": [
+        "Navigasi",
+        "Konten",
+        "Kartu",
+        "Tindakan",
+        "Pesan status"
+      ]
+    },
+    {
+      "id": "result",
+      "name": "Hasil",
+      "goal": "Lihat perkembanganmu",
+      "route": "/result",
+      "roles": [
+        "Peserta"
+      ],
+      "parent": "quiz",
+      "status": "In progress",
+      "doc": "experience.md",
+      "requirement": "REQ-04 · Lihat perkembanganmu",
+      "actions": [
+        {
+          "label": "Kembali",
+          "to": "learn",
+          "api": "Navigasi",
+          "data": "",
+          "result": "Simulasi"
+        }
+      ],
+      "evidence": "Demo UI lokal · v0.2 · tanpa backend",
+      "tests": [
+        "Simulasi navigasi · ilustrasi",
+        "Persistensi · belum diuji"
+      ],
+      "views": [
+        {
+          "device": "Desktop",
+          "state": "Default",
+          "design": "result-Desktop-Default-A.png",
+          "before": "result-Desktop-Default-C.png",
+          "actual": "result-Desktop-Default-actual.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Loading",
+          "design": "result-Desktop-Loading-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Empty",
+          "design": "result-Desktop-Empty-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Error",
+          "design": "result-Desktop-Error-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Denied",
+          "design": "result-Desktop-Denied-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Default",
+          "design": "result-Tablet-Default-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Loading",
+          "design": "result-Tablet-Loading-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Empty",
+          "design": "result-Tablet-Empty-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Error",
+          "design": "result-Tablet-Error-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Denied",
+          "design": "result-Tablet-Denied-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Default",
+          "design": "result-Mobile-Default-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Loading",
+          "design": "result-Mobile-Loading-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Empty",
+          "design": "result-Mobile-Empty-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Error",
+          "design": "result-Mobile-Error-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Denied",
+          "design": "result-Mobile-Denied-A.png"
+        }
+      ],
+      "components": [
+        "Header",
+        "Kartu",
+        "Tombol"
+      ],
+      "options": [
+        {
+          "name": "A",
+          "image": "result-Desktop-Default-A.png",
+          "note": "Fokus tindakan utama",
+          "id": "A"
+        },
+        {
+          "name": "B",
+          "image": "result-Desktop-Default-B.png",
+          "note": "Navigasi dua kolom",
+          "id": "B"
+        },
+        {
+          "name": "C",
+          "image": "result-Desktop-Default-C.png",
+          "note": "Kartu terpusat",
+          "id": "C"
+        }
+      ],
+      "decision": "Ilustrasi eksplorasi · belum dipilih",
+      "layers": [
+        "Navigasi",
+        "Konten",
+        "Kartu",
+        "Tindakan",
+        "Pesan status"
+      ]
+    },
+    {
+      "id": "admin",
+      "name": "Kelola materi",
+      "goal": "Atur latihan minggu ini",
+      "route": "/admin",
+      "roles": [
+        "Admin"
+      ],
+      "parent": "home",
+      "status": "In progress",
+      "doc": "experience.md",
+      "requirement": "REQ-05 · Atur latihan minggu ini",
+      "actions": [],
+      "evidence": "Demo UI lokal · v0.2 · tanpa backend",
+      "tests": [
+        "Simulasi navigasi · ilustrasi",
+        "Persistensi · belum diuji"
+      ],
+      "views": [
+        {
+          "device": "Desktop",
+          "state": "Default",
+          "design": "admin-Desktop-Default-A.png",
+          "before": "admin-Desktop-Default-C.png",
+          "actual": "admin-Desktop-Default-actual.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Loading",
+          "design": "admin-Desktop-Loading-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Empty",
+          "design": "admin-Desktop-Empty-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Error",
+          "design": "admin-Desktop-Error-A.png"
+        },
+        {
+          "device": "Desktop",
+          "state": "Denied",
+          "design": "admin-Desktop-Denied-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Default",
+          "design": "admin-Tablet-Default-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Loading",
+          "design": "admin-Tablet-Loading-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Empty",
+          "design": "admin-Tablet-Empty-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Error",
+          "design": "admin-Tablet-Error-A.png"
+        },
+        {
+          "device": "Tablet",
+          "state": "Denied",
+          "design": "admin-Tablet-Denied-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Default",
+          "design": "admin-Mobile-Default-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Loading",
+          "design": "admin-Mobile-Loading-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Empty",
+          "design": "admin-Mobile-Empty-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Error",
+          "design": "admin-Mobile-Error-A.png"
+        },
+        {
+          "device": "Mobile",
+          "state": "Denied",
+          "design": "admin-Mobile-Denied-A.png"
+        }
+      ],
+      "components": [
+        "Header",
+        "Kartu",
+        "Tombol"
+      ],
+      "options": [
+        {
+          "name": "A",
+          "image": "admin-Desktop-Default-A.png",
+          "note": "Fokus tindakan utama",
+          "id": "A"
+        },
+        {
+          "name": "B",
+          "image": "admin-Desktop-Default-B.png",
+          "note": "Navigasi dua kolom",
+          "id": "B"
+        },
+        {
+          "name": "C",
+          "image": "admin-Desktop-Default-C.png",
+          "note": "Kartu terpusat",
+          "id": "C"
+        }
+      ],
+      "decision": "Ilustrasi eksplorasi · belum dipilih",
+      "layers": [
+        "Navigasi",
+        "Konten",
+        "Kartu",
+        "Tindakan",
+        "Pesan status"
+      ]
+    }
+  ],
+  "baseline": {
+    "experience.md": "8782922b90964c7df3200aab1ff7e04439e47e8625d07378aa56db43c4fac6cb"
+  }
+}

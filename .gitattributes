@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Preserve the exact release bytes used for SHA-256 checks on every OS.
+plugin/** -text whitespace=cr-at-eol,blank-at-eol,blank-at-eof,space-before-tab
+*.png binary

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Genora · Academic Linguistic"
+  short_description: "Audit, revisi, dan validasi bahasa akademik"
+  default_prompt: "Gunakan $academic-linguistic untuk mengaudit dan memperbaiki draf ini sampai lulus validasi akhir."

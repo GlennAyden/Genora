@@ -1,0 +1,31 @@
+# Only the distributable package, marketplace and repository instructions are public.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/AGENTS.md
+!/.agents/
+/.agents/*
+!/.agents/plugins/
+/.agents/plugins/*
+!/.agents/plugins/marketplace.json
+!/plugin/
+
+# Local artifacts, including any generated inside the plugin
+node_modules/
+.room/
+.genora/
+.env*
+.npmrc
+*.key
+*.pem
+*.pfx
+*.log
+*.bak
+*.tmp
+*.zip
+*.tgz
+*.tar.gz
+.DS_Store
+Thumbs.db
+__pycache__/

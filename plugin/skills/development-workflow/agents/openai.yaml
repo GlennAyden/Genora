@@ -1,0 +1,4 @@
+interface:
+  display_name: "Genora · Development Workflow"
+  short_description: "Workflow proyek dan aturan development mandiri"
+  default_prompt: "Gunakan $development-workflow untuk pekerjaan ini sesuai tahap dan cakupannya."

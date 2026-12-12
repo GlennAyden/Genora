@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light;
+  --canvas: #f3f5f8;
+  --paper: #fff;
+  --text: #1b2433;
+  --muted: #495970;
+  --line: #d7dfe8;
+  --link: #1c4e92;
+  font: 16px/1.58 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: var(--canvas); overflow-wrap: anywhere; }
+a { color: var(--link); text-underline-offset: .17em; }
+a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid #2363b4; outline-offset: 3px; }
+.skip { position: fixed; top: .75rem; left: .75rem; z-index: 1; background: var(--paper); padding: .5rem 1rem; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.layout { display: grid; grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr) minmax(10rem, 14rem); max-width: 99rem; margin-inline: auto; min-height: 100vh; }
+.sidebar, .sections { align-self: start; position: sticky; top: 0; max-height: 100vh; overflow: auto; padding: 1.4rem 1.1rem; }
+.site-title { display: block; font-weight: 700; font-size: 1.08rem; margin-bottom: 1.25rem; color: var(--text); }
+nav ol, nav ul, .search ul { margin: 0; padding: 0; list-style: none; }
+nav a, .search a { display: block; padding: .35rem .5rem; }
+nav [aria-current="page"] { font-weight: 700; background: #dce9f9; border-radius: .35rem; }
+.search { margin-bottom: 1.15rem; }
+.search label, .sections h2 { display: block; font-size: .86rem; font-weight: 700; margin: 0 0 .25rem; }
+.search input { width: 100%; min-height: 2.35rem; border: 1px solid #73869d; border-radius: .35rem; padding: .3rem .5rem; font: inherit; color: inherit; }
+.search-status { font-size: .84rem; color: var(--muted); margin: .25rem 0; }
+.sections { font-size: .85rem; }
+.document { background: var(--paper); border-inline: 1px solid var(--line); padding: clamp(1rem, 4vw, 3.25rem); min-width: 0; }
+article { max-width: 75rem; margin-inline: auto; }
+article h1, article h2, article h3 { line-height: 1.23; scroll-margin-top: 1rem; }
+article h1 { font-size: clamp(1.8rem, 4vw, 2.55rem); margin: 0 0 1.15rem; letter-spacing: -.025em; }
+article h2 { font-size: clamp(1.25rem, 2vw, 1.65rem); margin-top: 1.85em; }
+article h3 { margin-top: 1.5em; }
+article > p, article > ul, article > ol { max-width: 82ch; }
+article img { max-width: 100%; height: auto; }
+code, pre { font: .9em/1.55 ui-monospace, monospace; background: var(--canvas); }
+code { padding: .1em .22em; }
+pre { overflow: auto; padding: .85rem; }
+pre code { padding: 0; font-size: inherit; }
+.table-scroll { overflow: auto; margin-block: .75rem 1.25rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: .55rem .65rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--canvas); }
+.unavailable-reference { color: var(--muted); text-decoration: underline dotted; }
+.diagram { margin: .8rem 0 1.5rem; background: var(--paper); border: 1px solid var(--line); border-radius: .6rem; }
+.diagram-tools { display: flex; flex-wrap: wrap; gap: .4rem; padding: .55rem; background: var(--canvas); border-radius: .6rem .6rem 0 0; }
+.diagram-tools button { min-width: 2.3rem; min-height: 2.3rem; padding-inline: .65rem; border: 1px solid #8c9ab0; border-radius: .3rem; font: inherit; background: var(--paper); color: var(--text); cursor: pointer; }
+.diagram-tools button:hover { background: #e7effa; }
+.diagram-window { overflow: auto; height: clamp(18rem, 64vh, 39rem); padding: 16px; background: white; }
+.diagram-window svg { display: block; margin-inline: auto; cursor: grab; user-select: none; }
+.diagram-window.dragging svg { cursor: grabbing; }
+.diagram-message { margin: .4rem .65rem; }
+.diagram:fullscreen { display: flex; flex-direction: column; border: 0; border-radius: 0; }
+.diagram:fullscreen .diagram-window { flex: 1; height: auto; }
+[hidden] { display: none !important; }
+@media (max-width: 68rem) {
+  .layout { grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); }
+  .sections { display: none; }
+}
+@media (max-width: 43rem) {
+  .layout { display: block; }
+  .sidebar { position: static; max-height: none; border-bottom: 1px solid var(--line); }
+  .sidebar nav ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .document { border-inline: 0; }
+}
