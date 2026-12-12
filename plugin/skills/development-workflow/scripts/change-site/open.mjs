@@ -11,7 +11,7 @@ const dir=dirname(fileURLToPath(import.meta.url)),[src,...rest]=process.argv.sli
 if(src==='guide'){try{show(rest)}catch(e){console.error(e.message);process.exitCode=1}process.exit(process.exitCode||0)}
 if(!src)throw Error('node open.mjs <folder> [--change folder] [--model file] [--port 8787]')
 const p=rest.indexOf('--port'),port=p<0?8787:Number(rest.splice(p,2)[1])
-const base=join(homedir(),'.genora','4.0.2')
+const base=join(homedir(),'.genora','4.1.0')
 mkdirSync(base,{recursive:true})
 const bin=join(base,createHash('sha256').update(readFileSync(join(dir,'package-lock.json'))).digest('hex').slice(0,12))
 mkdirSync(bin,{recursive:true})
@@ -25,7 +25,7 @@ if(!existsSync(join(bin,'.ready'))){
  const windows=process.platform==='win32'
  const res=spawnSync(windows?'cmd.exe':'npm',windows?['/d','/c','npm ci --no-audit --no-fund']:['ci','--no-audit','--no-fund'],{cwd:bin,stdio:'inherit'})
  if(res.status!==0)throw Error('Instalasi dependensi gagal')
- writeFileSync(join(bin,'.ready'),'4.0.2')
+ writeFileSync(join(bin,'.ready'),'4.1.0')
 }
 if(src==='context'){
  process.exit(spawnSync(process.execPath,[join(bin,'context.mjs'),...rest],{stdio:'inherit'}).status??1)

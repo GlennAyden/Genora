@@ -1,3 +1,4 @@
+import ProductSummary from './product-summary.jsx'
 import React,{useState,useMemo} from 'react'
 import {Integration} from './guidance.jsx'
 import {createRoot} from 'react-dom/client'
@@ -30,7 +31,7 @@ function App(){
  const needsScreen=graph||['Desain','Peta layar','Prototipe','Validasi'].includes(mode)
  const home=mode==='Usage'||mode==='Overview'||mode==='Perubahan'||m.review.domains.includes(mode)
  return <div className={page.open?'expanded':''}><Sidebar {...page} m={m}/><div className="workspace">
- {home?<Home key={mode} {...{mode,go,m,pick:(id)=>{R('Semua peran');pick(id)}}}/>:needsScreen&&!list.length?
+ {mode==='Ringkasan'?<ProductSummary model={m} go={go} pick={id=>{R('Semua peran');pick(id)}}/>:home?<Home key={mode} {...{mode,go,m,pick:(id)=>{R('Semua peran');pick(id)}}}/>:needsScreen&&!list.length?
  <section><h1>{mode}</h1><p>Belum ada layar yang dipetakan. Susun alur di Experience bersama Codex, lalu perbarui Studio.</p><button onClick={()=>go('Experience')}>Buka Experience →</button></section>:<>
  {needsScreen?<>
  <div className="tools"><h2>{mode}</h2>{select('Peran',['Semua peran',...roles],role,R)}
@@ -40,7 +41,6 @@ function App(){
  <button onClick={()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}>Layar penuh</button></div>
  </>:<div className="tools"><h2>{mode==='Tugas'?'Roadmap dan tugas':mode}</h2></div>}
  {graph?<main><React.Suspense fallback={<p>Memuat kanvas…</p>}><Graph {...{m,list,mode,d,s,role,select:I,active:a.id}}/></React.Suspense>{detail}</main>:<section>
- {mode==='Ringkasan'&&!list.length?<p>Belum ada fitur yang dipetakan.</p>:mode==='Ringkasan'&&<><h1>{m.title}</h1><p>{m.description}</p><div className="grid">{[['Layar',list.length],['Peran',roles.length],['Dokumen',m.docs.length],['Selesai sesuai catatan',list.filter(x=>x.status==='Done'&&x.evidence).length]].map(([k,n])=><article key={k}><small>{k}</small><h1>{n}</h1></article>)}</div><h2>Inventaris fitur</h2>{list.map(x=><p key={x.id}><button onClick={()=>{pick(x.id);go('Wireflow')}}>{x.name}</button> {x.requirement} · {x.status}</p>)}<h2>Keputusan dan riwayat</h2>{list.filter(x=>x.decision).map(x=><p key={x.id}>{x.name} · {x.decision}</p>)}{m.history?.map(x=><p key={x}>{x}</p>)}</>}
  {mode==='Peta layar'&&<>{list.map(x=><article key={x.id}><small>{x.id} · {x.roles?.join(' / ')}</small><h2>{x.name}</h2><p>{x.goal} · {x.route}</p><p>Layer → {x.layers?.join(' → ')||'Belum dipetakan'}</p><p>{x.actions?.map(t=>t.label+' → '+t.to).join(' · ')}</p>{!views(x).length&&<p>Belum ada kondisi</p>}<div className="links">{views(x).map((t,i)=><button key={i} onClick={()=>{I(x.id);D(t.device);S(t.state);go('Desain')}}>{t.device} · {t.state} · {t.design?'Desain':t.actual?'Capture':'Belum ada desain'}</button>)}</div></article>)}</>}
  {mode==='Prototipe'&&<div className="split"><article><small>Simulasi · {s} · {v.design?'Desain':v.actual?'Capture':'Belum tersedia'}</small>{v.design||v.actual?<img className="preview" src={v.design||v.actual}/>:<p>Preview belum tersedia untuk pilihan ini.</p>}{links}<button onClick={()=>pick(list[0].id)}>Mulai ulang</button></article>{detail}</div>}
  {mode==='Desain'&&<><h2>{a.name} · Alternatif</h2><Gallery items={(a.options||[]).map(o=>({...o,image:o.views?o.views.find(t=>t.device===d&&t.state===s)?.design:o.image}))}/><h3>{d} · {s}</h3><Gallery items={[{name:a.name,image:v.design||v.actual,note:v.design?"Desain":v.actual?"Capture":"Belum ada preview"}]}/><p>{a.decision||'Belum ada keputusan'}</p><h2>Keadaan layar</h2><Gallery items={views(a).map(t=>({name:t.device+' · '+t.state,image:t.design||t.actual,note:t.note}))}/></>}

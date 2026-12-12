@@ -1,4 +1,4 @@
-# Genora Studio 4.0 · panduan proyek
+# Genora Studio 4.1 · panduan proyek
 
 ## Kapan Studio berjalan
 
@@ -28,7 +28,7 @@ Baca Product dan domain terdampak saja. Cocokkan alur dan kelayakan, sepakati ko
 
 ## Menjalankan Studio
 
-Gunakan Node.js dan npm. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Instalasi pertama memerlukan registry npm atau cache yang memadai. Runtime dan hasil statis terpisah di ~/.genora/4.0.2. Gunakan Ctrl+C untuk menghentikan server terminal.
+Gunakan Node.js dan npm. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Instalasi pertama memerlukan registry npm atau cache yang memadai. Runtime dan hasil statis terpisah di ~/.genora/4.1.0. Gunakan Ctrl+C untuk menghentikan server terminal.
 
 ```powershell
 node open.mjs C:/proyek/.room
@@ -85,11 +85,13 @@ Isi layers dan views setiap layar sebelum menggambar. Setiap state yang belum me
 
 Setelah pengguna memilih misalnya B, jalankan pratinjau node open.mjs choose C:/proyek/.room B. Pastikan daftar berkas hanya mencakup aset eksklusif yang tidak dirujuk dokumen lain. Ulangi dengan --confirm. Perintah menetapkan desain B ke views dan melepas opsi A/B/C dari daftar eksplorasi, menghapus aset A dan C yang terkelola, serta mempertahankan aset B. Verifikasi hasil di tab Studio. Salinan statis terdahulu merupakan snapshot dan tidak berubah otomatis.
 
-## Navigasi Studio 4.0
+## Navigasi Studio 4.1
 
 Bilah atas di semua halaman menyediakan Overview, Dokumen, Kanvas dan Review. Daftar Dokumen memuat tautan ke indeks. Gunakan Sebelumnya dan Berikutnya di bawah artikel untuk berpindah berkas. Blok data Studio dapat dibuka di dalam dokumen. Tombol matahari atau bulan mengganti tema. Default mengikuti perangkat dan pilihan disimpan di browser per origin. Tidak mengubah model atau gambar desain.
 
 Jalankan node open.mjs <folder-sumber> dari scripts/change-site. Direktori kosong pun membuka Overview tanpa menulis sumber. Tombol Siapkan brief menyediakan instruksi yang dapat disalin ke Codex. Nama proyek berasal dari title model, judul dokumen pertama atau nama folder. Sidebar enam domain dapat ditutup dan dibuka. Akses kanvas lewat Kanvas atau Experience. Untuk membuka langsung gunakan studio.html?view=Wireflow. Tanpa model, menu visual menjelaskan langkah berikutnya. Dokumen statis tetap dapat dibuka melalui index.html jika tersedia.
+
+Di Product → Ringkasan, angka di atas mencakup seluruh proyek. Cari nama fitur, ID, rute atau kriteria, lalu pilih peran dan status untuk mempersempit inventaris. Filter hanya berlaku di daftar ini. Pilih satu baris untuk membuka layar terkait di Wireflow. Keputusan dan riwayat tetap tersedia di tab terpisah. Data diambil dari model dan dokumen lokal.
 
 Pada Sitemap, User flow dan Wireflow, **Tata ulang** mengembalikan posisi kartu pada tampilan dan peran aktif. Zoom, posisi pandang, dan layar terpilih tetap sama. Gunakan **Lihat semua** untuk menyesuaikan seluruh peta atau **Fokus layar** untuk memusatkan pilihan.
 
@@ -99,7 +101,7 @@ Gunakan stage di INDEX.md dan lastValidation di validation.md. Jika stage kosong
 
 Buka Penggunaan token di sidebar. Ikuti [protokol konteks](Context.md) untuk memilih sumber, menyimpan pengukuran dan membaca batas telemetri. Pada Validasi, jika perubahan PNG terlokalisasi, gunakan tautan potongan area aktual dan cek acuan lengkap bila diperlukan.
 
-## Sinkronisasi lokal 4.0
+## Sinkronisasi lokal 4.1
 
 Jalankan node open.mjs "<proyek>/.room" sekali. Pertahankan server selama peninjauan. Setelah simpan, node:fs memantau perubahan, menunggu 220 ms, membangun salinan baru dan mengganti hasil hanya jika valid. Tab aktif memeriksa revisi lokal tiap 800 ms, tab latar tiap 3 detik atau saat kembali aktif. Waktu total bergantung ukuran proyek dan komputer. Tidak ada inferensi AI. Instalasi awal dependensi melalui npm dapat memerlukan jaringan. Ekspor statis build.mjs tidak memantau sumber.
 
@@ -117,5 +119,5 @@ Markdown biasa memperbarui dokumen, pencarian, indeks dan estimasi penggunaan. U
 
 Kanvas memakai ID, parent, actions, label, status dan views yang ditulis eksplisit. Jangan simpulkan hubungan dari prosa. Kesalahan JSON, dua sumber layar aktif atau target hilang menahan pratinjau terakhir. Perbaiki dan simpan ulang. Periksa log terminal. Saat memuat ulang, halaman aktif dipertahankan jika masih ada, kontrol sementara dapat kembali ke nilai awal. Checklist dan draf mengikuti versi dokumen. Ekspor draf penting sebelum mengubah sumber.
 
-## Pedoman dan serah terima 4.0
+## Pedoman dan serah terima 4.1
 Setiap domain memiliki Pedoman implementasi yang dibuka per topik. Buka Engineering → Integrasi untuk melihat jejak tindakan serta kebutuhan database, kualitas, deployment dan operasi. Gunakan [kontrak fitur](Handoff.md). Data terisi bukan pengesahan. Lihat [daftar pedoman](Guidelines.md).
