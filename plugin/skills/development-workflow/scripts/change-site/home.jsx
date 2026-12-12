@@ -73,7 +73,7 @@ export function Sidebar({mode,go,open,toggle,m}){
  {button('Kanvas','Wireflow')}
  <a href="./review.html">Standar dan checklist →</a>
  {button('Perubahan')}{button('Dokumen')}
- {button('Penggunaan token','Usage')}<footer>Genora 4.0.1 · Lokal</footer></nav></>}</>
+ {button('Penggunaan token','Usage')}<footer>Genora 4.0.2 · Lokal</footer></nav></>}</>
 }
 export function Home({mode,go,m,pick}){
  const {results,warning}=stats()

@@ -28,7 +28,7 @@ Baca Product dan domain terdampak saja. Cocokkan alur dan kelayakan, sepakati ko
 
 ## Menjalankan Studio
 
-Gunakan Node.js dan npm. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Instalasi pertama memerlukan registry npm atau cache yang memadai. Runtime dan hasil statis terpisah di ~/.genora/4.0.1. Gunakan Ctrl+C untuk menghentikan server terminal.
+Gunakan Node.js dan npm. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Instalasi pertama memerlukan registry npm atau cache yang memadai. Runtime dan hasil statis terpisah di ~/.genora/4.0.2. Gunakan Ctrl+C untuk menghentikan server terminal.
 
 ```powershell
 node open.mjs C:/proyek/.room
@@ -90,6 +90,8 @@ Setelah pengguna memilih misalnya B, jalankan pratinjau node open.mjs choose C:/
 Bilah atas di semua halaman menyediakan Overview, Dokumen, Kanvas dan Review. Daftar Dokumen memuat tautan ke indeks. Gunakan Sebelumnya dan Berikutnya di bawah artikel untuk berpindah berkas. Blok data Studio dapat dibuka di dalam dokumen. Tombol matahari atau bulan mengganti tema. Default mengikuti perangkat dan pilihan disimpan di browser per origin. Tidak mengubah model atau gambar desain.
 
 Jalankan node open.mjs <folder-sumber> dari scripts/change-site. Direktori kosong pun membuka Overview tanpa menulis sumber. Tombol Siapkan brief menyediakan instruksi yang dapat disalin ke Codex. Nama proyek berasal dari title model, judul dokumen pertama atau nama folder. Sidebar enam domain dapat ditutup dan dibuka. Akses kanvas lewat Kanvas atau Experience. Untuk membuka langsung gunakan studio.html?view=Wireflow. Tanpa model, menu visual menjelaskan langkah berikutnya. Dokumen statis tetap dapat dibuka melalui index.html jika tersedia.
+
+Pada Sitemap, User flow dan Wireflow, **Tata ulang** mengembalikan posisi kartu pada tampilan dan peran aktif. Zoom, posisi pandang, dan layar terpilih tetap sama. Gunakan **Lihat semua** untuk menyesuaikan seluruh peta atau **Fokus layar** untuk memusatkan pilihan.
 
 Gunakan stage di INDEX.md dan lastValidation di validation.md. Jika stage kosong, tugas In progress pertama menjadi petunjuk aktivitas. Hanya layar Done dengan bukti yang dihitung sebagai selesai. Tugas dan checklist mempunyai perhitungan terpisah. Isi history dari lama ke baru. Catatan review berasal dari draf lokal atau review.json. Buka ulang Overview setelah menyimpan penilaian. Hasil ini merupakan ringkasan bukti proyek saat build, bukan pemantauan produksi.
 
