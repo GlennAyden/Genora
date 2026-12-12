@@ -3,9 +3,10 @@
 - Work from the root of the Genora checkout. Edit the plugin source under `plugin/`. The local Codex marketplace is defined in `.agents/plugins/marketplace.json`.
 - Keep academic work under `academic/` and development work under `development/`. Store versioned formatting examples and experimental documents in `academic/academic playground/`.
 - Keep the Codex-installed copy in Codex's default plugin cache. Install releases from `genora@genora-local` through Codex.
-- Use `MAJOR.MINOR.PATCH` for plugin releases. Bump PATCH for backward-compatible fixes, MINOR for backward-compatible features, and MAJOR for incompatible changes. Workspace-only maintenance keeps the current plugin version if the packaged files are unchanged.
-- For each release, update `plugin/.codex-plugin/plugin.json` and the version in `plugin/source-snapshot.json`. Refresh hashes for changed files tracked by the snapshot. Record releases in the local `CHANGELOG.md` and summarize public changes in an annotated version tag.
-- Save the verified release as `releases/genora-<version>.zip`, with `.codex-plugin/plugin.json` at the archive root. Preserve prior releases and verify the archive against the release source before installing.
+- Keep one working version throughout an iteration, including UI revisions, fixes, test runs, and local installs. Track changes through Git and one working entry in the local changelog. A commit, a successful test, or approval of a single screen does not close the iteration.
+- The owner decides when the iteration is complete. Finalize that same version at completion. Only start a new version when a subsequent update begins after completion. Respect explicit version overrides. Use MAJOR.MINOR.PATCH for new versions according to compatibility and scope.
+- Keep the manifest, Studio, local installation and source snapshot aligned. Refresh tracked hashes when packaged files change. During iteration verify a temporary build or in-memory ZIP and do not create a new release archive or tag.
+- At completion save the verified package as `releases/genora-<version>.zip`, with `.codex-plugin/plugin.json` at the root. Preserve prior release archives. Publish or push only when requested and use an annotated version tag for a public release.
 
 ## Public repository
 

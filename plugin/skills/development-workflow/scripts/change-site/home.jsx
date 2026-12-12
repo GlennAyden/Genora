@@ -1,3 +1,4 @@
+import Product from './product.jsx'
 import React,{useState,useEffect} from 'react'
 import {Guides} from './guidance.jsx'
 import {Usage} from './usage.jsx'
@@ -73,7 +74,7 @@ export function Sidebar({mode,go,open,toggle,m}){
  {button('Kanvas','Wireflow')}
  <a href="./review.html">Standar dan checklist →</a>
  {button('Perubahan')}{button('Dokumen')}
- {button('Penggunaan token','Usage')}<footer>Genora 4.1.0 · Lokal</footer></nav></>}</>
+ {button('Penggunaan token','Usage')}<footer>Genora 4.0.4 · Lokal</footer></nav></>}</>
 }
 export function Home({mode,go,m,pick}){
  const {results,warning}=stats()
@@ -88,6 +89,7 @@ export function Home({mode,go,m,pick}){
  const log=<>{history.slice().reverse().map((x,i)=><p key={i}>{x}</p>)}{changes.map(d=><p key={d.url}><a href={d.url}>{d.label}</a></p>)}{!history.length&&!changes.length&&<p>Belum ada perubahan tercatat.</p>}</>
  if(mode==='Usage')return <Usage m={m}/>
  if(mode==='Perubahan')return <section><h1>Perubahan dan riwayat</h1>{log}</section>
+ if(mode==='Product')return <Product m={m} docs={domainDocs(idx)} go={go} checks={results[idx]} href={review(idx)} warning={warning} prompt={prompts[idx]}/>
  if(idx>=0)return <section className="home"><small>DOMAIN 0{idx+1}</small><h1>{mode}</h1><p>{topics[idx][0]}</p>
  <div className="links">{topics[idx].slice(1).map(x=><button key={x} onClick={()=>go(x)}>{x==='Tugas'?'Roadmap dan tugas':x} →</button>)}<a href={review(idx)}>Checklist {mode} ↗</a></div>
  {mode==='Operations'&&m.operations&&<p>{m.operations}</p>}<article><h2>Dokumen</h2>{domainDocs(idx).map(d=><p key={d.url}><a href={d.url}>Buka {d.title} →</a></p>)}{!domainDocs(idx).length&&<p>Belum ada dokumen {mode} dalam versi ini.</p>}</article>

@@ -61,6 +61,42 @@ function plain(tokens) {
   }).join('').trim();
 }
 
+// Use the existing Markdown tokens and heading IDs. Keep embedded Studio data out of the preview.
+function productSections(page) {
+  const parts = [];
+  let part = { label: 'Pengantar', blocks: [] };
+  let table, row, list;
+  for (const [i,t] of page.tokens.entries()) {
+    if (t.type === 'heading_open' && !t.level && t.tag === 'h2') {
+      if (part.blocks.length || part.id) parts.push(part);
+      const id = t.attrGet('id');
+      part = { id, label: page.headings.get(id), blocks: [] };
+    }
+    if (t.type === 'table_open') {
+      table = { type: 'table', rows: [] };
+      part.blocks.push(table);
+    }
+    if (t.type === 'tr_open' && table) { row = []; table.rows.push(row); }
+    if (t.type === 'tr_close') row = null;
+    if (t.type === 'table_close') table = null;
+    if (t.type === 'ordered_list_open' || t.type === 'bullet_list_open') {
+      list = { type: t.tag, start: Number(t.attrGet('start') || 1), items: [] };
+      part.blocks.push(list);
+    }
+    if (t.type === 'ordered_list_close' || t.type === 'bullet_list_close') list = null;
+    if (t.type !== 'inline') continue;
+    const text = plain(t.children);
+    const previous = page.tokens[i-1];
+    if (row) row.push(text);
+    else if (previous.type === 'heading_open') {
+      if (previous.tag !== 'h1' && previous.tag !== 'h2') part.blocks.push({ type: 'heading', text });
+    } else if (list) list.items.push(text);
+    else if (text) part.blocks.push({ type: 'text', text });
+  }
+  if (part.blocks.length || part.id) parts.push(part);
+  return parts;
+}
+
 const resolvedOutput = canonicalOutput(output);
 if (within(source, resolvedOutput) || within(resolvedOutput, source)) {
   throw new Error('Pilih keluaran di luar folder sumber Markdown dan di luar folder induknya.');
@@ -284,5 +320,9 @@ for (const [name, data] of assets) writeFileSync(join(output, 'assets', 'attachm
 for (const [file, content] of html) writeFileSync(join(output, file), content, { flag: 'wx' });
 for (const warning of warnings) console.warn('Rujukan: ' + warning);
 const info=await review({source,output,documents,frontend,canvas:!!values.model||projectInput.hasCanvas,projectTitle:model.title});
+const byUrl = new Map(documents.map(page => [page.url, page]));
+for (const doc of info.docs) {
+  if (doc.key === 'product') doc.sections = productSections(byUrl.get(doc.url));
+}
 await studio(values.model,output,documents,frontend,info,report(source,documents,values.model),model,source);
 console.log('Situs selesai: ' + documents.length + ' halaman, ' + warnings.size + ' rujukan belum terselesaikan. ' + output);
