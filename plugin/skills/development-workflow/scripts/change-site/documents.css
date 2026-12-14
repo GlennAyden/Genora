@@ -1,0 +1,49 @@
+.dl-page{min-width:0;padding-bottom:70px}
+.dl-page>small{color:var(--link);letter-spacing:1px;font-size:11px;font-weight:650}
+.dl-page h1{margin:6px 0 20px}
+.dl-collections{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.dl-collections button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);box-shadow:none}
+.dl-collections button[aria-pressed=true]{background:var(--soft);color:var(--link);border-color:var(--link)}
+.dl-collections button span,.dl-group h2 small{font-size:12px;padding:1px 7px;border-radius:10px;background:var(--canvas);color:var(--muted);font-weight:550;letter-spacing:0}
+.dl-page .ps-actions select{min-width:0;max-width:min(100%,230px)}
+.dl-group{margin-top:22px}
+.dl-group h2{display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:0;line-height:1.4;margin-bottom:10px}
+.dl-grid{border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:var(--shadow)}
+.dl-entry>*{min-width:0;overflow-wrap:anywhere}
+.dl-group h2 a{min-width:0;overflow-wrap:anywhere}
+.dl-page :is(a,button,input,select,summary):focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.dl-entry{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(90px,.8fr) minmax(100px,1fr) minmax(115px,.8fr) auto;align-items:center;column-gap:16px;padding:0 18px;font-size:14px}
+.dl-entry+.dl-entry{border-top:1px solid var(--line)}
+.dl-entry:focus-within,.dl-entry:hover{background:var(--hover)}
+.dl-entry:first-child{border-radius:12px 12px 0 0}.dl-entry:last-child{border-radius:0 0 12px 12px}
+.dl-page .dl-grid .dl-link{display:block;background:none;margin:0;box-shadow:none;border:none;padding:17px 0;text-decoration:none;color:var(--link)}
+.dl-page .dl-link:hover b{color:var(--link);text-decoration:underline}
+.dl-link b{font-size:15px}
+.dl-hit{display:block;margin-top:5px;color:var(--muted);font-size:13px}
+.dl-flag{color:var(--warn);font-size:13px;font-weight:600}
+.dl-type,.dl-context{color:var(--muted);font-size:13px}
+.dl-context a,.dl-details a{text-decoration:none}
+.dl-context a:hover,.dl-details a:hover{text-decoration:underline}
+.dl-details summary{color:var(--link);cursor:pointer;padding:10px 0;font-size:13px;font-weight:600}
+.dl-details[open]{grid-column:1/-1;padding-bottom:12px}
+.dl-details[open] summary{width:max-content;justify-self:end}
+.dl-details>div{border-top:1px solid var(--line);padding:12px;background:var(--canvas);border-radius:8px;font-size:13px}
+.dl-details code,.dl-details a{display:block;margin:6px 0;white-space:normal;overflow-wrap:anywhere}
+@container(max-width:810px){
+ .dl-entry{grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:12px 15px}
+ .dl-page .dl-grid .dl-link{padding:3px 0;grid-column:1/-1}
+ .dl-type,.dl-context,.dl-flag{grid-column:1}
+ .dl-flag:empty{display:none}
+ .dl-details:not([open]){grid-column:2;grid-row:2/4}
+ .dl-collections button{padding:6px 9px;gap:5px}
+ .dl-page .ps-actions select{max-width:100%}
+}
+.dl-group h2 a{text-decoration:none;color:var(--text)}
+.dl-group h2 a:hover{text-decoration:underline;color:var(--link)}
+@container(max-width:500px){
+ .dl-page .ps-actions select{flex:1 1 145px;padding-inline:8px}
+ .dl-page .ps-actions select[aria-label="Group by"]{flex-basis:150px}
+ .dl-page .ps-actions select[aria-label="Sort"]{flex-basis:110px}
+ .dl-page .ps-actions{gap:6px}
+ .dl-page .ps-actions button{padding-inline:8px}
+}

@@ -1,70 +1,101 @@
-import {readFileSync,writeFileSync,readdirSync,mkdirSync,realpathSync} from 'node:fs'
-import {join,dirname,relative,extname} from 'node:path'
-import {init,editable,project} from './project.mjs'
+import {nextSteps} from './first-steps.mjs'
+import {strictJSON} from './strict-json.mjs'
+import {readFileSync,writeFileSync,mkdirSync,realpathSync} from 'node:fs'
+import {join,dirname} from 'node:path'
+import {scanRoutes} from './route-scan.mjs'
+import {inspectPrototype,hybrid} from './prototype-model.mjs'
+import {captureViews,validatePlatformViews} from './platform-views.mjs'
+import {schema} from './validate.mjs'
+import {init,editable,project,baselineHashes} from './project.mjs'
 import {hash,local} from './studio.mjs'
 const [cmd,path,...args]=process.argv.slice(2)
 const read=f=>readFileSync(f,'utf8').replace(/^\uFEFF/,'')
 const write=(f,obj)=>writeFileSync(f,JSON.stringify(obj,null,2)+'\n',{flag:'wx'})
-if(cmd==='init')init(path,args[0])
+if(cmd==='init'){
+ const i=args.indexOf('--capabilities')
+ if(i>=0&&!args[i+1])throw Error('Profil diperlukan')
+ if(!path)throw Error('Provide a new .room folder. Run node open.mjs init --help.')
+ init(path,i===0?undefined:args[0],i<0?[]:args[i+1].split(',').map(x=>x.trim()))
+ console.error(nextSteps(realpathSync(path)))
+}
 else if(cmd==='scan'){
- const root=realpathSync(path),routes=new Map()
- function walk(dir){
- for(const e of readdirSync(dir,{withFileTypes:true})){
-  const file=join(dir,e.name),rel=relative(root,file).replaceAll('\\','/')
-  if(e.name.startsWith('.')||e.isSymbolicLink()||['node_modules','build','coverage','dist','vendor'].includes(e.name))continue
-  if(e.isDirectory()){walk(file);continue}
-  if(!/\.(jsx?|tsx?|vue|svelte|html)$/.test(e.name))continue
-  function add(route){if(!routes.has(route))routes.set(route,{id:'r'+hash(route).slice(0,10),name:route,route,source:rel,status:'Kandidat',actions:[],views:[]})}
-  const match=rel.match(/(?:^|\/)(?:app|routes)\/((?:[^/]+\/)*)(?:page\.[jt]sx?|\+page\.svelte)$/)
-  if(match)add('/'+match[1].replace(/\/$/,'').replace(/\([^/]+\)\//g,''))
-  if(/(^|\/)pages\//.test(rel)&&!rel.includes('pages/api/'))add('/'+rel.split('pages/').pop().replace(/\.[^.]+$/,'').replace(/(^|\/)index$/,''))
-  if(extname(file)==='.html')add('/'+rel.replace(/index.html$/,''))
-  for(const x of read(file).matchAll(/\bpath\s*[:=]\s*['"](\/[^'"\s]*)['"]/g))add(x[1])
- }}
- walk(root)
- if(args[0]==='--apply'){
-  const input=editable(args[1])
+ const root=realpathSync(path)
+ const input=args[0]==='--apply'?editable(args[1]):null
+ const prefix=input&&input.model.schemaVersion!==1?'r':'SCR-'
+ const {routeEvidence,candidates}=scanRoutes(root)
+ const screens=routeEvidence.map(({route,source})=>({id:prefix+hash(route).slice(0,10),name:route,route,source,status:'Kandidat',actions:[],views:[]}))
+ if(input){
   if(input.model.screens.length)throw Error('Scan hanya dapat mengisi kanvas kosong')
-  input.model.screens=[...routes.values()]
+  if(input.model.targets?.length)throw Error('Periksa kandidat rute lalu tetapkan platform dan ID layar sebelum mengisi kanvas')
+  input.model.screens=screens
   input.saveScreens()
- }else write(args[0],{title:'Inventaris rute',screens:[...routes.values()]})
+ }else write(args[0],{title:'Inventaris rute',screens,routeEvidence,candidates})
 }else if(cmd==='baseline'){
  const root=realpathSync(path)
- const hashes=Object.fromEntries(args.slice(1).map(f=>{
-  const file=local(root,f)
-  if(args[0]==='--apply'&&/^validation(?:[\\/]|[.]md$)/i.test(relative(root,file)))throw Error('Hindari baseline sirkular')
-  return [f,hash(readFileSync(file))]
- }))
- if(args[0]==='--apply')project(root).saveBaseline(hashes)
- else write(args[0],hashes)
+ const flags=args.filter(x=>x.startsWith('--'))
+ if(!flags.length)write(args[0],baselineHashes(root,args.slice(1),false))
+ else{
+  const dryRun=flags.includes('--dry-run')
+  if(!dryRun&&!flags.includes('--apply')||flags.some(x=>!['--apply','--dry-run','--replace'].includes(x))||!args[0].startsWith('--'))
+   throw Error('baseline <folder> --apply [--dry-run] [--replace] <files...>')
+  const input=project(root)
+  const hashes=baselineHashes(root,args.filter(x=>!x.startsWith('--')))
+  const report=input.saveBaseline(hashes,{dryRun,replace:flags.includes('--replace')})
+  if(dryRun)console.log(JSON.stringify(report,null,2))
+ }
 }else if(cmd==='capture'){
  const [url,out,...ids]=args,base=new URL(url)
+ const i=ids.indexOf('--revision')
+ const revision=i>=0?ids.splice(i,2)[1]:undefined
+ if(i>=0&&!revision?.trim())throw Error('Tentukan revisi kode yang diuji')
  if(!['127.0.0.1','localhost','[::1]'].includes(base.hostname)||base.protocol!=='http:'||base.username||base.password||!ids.length)throw Error('Gunakan origin HTTP loopback dan ID terpilih')
  const input=out==='--apply'?editable(path):null
- const m=input?.model??JSON.parse(read(path)),dest=input?.root||realpathSync(dirname(out))
+ const m=input?.model??strictJSON(read(path),path),dest=input?.root||realpathSync(dirname(out))
  if(!input&&dest!==realpathSync(dirname(path)))throw Error('Simpan salinan model di folder yang sama')
+ const batch=[...new Set(ids)].flatMap(id=>{
+  const a=m.screens.find(x=>x.id===id)
+  if(!/^[\w-]+$/.test(id)||!a)throw Error('ID tidak valid '+id)
+  if(hybrid(a)&&(!revision||!a.codePrototype||a.codePrototype.revision===revision||a.codePrototype.url&&new URL(a.codePrototype.url).href===new URL(a.route,base).href))
+   throw Error('Gunakan aplikasi dan revisi implementasi yang berbeda dari prototipe yang disetujui.')
+  if(a.codePrototype&&(a.codePrototype.runtime!=='web'||inspectPrototype(m,a,dest,f=>readFileSync(local(dest,f))).prototypeState!=='approved'))
+   throw Error('Capture aplikasi memerlukan prototipe web yang disetujui dan sesuai revisi.')
+  const shots=captureViews(m,a,schema['x-genora'].viewports)
+  if(!a.route||new URL(a.route,base).origin!==base.origin||!/^\/[\w./-]*$/.test(a.route))throw Error('Rute tidak valid '+id)
+  return shots.map(x=>({...x,a}))
+ })
+ validatePlatformViews(m)
  const {chromium}=await import('playwright')
  const browser=await chromium.launch({channel:'chrome'})
  try{
- for(const id of ids){
- const a=m.screens.find(x=>x.id===id)
- if(!a?.route||new URL(a.route,base).origin!==base.origin||!/^\/[\w./-]*$/.test(a.route))throw Error('Rute tidak valid '+id)
- for(const [device,width,height] of [['Desktop',1280,800],['Tablet',820,1000],['Mobile',390,844]]){
- const page=await browser.newPage({viewport:{width,height},serviceWorkers:'block'})
+ for(const {a,view,parts,viewport,colorScheme} of batch){
+ const page=await browser.newPage({viewport,colorScheme,serviceWorkers:'block'})
  await page.route('**/*',r=>new URL(r.request().url()).origin===base.origin&&['GET','HEAD'].includes(r.request().method())?r.continue():r.abort())
  await page.routeWebSocket('**/*',ws=>ws.close())
  const response=await page.goto(new URL(a.route,base).href,{waitUntil:'load'})
  if(!response?.ok()||page.url()!==new URL(a.route,base).href)throw Error('Periksa respons atau pengalihan '+id)
  await page.evaluate(()=>document.fonts.ready)
- const png=await page.screenshot({animations:'disabled'}),actual='capture-'+hash(png).slice(0,20)+'.png'
+ const png=await page.screenshot({animations:'disabled'})
+ let dir=''
+  for(const part of parts){
+   dir+=part+'/'
+   mkdirSync(join(dest,dir),{recursive:true})
+   local(dest,dir)
+  }
+ const actual=dir+'capture-'+hash(png).slice(0,20)+'.png'
  try{writeFileSync(join(dest,actual),png,{flag:'wx'})}catch(e){if(e.code!=='EEXIST'||hash(readFileSync(local(dest,actual)))!==hash(png))throw e}
- const views=a.views??=[]
- let view=views.find(v=>v.device===device&&v.state==='Default')
- if(!view){view={device,state:'Default'};views.push(view)}
- if(view.actual)view.before=view.actual
- Object.assign(view,{actual,captured:new Date().toISOString()})
+ if(view.actual&&view.actual!==actual){
+  view.before=view.actual
+  delete view.beforeAssetId
+  if(view.actualAssetId)view.beforeAssetId=view.actualAssetId
+  delete view.actualAssetId
+ }
+ if(m.standardsVersion||m.targets?.length)Object.assign(view,viewport)
+ const captureMeta={...(a.codePrototype?{prototypeRevision:a.codePrototype.revision}:{}),captureKind:'browser',screenId:a.id,platformId:a.platformId,viewId:view.id,device:view.device,state:view.state,theme:view.theme,orientation:view.orientation,
+  designRevision:view.design?hash(readFileSync(local(dest,view.design))):undefined,sha256:hash(png),revision}
+ Object.assign(view,{actual,captured:new Date().toISOString(),captureMeta})
  await page.close()
- }}
+ }
+ validatePlatformViews(m)
  if(input)input.saveScreens()
  else write(out,m)
  }finally{await browser.close()}

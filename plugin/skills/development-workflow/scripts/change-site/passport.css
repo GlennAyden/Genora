@@ -1,0 +1,32 @@
+.home.passport{container-type:inline-size;line-height:1.55}
+.passport input{width:100%;max-width:32em}
+.passport article{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:18px}
+.passport>article{margin-top:14px}
+.passport article h2{font-size:17px;line-height:1.35;margin:0 0 12px}
+.passport article p{margin:6px 0}
+.passport article small,.passport article span,.passport time{color:var(--muted);font-size:13px}
+.passport article code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.passport a,.ps-details a[data-passport-link]{color:var(--link);text-underline-offset:3px}
+.passport a:hover,.ps-details a[data-passport-link]:hover{text-decoration:underline}
+.pa-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pa-grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.pa-refs{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:12px 0}
+.pa-row{padding-top:10px;border-top:1px solid var(--line);margin-top:10px}
+@container(max-width:760px){.pa-grid{grid-template-columns:minmax(0,1fr)}}
+
+.pa-jump{display:flex;gap:4px;flex-wrap:wrap;position:sticky;top:var(--bar);z-index:3;padding:5px;background:var(--bg,var(--paper));font-size:14px;font-weight:600;border-block:1px solid var(--line);margin:22px 0 12px}
+.pa-jump a{padding:8px 12px;border-radius:7px;text-decoration:none}
+.pa-jump a:hover{background:var(--hover)}
+.pa-jump a[aria-current]{background:var(--soft);box-shadow:inset 0 -2px var(--primary)}
+.pa-group,#lifecycle,#dependencies{scroll-margin-top:58px}
+.pa-group>h2{font-size:21px;letter-spacing:-.4px;margin:24px 0 10px}
+.pa-group article{margin:0}
+.pa-group .pa-grid>article:last-child:nth-child(odd){grid-column:1/-1}
+.pa-facts{font-size:14px;color:var(--muted);margin-top:16px}
+.pa-stage{font-weight:600;color:var(--link);margin:8px 0}
+.ft-run{gap:6px;margin:8px 0}
+@container(max-width:660px){
+ .passport .pa-jump{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
+ .passport .pa-jump a{flex:none;min-height:var(--control);padding:9px}
+ .pa-group,#lifecycle,#dependencies{scroll-margin-top:calc(var(--bar) + 62px)}
+}

@@ -1,0 +1,44 @@
+/* Use the rendered image box as the percentage coordinate system. */
+.prototype { min-width: 0; }
+.prototype-frame {position:absolute;inset:0;pointer-events:none}
+.prototype-frame button.prototype-hotspot {
+ position: absolute;
+ pointer-events:auto;
+ padding: 0;
+ min-width: 0;
+ min-height: 0;
+ border-radius: 3px;
+ background: transparent;
+ border: 1px dashed var(--ring);
+ box-shadow: 0 0 0 1px #ffffff88;
+}
+.prototype-frame button.prototype-hotspot:is(:hover,:focus-visible) {
+ background: #5989fd40;
+ border-style: solid;
+ outline: 2px solid var(--ring);
+ outline-offset: 2px;
+}
+.prototype-buttons {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 8px;
+}
+.task-column { min-width: 0; overflow-wrap: anywhere; }
+.workspace .tools select { text-overflow: ellipsis; }
+@media (min-width:761px) {
+ .workspace .tools select { flex: 0 1 auto; min-width: 88px; }
+}
+
+@media(min-width:761px){
+ .workspace .tools.xp-tools[data-graph=true]{flex-wrap:wrap;overflow:visible}
+ .workspace .tools.xp-tools[data-graph=true] .xp-filters{display:inline-flex;align-items:center}
+ .workspace .tools.xp-tools[data-graph=true][data-expanded=false] .xp-secondary{display:none}
+ .workspace .xp-tools .xp-selection{min-width:0;flex:1 1 120px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+ .workspace .xp-tools .xp-filters[aria-expanded=true]{background:var(--soft);color:var(--link)}
+}
+@media(max-width:760px){.xp-selection{display:none}}
+.pp-trail{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 14px;list-style:none;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.pp-trail li+li:before{content:'→';margin-right:6px;color:var(--muted)}
+.pp-trail [aria-current]{color:var(--text);font-weight:600}
+.pp-empty .xp-actions{display:flex;gap:14px;flex-wrap:wrap}

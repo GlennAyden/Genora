@@ -2,7 +2,7 @@
 tags: [web-development, dokumentasi-perubahan, panduan]
 dibuat: 2026-09-17
 ---
-> **Referensi format 1.x.** Untuk 2.3 gunakan [enam domain dan tiga dokumen perubahan](../Studio.md) serta [protokol aktif](../Context.md). Jumlah dokumen dan lokasi bukti lama hanya berlaku untuk proyek 1.x.
+> **Referensi format 1.x.** Untuk proyek baru gunakan [enam domain dan tiga dokumen perubahan](../Studio.md) serta [protokol aktif](../Context.md). Jumlah dokumen dan lokasi bukti lama hanya berlaku untuk proyek 1.x.
 
 
 # Panduan dokumentasi perubahan
@@ -124,7 +124,7 @@ Salin metadata dan bagian isian yang relevan. Petunjuk pemakaian di panduan ini 
 
 Tujuh dokumen tetap dipakai untuk perubahan besar, tetapi panjangnya mengikuti kebutuhan. Hapus bagian opsional yang tidak relevan. Untuk bagian berisiko seperti data, izin, migrasi, atau rilis, beri alasan singkat bila tidak berlaku agar jelas sudah dipertimbangkan. Pemilik dokumen boleh mengikuti pemilik perubahan; isi terpisah hanya jika berbeda. Jangan meninggalkan placeholder seolah pekerjaan telah selesai.
 
-Untuk pembagian kebutuhan, task, dan bukti antara sistem dengan perubahan, gunakan [batas sumber informasi](<../Rancangan Room/01 - Struktur dan Sumber Informasi.md#Batas sistem dan perubahan>).
+Untuk pembagian kebutuhan, task, dan bukti antara sistem dengan perubahan, gunakan [batas sumber informasi](<../Rancangan Room/01 - Struktur dan Sumber Informasi.md#batas-sistem-dan-perubahan>).
 
 ## Waktu pengisian perubahan besar
 

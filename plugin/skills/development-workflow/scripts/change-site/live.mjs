@@ -1,15 +1,17 @@
+import {pathToFileURL} from 'node:url'
+import {registerPreview} from './local-privacy.mjs'
 import {watch,readFileSync,mkdtempSync,rmSync,realpathSync} from 'node:fs'
 import {join,dirname,basename,resolve} from 'node:path'
 import {spawn} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
 
 // A failed or superseded build must never replace a working preview.
-export async function livePreview({base,bin,src,rest}){
- const owned=new Set(),watchers=[]
+export async function livePreview({base,bin,src,rest,readOnly,health}){
+ const tickets=new Map(),owned=new Set(),watchers=[],codeWatchers=new Map()
  let active,dirty=false,busy=false,timer,failed=false
  function discard(dir){
   if(!owned.has(dir)||dirname(dir)!==base||!basename(dir).startsWith('preview-'))return
-  try{rmSync(dir,{recursive:true,force:true,maxRetries:2});owned.delete(dir)}
+  try{rmSync(dir,{recursive:true,force:true,maxRetries:2});owned.delete(dir);tickets.get(dir)?.();tickets.delete(dir)}
   catch{console.warn('Pratinjau lama belum dapat dibersihkan')}
  }
  function schedule(){
@@ -21,21 +23,42 @@ export async function livePreview({base,bin,src,rest}){
   if(busy)return
   busy=true
   dirty=false
-  let out
+  let out,paths=[],pixels=''
   try{
    out=mkdtempSync(join(base,'preview-'))
    owned.add(out)
+   tickets.set(out,registerPreview(base,out,src))
    const code=await new Promise((ok,fail)=>{
-    const child=spawn(process.execPath,[join(bin,'build.mjs'),'--source',src,'--out',out,...rest],
-     {windowsHide:true,stdio:'inherit',env:{...process.env,GW_LIVE:'1',GW_PREVIOUS:active?.out||''}})
+    const child=spawn(process.execPath,['--import',pathToFileURL(join(bin,'cli-errors.mjs')).href,join(bin,'build.mjs'),'--source',src,'--out',out,...rest],
+     {windowsHide:true,stdio:['ignore','inherit','inherit','ipc'],env:{...process.env,GW_LIVE:'1',GENORA_HEALTH:JSON.stringify(health),GENORA_READ_ONLY:readOnly?'1':'0',GW_PREVIOUS:active?.out||'',GW_PIXEL_SIGNATURE:active?.pixels||''}})
+    child.on('message',m=>{if(Array.isArray(m.paths))paths=m.paths;if(m.pixels)pixels=m.pixels})
     child.once('error',fail)
     child.once('close',ok)
    })
    if(code!==0)throw Error('Periksa sumber Markdown, JSON, dan rujukan kanvas.')
    const map=JSON.parse(readFileSync(join(out,'live-map.json'),'utf8'))
    if(dirty&&active)return
+   // One OS watcher per directory, even for many mapped source files.
+   const wanted=new Map()
+   for(const file of paths){
+    const folder=dirname(file)
+    if(!wanted.has(folder))wanted.set(folder,new Set())
+    wanted.get(folder).add(file)
+   }
+   for(const [folder,entry] of codeWatchers)if(!wanted.has(folder)){
+    entry.w.close();codeWatchers.delete(folder)
+   }
+   for(const [folder,files] of wanted){
+    const entry=codeWatchers.get(folder)
+    if(entry){entry.files=files;continue}
+    const target={files}
+    const w=watch(folder,(_,name)=>{if(!name||target.files.has(resolve(folder,name)))schedule()})
+    w.on('error',e=>{failed=true;console.error(e.message)})
+    target.w=w
+    codeWatchers.set(folder,target)
+   }
    const old=active
-   active={out,map,revision:randomUUID()}
+   active={out,map,pixels,revision:randomUUID()}
    failed=false
    if(old)discard(old.out)
   }catch(e){
@@ -51,7 +74,7 @@ export async function livePreview({base,bin,src,rest}){
  const roots=new Set([realpathSync(src)]),individual=new Set()
  for(let i=0;i<rest.length;i++){
   const [opt,arg]=rest[i].split(/=(.*)/s)
-  if(!['--change','--model','--reference'].includes(opt))continue
+  if(!['--change','--model','--reference','--advisories'].includes(opt))continue
   const target=resolve(arg??rest[++i])
   if(opt==='--change')roots.add(realpathSync(target))
   else individual.add(target)
@@ -64,14 +87,16 @@ export async function livePreview({base,bin,src,rest}){
   watchers.push(w)
  }
  for(const folder of roots)monitor(folder,true,(event,f)=>
-  !/(^|[\\/])(?:\.git|node_modules|credentials|secrets)([\\/]|$)/i.test(f)&&
-  (event==='rename'||/\.(md|json|png|webp|jpe?g|gif|svg|avif|pdf)$/i.test(f)))
+  !/(^|[\\/])(?:\.genora|\.git|node_modules|credentials|secrets)([\\/]|$)/i.test(f)&&
+  (event==='rename'||/\.(md|json|png|webp|jpe?g|gif|svg|avif|ico|woff2?|ttf|otf|mp4|webm|mp3|ogg|flac|wav|m4a|aac|pdf)$/i.test(f)))
  for(const file of individual)monitor(dirname(file),false,(_,f)=>resolve(dirname(file),f)===file)
- process.on('exit',()=>{for(const w of watchers)w.close();for(const dir of owned)discard(dir)})
+ process.on('exit',()=>{for(const w of [...watchers,...Array.from(codeWatchers.values(),x=>x.w)])w.close();for(const dir of owned)discard(dir)})
  await rebuild()
  const client=readFileSync(join(bin,'live-client.js'))
  return {
+  refresh:schedule,
   current:()=>active.out,
+  editRevision:()=>!busy&&!failed&&!dirty&&active?.revision,
   inject:(bytes,name)=>Buffer.concat([bytes,Buffer.from('<script src="/_gw/live.js" data-page="'+(active.map[name]||'')+'" data-revision="'+active.revision+'"></script>')]),
   handle(path,res){
    if(path==='/_gw/live.js'){

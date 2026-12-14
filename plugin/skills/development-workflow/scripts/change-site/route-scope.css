@@ -1,0 +1,2 @@
+.route-scope{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px 16px;margin:0 0 16px;font-size:14px;overflow-wrap:anywhere}
+.route-scope a{color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px}

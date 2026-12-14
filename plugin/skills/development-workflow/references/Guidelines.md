@@ -1,5 +1,7 @@
 # Pedoman selektif
 
+Untuk kontrak data gunakan [standar bersama](../../../standards/README.md). Perintah standard memilih aturan dan guide memilih teknik implementasi.
+
 Aturan mengatur proses. Pedoman membantu memilih implementasi. Dokumen proyek menyimpan keputusan dan referensi. Checklist menilai bukti. Pertahankan pilihan eksplisit proyek dan gunakan pedoman secara proporsional. Gunakan perintah dari scripts/change-site, misalnya node open.mjs guide frontend Data atau node open.mjs guide integration Pemetaan. Untuk daftar topik gunakan node open.mjs guide list. Bila CLI tidak tersedia, baca bagian yang sama di bawah.
 
 | Kebutuhan | Topik utama | Perluas bila relevan |

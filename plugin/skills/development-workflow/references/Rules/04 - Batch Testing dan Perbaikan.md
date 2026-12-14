@@ -3,8 +3,6 @@ tags: [rules, web-development]
 jenis: aturan-kerja
 dibuat: 2026-09-17
 ---
-> **2.3** Gunakan [Studio](../Studio.md) dan [konteks](../Context.md). Nomor dokumen lama hanya rujukan substansi. Perubahan 01–03 masuk Proposal, 04–05 Plan dan 06–07 Review.
-
 
 # Batch implementation dan batch testing
 
@@ -33,6 +31,14 @@ Jangan menjalankan:
 - Pengujian berulang untuk mengejar angka kelulusan sementara.
 
 Membaca kode, menelusuri alur, meninjau diff, dan memeriksa log/bukti yang sudah tersedia tetap dapat dilakukan untuk diagnosis. Menulis test boleh dilakukan; eksekusinya menunggu akhir batch implementasi. Jangan menyamarkan eksekusi test sebagai pemeriksaan lain.
+
+## Regresi permanen untuk setiap bug
+
+Untuk setiap bug yang dikonfirmasi dan diperbaiki, termasuk perbaikan kecil atau kegagalan dalam batch, tambahkan atau perluas tes regresi di repositori dalam task yang sama. Periksa dulu tes dan riwayat temuan terkait. Gunakan input pemicu minimal, keadaan awal yang terkontrol, nama yang menjelaskan perilaku dan assertion atas hasil yang benar. Tes harus menangkap kegagalan lama. Utamakan unit test. Jika batas terkecil yang dapat mereproduksi bug memerlukan integrasi, API, database atau E2E, pilih tingkat tersebut dan catat alasan. Jangan membuat tes duplikat atau bergantung pada data privat.
+
+Pastikan runner reguler dan CI yang tersedia menemukan tes itu. Gunakan kegagalan yang sudah tercatat atau, bila aman, buktikan pada revisi lama yang terisolasi di batch akhir. Jika belum dapat membuktikan perilaku lama, laporkan batasnya. Jangan mengembalikan kode kerja yang sudah diperbaiki hanya untuk menjalankan tes. Simpan tes bersama kode dan jalankan kembali ketika perilaku terkait berubah. Jangan menonaktifkan tes, melonggarkan assertion, atau menghapusnya demi meluluskan batch. Bila kontrak resmi berubah, sesuaikan cakupan dengan alasan dan pertahankan riwayat.
+
+Tautkan temuan ke tes dan bukti sesuai [standar 10](../../../../standards/10-evidence/standard.md). Jika tes belum dapat dibuat atau dijalankan, catat hambatan dan sisakan temuan terbuka. Aturan tes berlaku juga di proyek lama lewat runner dan pencatatan yang sudah ada.
 
 ## Di akhir task
 
@@ -67,7 +73,7 @@ Pilih menurut risiko, kriteria dan ketentuan proyek; gabungkan baris bila dampak
 
 ## Penyimpanan hasil
 
-Gunakan [dokumen 06](<../Dokumentasi Perubahan/Template Perubahan Besar/06 - Skenario dan Hasil Validasi.md>) sebagai sumber bukti. Setiap eksekusi memiliki ID task, ID batch, versi, cakupan, hasil, dan tautan bukti. Catat kegagalan serta perbaikannya tanpa menimpa riwayat batch sebelumnya. Diagnosis awal dicatat terpisah dari batch penerimaan. Untuk pekerjaan kecil, hasil boleh berada dalam catatan utama.
+Simpan hasil di Validation dan tautkan dari Review. Pertahankan dokumen 06 bila sudah digunakan proyek lama. Setiap eksekusi memiliki ID task, ID batch, versi, cakupan, hasil, dan tautan bukti. Catat kegagalan serta perbaikannya tanpa menimpa riwayat batch sebelumnya. Diagnosis awal dicatat terpisah dari batch penerimaan. Untuk pekerjaan kecil, hasil boleh berada dalam catatan utama.
 
 [03 - Subagent dan Pembagian Kerja](<03 - Subagent dan Pembagian Kerja.md>).
 [Kembali ke indeks rules](<00 - Indeks dan Cara Menggunakan Rules.md>).

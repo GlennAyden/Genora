@@ -1,0 +1,123 @@
+import {proofRows} from './evaluation.mjs'
+import {parseArgs} from 'node:util'
+import {basename} from 'node:path'
+import {project} from './project.mjs'
+import {inventory} from './inventory.mjs'
+import {derive} from './derive.mjs'
+import {inspectDelta,persist,lookup} from './content-index.mjs'
+import {prioritize} from './testing-model.mjs'
+import {tokens} from './context-lib.mjs'
+import {compactAudit,compactLookup} from './compact-content.mjs'
+
+const [mode,source,...tail]=process.argv.slice(2)
+if(mode==='recover'||mode==='checkpoint'){
+ if(!source)throw Error('Select the source directory')
+ let result
+ if(mode==='checkpoint')result=await (await import('./checkpoint-cli.mjs')).checkpoint(source,tail)
+ else{
+  const {values}=parseArgs({args:tail,options:{confirm:{type:'string'},source:{type:'string'}}})
+  result=(await import('./recovery.mjs')).recover(source,values.confirm,values.source)
+ }
+ console.log(JSON.stringify(result,null,2))
+}else{
+const audit=mode==='audit'?parseArgs({args:tail,options:{
+ compact:{type:'boolean'},section:{type:'string'},'discover-tests':{type:'boolean'},change:{type:'string',multiple:true},reference:{type:'string',multiple:true}
+}}).values:{}
+const discoverTests=audit['discover-tests']
+const selection=mode==='lookup'?parseArgs({args:tail,allowPositionals:true,options:{compact:{type:'boolean'},filter:{type:'string'}}}):null
+if(audit.section!==undefined&&!audit.compact)throw Error('--section requires --compact')
+if(selection?.values.filter!==undefined&&!selection.values.compact)throw Error('--filter requires --compact')
+const [id,...extra]=mode==='audit'?[]:selection?.positionals??tail
+const architecture=mode==='architecture'
+const updating=mode==='update'
+const flags=[id,...extra].filter(x=>x!==undefined)
+if(updating&&(!source||flags.some(x=>!['--dry-run','--allow-legacy-index'].includes(x))))
+ throw Error('content update <folder> [--dry-run] [--allow-legacy-index]')
+if(architecture&&(!source||extra.length||id&&id!=='--strict'))throw Error('architecture <folder> [--strict]')
+if(!architecture&&!updating&&mode!=='impact'&&(!['import','lookup','audit'].includes(mode)||!source||extra.length||(mode==='lookup'?!id:!!id)))
+ throw Error('content audit|import|update <folder> atau content lookup <folder> <ID>')
+if(mode==='impact'&&(!source||!id))throw Error('content impact <folder> ID atau --file path')
+const input=project(source),model=input.render(),inv=inventory(input,model,{discoverTests})
+const {root}=input
+if(mode==='impact'){
+ const ids=[],paths=[]
+ const args=[id,...extra]
+ for(let i=0;i<args.length;i++){
+  if(args[i]==='--file'){
+   if(!args[i+1]||args[i+1].startsWith('--'))throw Error('Berikan lokasi setelah --file')
+   paths.push(args[++i])
+  }else if(args[i].startsWith('--'))throw Error('Gunakan --file untuk lokasi berkas')
+  else ids.push(args[i])
+ }
+ for(const event of model.events||[])if(ids.includes(event.id))paths.push(...event.changedFiles||[])
+ const {testing,environmentResults,findings,features}=derive(model,inv).content
+ const result=prioritize(model,inv,ids,paths,testing.caseInfo)
+ const evidence=proofRows(model,environmentResults.filter(x=>x.required))
+ result.items=result.items.map(row=>{
+  const c=inv.nodes.get(row.caseId).item
+  return {...row,sourceSignal:testing.caseInfo[row.caseId].sourceSignal,status:testing.caseInfo[row.caseId].status,kind:c.kind,testFile:c.testFile,testCommand:c.testCommand,
+   required:evidence.filter(x=>x.caseId===row.caseId)}
+ })
+ result.findings=findings.filter(x=>result.findingIds.includes(x.id))
+ result.features=features.filter(x=>result.featureIds.includes(x.id)).map(x=>({id:x.id,readiness:x.readiness}))
+ console.log(JSON.stringify(result,null,2))
+}else if(architecture){
+ const data=derive(model,inv).content.architecture
+ console.log(JSON.stringify(data??{active:false,reason:'Proyek lama tanpa architectureVersion. Sumber tetap utuh.'},null,2))
+ if(id==='--strict'&&data?.issues.length)process.exitCode=1
+}else if(mode==='lookup'){
+ const result=lookup(inv,id)
+ const taskOrEvent=['tasks','events'].includes(result.type)
+ if(taskOrEvent||selection.values.compact){
+  const {changes}=inspectDelta(root,inv)
+  derive(model,inv,changes)
+ }
+ if(taskOrEvent){
+  const {projectSummary}=await import('./project-summary.mjs')
+  const item=inv.nodes.get(id).item
+  result.revision=inv.revision
+  result.status=item.status??item.toStage??null
+  result.statusScope=result.type==='events'?'historical event':'task'
+  if(result.type==='tasks'){
+   result.depends=item.depends||[]
+   result.dependents=(model.tasks||[]).filter(t=>t.depends?.includes(id)).map(t=>t.id)
+   result.criteria=item.criteria||item.acceptanceCriteria||item.criteriaIds
+  }
+  result.packages=projectSummary(input,model,inv,'related',id)
+ }
+ const out=selection.values.compact?compactLookup(result,inv,model.content,selection.values.filter):result
+ const scopeTokens=tokens(JSON.stringify(out))
+ console.log(JSON.stringify({...out,scopeTokens}))
+}else{
+ const {delta,changes}=inspectDelta(root,inv,{strict:updating&&!flags.includes('--dry-run')})
+ const {content}=derive(model,inv,changes)
+ const counts={}
+ for(const x of inv.entries)counts[x.type]=(counts[x.type]||0)+1
+ const result={project:model.id,title:model.title,schemaVersion:model.schemaVersion??'legacy',revision:inv.revision,
+  integrity:inv.integrity,capabilities:content.capabilities,counts,delta,staleEvidence:content.staleEvidence,verifiedCriteria:content.verifiedCriteria,warnings:inv.warnings}
+ if(model.standardsVersion)Object.assign(result,{standardsVersion:model.standardsVersion,environmentResults:content.environmentResults,evidenceState:content.evidenceState,findings:content.findings})
+ if(model.standardsVersion)result.readiness=content.features.map(({id,lifecycle,readiness})=>({id,lifecycle,...readiness}))
+ const referenceIssues=new Map()
+ if(mode==='audit'){
+  const {projectSummary}=await import('./project-summary.mjs')
+  const {sourceScope,referenceWarnings,coverage,projectReadiness,warnings}=projectSummary(input,model,inv,mode,id,delta,{...audit,referenceIssues})
+  Object.assign(result,{sourceScope,referenceWarnings,coverage,projectReadiness,warnings:[...new Set([...inv.warnings,...warnings])]})
+  Object.assign(result,{featureCandidates:content.featureCandidates,testing:content.testing,passports:content.passports,assets:content.assets,technical:content.technical,memory:content.memory,health:content.health})
+ }
+ if(content.architecture)result.architecture=content.architecture
+ if(mode==='import')Object.assign(result,{entries:inv.entries,links:inv.links})
+ if(updating){
+  const legacy=basename(root)!=='.room'||!!input.legacy||model.schemaVersion!==1
+  const firstLegacy=legacy&&delta.newProject
+  const preview=flags.includes('--dry-run')
+  const targets=inv.integrity.blocked?[]:persist(root,inv,model.id,{preview,beforeWrite(files){
+   if(files.length)console.error('Index targets: '+files.join(', '))
+   if(firstLegacy&&!flags.includes('--allow-legacy-index'))
+    throw Error('Legacy source without an index. Preview with --dry-run and use --allow-legacy-index only for an authorized first index.')
+  }})
+  if(preview)Object.assign(result,{filesWritten:0,blocked:inv.integrity.blocked,plannedFiles:targets,requiresLegacyApproval:firstLegacy})
+  else Object.assign(result,{filesWritten:targets,historyReceipt:inv.historyReceipt})
+ }
+ console.log(audit.compact?JSON.stringify(compactAudit(result,referenceIssues,audit.section)):JSON.stringify(result,null,2))
+}
+}

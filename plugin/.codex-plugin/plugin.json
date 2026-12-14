@@ -1,20 +1,20 @@
 {
   "name": "genora",
-  "version": "4.0.4",
-  "description": "Workflow development, academic writing, academic linguistic, dan academic formatting.",
+  "version": "4.1.0",
+  "description": "Development Workflow, Studio Content, Academic Writing, Academic Linguistic, dan Academic Formatting.",
   "author": {
     "name": "Local developer"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "Genora Framework",
-    "shortDescription": "Genora Studio dan empat skill pengembangan serta penulisan akademik",
-    "longDescription": "Panduan development, academic writing, audit dan revisi kebahasaan berulang, serta academic formatting.",
+    "shortDescription": "Genora Studio dan lima skill pengembangan dan akademik",
+    "longDescription": "Kelola pengembangan aplikasi, data dan prototipe Studio, penulisan akademik, audit kebahasaan serta format dokumen.",
     "developerName": "Local developer",
     "category": "Productivity",
     "capabilities": [],
     "defaultPrompt": [
-      "Gunakan Genora Framework untuk workflow development proyek ini.",
+      "Gunakan Development Workflow dan Studio Content untuk memetakan fitur dan mengaudit data Genora Studio.",
       "Gunakan Academic Linguistic untuk mengaudit dan memperbaiki bahasa draf ini hingga lulus validasi.",
       "Gunakan Genora Framework untuk menata format akademik dokumen ini."
     ],

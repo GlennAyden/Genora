@@ -1,0 +1,70 @@
+.home.simulation{min-width:0;container-type:inline-size;overflow-wrap:anywhere;padding-top:22px}
+.simulation>small,.simulation .si-target span,.simulation .si-result small,.simulation .si-node small{font-size:12px;color:var(--muted)}
+.simulation>small{font-weight:650;letter-spacing:.08em}
+.simulation h1{margin:6px 0 15px}
+body .simulation h1[data-focus]:focus{outline:none}
+body .simulation h1[data-focus]:focus-visible{box-shadow:inset 3px 0 var(--ring);padding-left:12px}
+@media(forced-colors:active){body .simulation h1[data-focus]:focus-visible{outline:2px solid Highlight}}
+.simulation h3{font-size:15px;margin:14px 0 8px}
+.simulation article{font-size:14px;line-height:1.55;min-width:0}
+.simulation nav,.simulation .si-line,.simulation .si-record,.simulation .si-trail{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.simulation nav{padding:0 0 8px;margin:0;overflow:visible;gap:4px;border-bottom:1px solid var(--line);background:none}
+.simulation nav a{color:var(--muted);font-size:14px;font-weight:600;text-decoration:none;padding:8px 12px;border-radius:8px;min-height:38px}
+.simulation nav a:hover,.simulation .si-stat:hover{background:var(--hover)}
+.simulation nav a[aria-current]{background:var(--soft);color:var(--link)}
+.simulation .si-line>*,.simulation .si-grid>*,.simulation .si-result>*,.simulation .si-record>*,.simulation .si-bar>*{min-width:0;max-width:100%}
+.simulation .si-heading,.simulation .si-bar{justify-content:space-between}
+.simulation .si-bar{display:flex;align-items:center;gap:10px;position:sticky;top:calc(var(--bar) + var(--quality-height,0px));z-index:4;background:var(--canvas);padding:13px 0;flex-wrap:wrap}
+.simulation .si-target{display:grid;flex:1 1 250px}
+.simulation .si-target strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.simulation .si-edit,.simulation .si-bar button{display:inline-flex;align-items:center;padding:8px 12px;min-height:38px;font-size:14px;border-radius:8px;font-weight:600;text-decoration:none}
+.simulation .si-edit{background:var(--primary);color:var(--on)}
+.simulation .si-edit:hover{box-shadow:inset 0 0 0 2px var(--ring)}
+.simulation .si-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.simulation .si-stat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.35;text-decoration:none;font-weight:550;color:var(--muted);border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:12px 16px;font-size:14px}
+.simulation .si-stat b{font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}
+.simulation .si-grid,.simulation .si-diff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+.simulation .si-search{grid-template-columns:repeat(auto-fit,minmax(min(216px,100%),1fr));margin:12px 0}
+.simulation .si-heading h2{margin:0}
+.simulation .sim-controls label{display:grid;gap:5px;min-width:0;font-weight:600}
+.simulation .sim-controls :is(select,input){width:100%;max-width:100%;min-width:0;min-height:40px;text-overflow:ellipsis;font-weight:400;scroll-margin:160px 0}
+.simulation .si-diff{background:var(--canvas);padding:12px;border-radius:8px;margin-top:12px;font-size:13px}
+.simulation .si-diff code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.simulation .sim-controls p{margin:12px 0 0}
+.simulation .si-context{font-size:14px;margin:0 0 13px}
+.simulation .si-next{margin-bottom:18px}
+.simulation .si-warning{border-left:3px solid #c99027;padding-left:10px}
+.simulation .sim-row,.simulation .sim-gate,.simulation .si-list>.si-record,.simulation details{border-top:1px solid var(--line);padding:12px 0}
+.simulation .si-list>.si-record{justify-content:space-between}
+.simulation .si-list>.si-record:first-child{border:0}
+.home.simulation article a,.simulation .si-limits a{min-height:0;padding:0;display:inline;max-width:100%;white-space:normal;overflow-wrap:anywhere;color:var(--link);border:none;box-shadow:none;background:none;text-decoration:none;font-size:14px;font-weight:600}
+.home.simulation article a:hover,.simulation .si-limits a:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+.home.simulation article .si-record a.si-secondary{color:var(--muted);font-size:13px;font-weight:500}
+.home.simulation article a.si-more{display:inline-block;margin-top:12px}
+.simulation .si-filter,.simulation .si-trail{margin:12px 0}
+.simulation summary{cursor:pointer;font-weight:600}
+.simulation .si-node small{margin-left:8px}
+.simulation .si-result{display:grid;grid-template-columns:1fr auto minmax(160px,1fr);align-items:center;gap:10px;background:var(--canvas);padding:12px;border-radius:8px;margin:5px 0}
+.simulation .si-result small{display:block}
+.simulation .si-result .si-line{justify-content:flex-end}
+.simulation [data-result=passed]{color:var(--good)}
+.simulation [data-result=failed]{border-left:3px solid #dc645a;padding-left:8px}
+.simulation .si-limits{font-size:14px;color:var(--muted)}
+.simulation ul{padding-left:20px}
+.simulation .si-share{color:var(--text);background:var(--paper);padding:22px;border:1px solid var(--line);width:min(550px,94vw);border-radius:14px;max-height:88dvh}
+.simulation .si-share::backdrop{background:#080f216e}
+.simulation .si-share textarea,.simulation .si-share pre{padding:10px;width:100%;color:var(--text);background:var(--canvas);border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.simulation .si-share input{min-height:0;width:auto}
+@container(max-width:720px){
+ .simulation .si-grid,.simulation .si-result{grid-template-columns:minmax(0,1fr)}
+ .simulation .si-result .si-line{justify-content:flex-start}
+ .simulation .si-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .simulation .si-stat{padding:8px 10px;gap:6px;font-size:13px}
+ .simulation .si-stat b{font-size:18px}
+ .simulation nav a{padding:7px 9px;font-size:13px}
+ .simulation .si-bar{gap:7px;padding:10px 0}
+ .simulation .si-bar .si-line{gap:6px}
+ .simulation .si-bar :is(button,a){font-size:13px;padding:7px 10px}
+ .simulation .si-diff{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:560px){.simulation .si-bar{position:static}}

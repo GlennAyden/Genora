@@ -4,8 +4,6 @@ jenis: aturan-kerja
 dibuat: 2026-09-17
 diperbarui: 2026-10-07
 ---
-> **2.3** Gunakan [Studio](../Studio.md) dan [konteks](../Context.md). Nomor dokumen lama hanya rujukan substansi. Perubahan 01–03 masuk Proposal, 04–05 Plan dan 06–07 Review.
-
 
 # Subagent dan pembagian kerja
 

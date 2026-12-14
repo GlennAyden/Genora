@@ -1,7 +1,7 @@
 # Kualitas dan pemeliharaan kode
 
 ## Struktur
-Ikuti struktur dan standar penamaan repositori. Pilih solusi paling sederhana yang memenuhi kebutuhan terukur (KISS, YAGNI). Pisahkan alasan perubahan, jaga antarmuka kecil dan arah dependensi jelas (SOLID). Hindari duplikasi aturan yang harus konsisten (DRY), tetapi jangan satukan dua perilaku yang kebetulan mirip.
+Gunakan standard 07 untuk prinsip dan pedoman arsitektur proyek. Untuk menilai desain modul, coba ubah satu aturan bisnis dan telusuri berkas yang ikut berubah. Periksa apakah perubahan itu menyentuh konsumen yang tidak terkait. Satukan aturan yang wajib konsisten, tetapi pertahankan pemisahan dua perilaku yang hanya kebetulan mirip.
 
 ## Perubahan
 Gunakan tipe eksplisit di batas, validasi data eksternal saat runtime dan tangani kegagalan dengan hasil yang bisa ditindaklanjuti. Nilai lisensi, pemeliharaan, keamanan, ukuran dan biaya setiap dependensi baru. Pertahankan lockfile. Dokumentasikan alasan keputusan dan kontrak publik. Pisahkan refaktor luas dari perubahan perilaku.

@@ -19,9 +19,11 @@ export function handoff(m,rows=m.screens){
   return {id:s.id,name:s.name,route:s.route,source:s.source,requirement:s.requirement,operations}
  })
  const needsBackend=screens.some(s=>s.operations.some(a=>['api','mock','planned'].includes(a.kind)))
- const readiness=Object.fromEntries(Object.entries(contracts).map(([k,c])=>{
+ const profile=m.capabilities||[]
+ const hasStorage=!m.schemaVersion||profile.includes('database')||!!m.persistence||!!m.entities?.length
+ const readiness=Object.fromEntries(Object.entries(contracts).filter(([k])=>k!=='persistence'||hasStorage).map(([k,c])=>{
   const data=m[k]||{}
   return [k,{data,missing:Object.keys(c.items).filter(prop=>!known(data[prop]))}]
  }))
- return {architecture,readiness,missing:needsBackend?['backend','database','dependencies'].filter(k=>!known(architecture[k])):[],screens}
+ return {architecture,readiness,missing:(needsBackend||m.endpoints?.length)?['backend','database','dependencies'].filter(k=>(k!=='database'||hasStorage)&&!known(architecture[k])):[],screens}
 }

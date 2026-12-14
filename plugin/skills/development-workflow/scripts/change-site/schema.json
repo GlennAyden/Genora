@@ -1,0 +1,2784 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Genora Studio · project data v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "capabilities"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "projectVersion": {"type": "string", "minLength": 1},
+    "updatedAt": {"type": "string", "minLength": 1},
+    "stage": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "web",
+          "mobile",
+          "api",
+          "database",
+          "job",
+          "cli",
+          "library",
+          "data",
+          "docs",
+          "static"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/roles"
+      }
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/goals"
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/features"
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requirements"
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/criteria"
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/components"
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/flows"
+      }
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/screens"
+      }
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/services"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entities"
+      }
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/endpoints"
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bindings"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tasks"
+      }
+    },
+    "releases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/releases"
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cases"
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/runs"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "monitors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/monitors"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/events"
+      }
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/layers"
+      }
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/modules"
+      }
+    },
+    "standardsVersion": {
+      "const": 1
+    },
+    "engineeringReview": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "boundaries": {
+          "$ref": "#/$defs/non"
+        },
+        "reuse": {
+          "$ref": "#/$defs/non"
+        },
+        "errors": {
+          "$ref": "#/$defs/non"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/non"
+        },
+        "configuration": {
+          "$ref": "#/$defs/non"
+        },
+        "logging": {
+          "$ref": "#/$defs/non"
+        },
+        "security": {
+          "$ref": "#/$defs/non"
+        },
+        "performance": {
+          "$ref": "#/$defs/non"
+        },
+        "accessibility": {
+          "$ref": "#/$defs/non"
+        },
+        "maintenance": {
+          "$ref": "#/$defs/non"
+        }
+      },
+      "additionalProperties": false
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/findings"
+      }
+    },
+    "architectureVersion": {
+      "const": 1
+    },
+    "codeLayout": {
+      "$ref": "#/$defs/codeLayout"
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/targets"
+      }
+    },
+    "implementations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/implementations"
+      }
+    },
+    "testing": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/non"
+        },
+        "reports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/testReport"
+          }
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/testNeed"
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": [
+        "entries"
+      ],
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/non"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "license": {
+                "$ref": "#/$defs/non"
+              },
+              "preview": {"type": "boolean"},
+              "usedBy": {
+                "$ref": "#/$defs/ids"
+              }
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/decisions"
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/constraints"
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lessons"
+      }
+    },
+    "environments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/environments"
+      }
+    },
+    "incidents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/incidents"
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/controls"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "non": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "hotspot": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
+    },
+    "roles": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": true
+    },
+    "goals": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "metric": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "features": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "roleIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "goalIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "moduleIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "lifecycle": {
+          "$ref": "#/$defs/non"
+        },
+        "scope": {
+          "$ref": "#/$defs/non"
+        },
+        "problem": {
+          "$ref": "#/$defs/non"
+        },
+        "users": {
+          "$ref": "#/$defs/non"
+        },
+        "rules": {
+          "$ref": "#/$defs/non"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/non"
+        },
+        "risks": {
+          "$ref": "#/$defs/non"
+        },
+        "decision": {
+          "$ref": "#/$defs/non"
+        },
+        "contract": {
+          "$ref": "#/$defs/non"
+        },
+        "documentation": {
+          "$ref": "#/$defs/non"
+        },
+        "residualRisk": {
+          "$ref": "#/$defs/non"
+        },
+        "reviewStatus": {
+          "$ref": "#/$defs/non"
+        },
+        "docId": {
+          "$ref": "#/$defs/id"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "dependsOn": {
+          "$ref": "#/$defs/ids"
+        }
+      },
+      "additionalProperties": true
+    },
+    "requirements": {
+      "type": "object",
+      "required": [
+        "id",
+        "featureId",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "featureId": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": true
+    },
+    "criteria": {
+      "type": "object",
+      "required": [
+        "id",
+        "requirementId",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "requirementId": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": true
+    },
+    "components": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "image": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "note": {
+          "type": "string"
+        },
+        "tokenNames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "flows": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "startId",
+        "actionIds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "roleId": {
+          "$ref": "#/$defs/id"
+        },
+        "startId": {
+          "$ref": "#/$defs/id"
+        },
+        "actionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "screens": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "route": {
+          "type": "string"
+        },
+        "parent": {
+          "$ref": "#/$defs/id"
+        },
+        "roleIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "featureIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "componentIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "docId": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decision": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actions"
+          }
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/views"
+          }
+        },
+        "layerIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "designStatus": {
+          "$ref": "#/$defs/non"
+        },
+        "expectedStates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non"
+          },
+          "uniqueItems": true
+        },
+        "explorationId": {
+          "$ref": "#/$defs/id"
+        },
+        "approval": {
+          "type": "object",
+          "required": [
+            "optionId",
+            "at",
+            "reason"
+          ],
+          "properties": {
+            "optionId": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "reason": {
+              "$ref": "#/$defs/non"
+            },
+            "explorationId": {
+              "$ref": "#/$defs/id"
+            },
+            "source": {
+              "$ref": "#/$defs/non"
+            },
+            "workflow": {
+              "type": "string",
+              "enum": [
+                "hybrid"
+              ]
+            }
+          }
+        },
+        "codePrototype": {
+          "$ref": "#/$defs/codePrototype"
+        },
+        "prototypeHistory": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codePrototype"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "actions": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "to"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "targetState": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "hotspot": {
+          "$ref": "#/$defs/hotspot"
+        },
+        "device": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": true
+    },
+    "views": {
+      "type": "object",
+      "required": [
+        "id",
+        "device",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "device": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "state": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "design": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "actual": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "before": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "captured": {
+          "$ref": "#/$defs/at"
+        },
+        "designAssetId": {
+          "$ref": "#/$defs/id"
+        },
+        "actualAssetId": {
+          "$ref": "#/$defs/id"
+        },
+        "beforeAssetId": {
+          "$ref": "#/$defs/id"
+        },
+        "docId": {
+          "$ref": "#/$defs/id"
+        },
+        "theme": {
+          "$ref": "#/$defs/non"
+        },
+        "note": {
+          "$ref": "#/$defs/non"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1
+        },
+        "height": {
+          "type": "number",
+          "minimum": 1
+        },
+        "designRevision": {
+          "$ref": "#/$defs/non"
+        },
+        "captureMeta": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "screenId": {
+              "$ref": "#/$defs/id"
+            },
+            "platformId": {
+              "$ref": "#/$defs/id"
+            },
+            "viewId": {
+              "$ref": "#/$defs/id"
+            },
+            "device": {
+              "$ref": "#/$defs/non"
+            },
+            "state": {
+              "$ref": "#/$defs/non"
+            },
+            "theme": {
+              "$ref": "#/$defs/non"
+            },
+            "orientation": {
+              "$ref": "#/$defs/non"
+            },
+            "designRevision": {
+              "$ref": "#/$defs/non"
+            },
+            "sha256": {
+              "$ref": "#/$defs/non"
+            },
+            "revision": {
+              "$ref": "#/$defs/non"
+            },
+            "captureKind": {
+              "type": "string",
+              "enum": [
+                "browser",
+                "native",
+                "runner"
+              ]
+            },
+            "prototypeRevision": {
+              "$ref": "#/$defs/non"
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "services": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": true
+    },
+    "entities": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "type"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/non"
+              },
+              "type": {
+                "$ref": "#/$defs/non"
+              },
+              "nullable": {
+                "type": "boolean"
+              },
+              "references": {
+                "$ref": "#/$defs/non"
+              }
+            }
+          }
+        },
+        "primaryKey": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non"
+          }
+        },
+        "indexes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non"
+          }
+        },
+        "migration": {
+          "$ref": "#/$defs/non"
+        },
+        "backup": {
+          "$ref": "#/$defs/non"
+        },
+        "relationship": {
+          "$ref": "#/$defs/non"
+        }
+      },
+      "additionalProperties": true
+    },
+    "endpoints": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "api",
+            "graphql",
+            "event",
+            "job",
+            "external",
+            "cli",
+            "library",
+            "local"
+          ],
+          "x-required": [
+            [
+              "method",
+              "path"
+            ],
+            [
+              "operation"
+            ],
+            [
+              "trigger"
+            ],
+            [
+              "trigger"
+            ],
+            [
+              "provider"
+            ],
+            [
+              "operation"
+            ],
+            [
+              "operation"
+            ],
+            [
+              "handler"
+            ]
+          ]
+        },
+        "featureIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "criterionIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "actionIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "serviceId": {
+          "$ref": "#/$defs/id"
+        },
+        "entityIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "method": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "handler": {
+          "type": "string"
+        },
+        "contract": {
+          "type": "string"
+        },
+        "access": {
+          "type": "string"
+        },
+        "errors": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "docId": {
+          "$ref": "#/$defs/id"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "operation": {
+          "$ref": "#/$defs/non"
+        },
+        "trigger": {
+          "$ref": "#/$defs/non"
+        },
+        "provider": {
+          "$ref": "#/$defs/non"
+        },
+        "authentication": {
+          "$ref": "#/$defs/non"
+        },
+        "request": {
+          "$ref": "#/$defs/non"
+        },
+        "response": {
+          "$ref": "#/$defs/non"
+        },
+        "validation": {
+          "$ref": "#/$defs/non"
+        },
+        "version": {
+          "$ref": "#/$defs/non"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/non"
+        }
+      },
+      "additionalProperties": true
+    },
+    "bindings": {
+      "type": "object",
+      "required": [
+        "id",
+        "screenId",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "screenId": {
+          "$ref": "#/$defs/id"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "handler": {
+          "type": "string"
+        },
+        "actionId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": true
+    },
+    "tasks": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Planned",
+            "In Progress",
+            "Blocked",
+            "Done",
+            "Cancelled",
+            "To do",
+            "In progress"
+          ]
+        },
+        "depends": {
+          "$ref": "#/$defs/ids"
+        },
+        "featureIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "milestone": {
+          "type": "string"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "docId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": true
+    },
+    "releases": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "environment",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "environment": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "status": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "taskIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "docId": {
+          "$ref": "#/$defs/id"
+        },
+        "distribution": {
+          "$ref": "#/$defs/non"
+        },
+        "revision": {
+          "$ref": "#/$defs/non"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/ids"
+        }
+      },
+      "additionalProperties": true
+    },
+    "cases": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "criterionIds",
+        "targetId",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "criterionIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "targetId": {
+          "$ref": "#/$defs/id"
+        },
+        "expected": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "environments": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/non"
+          }
+        },
+        "kind": {
+          "$ref": "#/$defs/evidenceKind"
+        },
+        "relatedIds": {
+          "$ref": "#/$defs/ids"
+        }
+      },
+      "additionalProperties": true
+    },
+    "runs": {
+      "type": "object",
+      "required": [
+        "id",
+        "caseId",
+        "result",
+        "environment",
+        "at",
+        "revision",
+        "evidenceIds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "caseId": {
+          "$ref": "#/$defs/id"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "blocked"
+          ]
+        },
+        "environment": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "runtime": {
+          "type": "string",
+          "enum": [
+            "device",
+            "emulator",
+            "simulator",
+            "browser",
+            "contract"
+          ]
+        },
+        "runtimeName": {
+          "$ref": "#/$defs/non"
+        }
+      },
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "id",
+        "targetId",
+        "ref",
+        "at",
+        "revision",
+        "environment"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "targetId": {
+          "$ref": "#/$defs/id"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "environment": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "kind": {
+          "$ref": "#/$defs/evidenceKind"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/at"
+        },
+        "reviewer": {
+          "$ref": "#/$defs/non"
+        }
+      },
+      "additionalProperties": true
+    },
+    "monitors": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "serviceId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "serviceId": {
+          "$ref": "#/$defs/id"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "runbook": {
+          "type": "string"
+        },
+        "health": {
+          "type": "string",
+          "enum": [
+            "Healthy",
+            "Degraded",
+            "Down",
+            "Unknown"
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "environmentId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": true
+    },
+    "events": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "at",
+        "affectedIds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "affectedIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "status": {
+          "type": "string"
+        },
+        "fromStage": {
+          "$ref": "#/$defs/non"
+        },
+        "toStage": {
+          "$ref": "#/$defs/non"
+        },
+        "reason": {
+          "$ref": "#/$defs/non"
+        },
+        "docId": {
+          "$ref": "#/$defs/id"
+        },
+        "changedFiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codeRoot"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "layers": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": true
+    },
+    "modules": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": true
+    },
+    "findings": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "targetId",
+        "severity",
+        "priority"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/non"
+        },
+        "targetId": {
+          "$ref": "#/$defs/id"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Cosmetic"
+          ],
+          "x-labels": [
+            "Layanan terhenti atau dampak sangat serius",
+            "Fungsi utama terganggu",
+            "Sebagian fungsi terganggu",
+            "Gangguan kecil",
+            "Ketidaksesuaian visual ringan"
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "P0",
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "x-labels": [
+            "Segera",
+            "Prioritas tinggi",
+            "Jadwalkan",
+            "Backlog"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "Open",
+            "Resolved",
+            "Accepted"
+          ]
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "owner": {
+          "$ref": "#/$defs/non"
+        },
+        "reason": {
+          "$ref": "#/$defs/non"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "fix": {
+          "$ref": "#/$defs/non"
+        }
+      }
+    },
+    "evidenceKind": {
+      "type": "string",
+      "enum": [
+        "visual",
+        "unit",
+        "integration",
+        "e2e",
+        "api",
+        "database",
+        "deployment",
+        "production",
+        "manual",
+        "source"
+      ],
+      "x-labels": [
+        "tampilan dan tata letak",
+        "perilaku unit terpilih",
+        "interaksi komponen yang diuji",
+        "perjalanan pengguna yang dijalankan",
+        "respons endpoint dan kondisi permintaan",
+        "kondisi data yang diperiksa",
+        "proses penempatan artefak",
+        "perilaku yang benar-benar diperiksa di produksi",
+        "pemeriksaan manusia yang tercatat",
+        "keberadaan implementasi"
+      ]
+    },
+    "codeRoot": {
+      "type": "string",
+      "pattern": "^(?!.*(?:^|/)(?:\\.{1,2}|\\.env[^/]*|\\.git|\\.room|\\.genora|node_modules|secrets|credentials)(?:/|$))[^\\\\/:#\\s]+(?:/[^\\\\/:#\\s]+)*$"
+    },
+    "codeLayout": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "roots": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "web": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "mobile": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "api": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "database": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "job": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "cli": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "library": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "data": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "docs": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "static": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "shared": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "config": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "tests": {
+              "$ref": "#/$defs/codeRoot"
+            }
+          },
+          "additionalProperties": false
+        },
+        "reason": {
+          "$ref": "#/$defs/non"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "targetId",
+              "path"
+            ],
+            "properties": {
+              "targetId": {
+                "$ref": "#/$defs/id"
+              },
+              "path": {
+                "$ref": "#/$defs/codeRoot"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "targets": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "platform",
+        "technology"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/non"
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "web",
+            "android",
+            "ios",
+            "windows",
+            "macos",
+            "linux",
+            "cli",
+            "embedded"
+          ]
+        },
+        "technology": {
+          "$ref": "#/$defs/non"
+        },
+        "root": {
+          "$ref": "#/$defs/codeRoot"
+        },
+        "reason": {
+          "$ref": "#/$defs/non"
+        },
+        "publicPaths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codeRoot"
+          }
+        }
+      }
+    },
+    "implementations": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "featureId",
+        "platformId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/non"
+        },
+        "featureId": {
+          "$ref": "#/$defs/id"
+        },
+        "platformId": {
+          "$ref": "#/$defs/id"
+        },
+        "source": {
+          "$ref": "#/$defs/non"
+        },
+        "screenIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "serviceIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "endpointIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "moduleIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "docId": {
+          "$ref": "#/$defs/id"
+        },
+        "nativeApis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non"
+          }
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "denied"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/non"
+              },
+              "denied": {
+                "$ref": "#/$defs/non"
+              },
+              "purpose": {
+                "$ref": "#/$defs/non"
+              }
+            }
+          }
+        },
+        "lifecycle": {
+          "$ref": "#/$defs/non"
+        },
+        "storage": {
+          "type": "object",
+          "required": [
+            "location",
+            "offline"
+          ],
+          "properties": {
+            "location": {
+              "$ref": "#/$defs/non"
+            },
+            "offline": {
+              "$ref": "#/$defs/non"
+            },
+            "sync": {
+              "$ref": "#/$defs/non"
+            },
+            "conflict": {
+              "$ref": "#/$defs/non"
+            }
+          }
+        },
+        "trigger": {
+          "$ref": "#/$defs/non"
+        }
+      }
+    },
+    "targetCase": {
+      "type": "object",
+      "required": [
+        "targetId",
+        "device",
+        "environment"
+      ],
+      "properties": {
+        "targetId": {
+          "$ref": "#/$defs/id"
+        },
+        "device": {
+          "$ref": "#/$defs/non"
+        },
+        "environment": {
+          "$ref": "#/$defs/non"
+        }
+      }
+    },
+    "platformProject": {
+      "type": "object",
+      "required": [
+        "architectureVersion"
+      ],
+      "properties": {
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/targetCase"
+                }
+              }
+            }
+          }
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "platformId": {
+                "$ref": "#/$defs/id"
+              },
+              "device": {
+                "$ref": "#/$defs/non"
+              }
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "platformId": {
+                "$ref": "#/$defs/id"
+              },
+              "device": {
+                "$ref": "#/$defs/non"
+              },
+              "captureKind": {
+                "type": "string",
+                "enum": [
+                  "browser",
+                  "native",
+                  "runner"
+                ]
+              }
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "platformId": {
+                "$ref": "#/$defs/id"
+              },
+              "device": {
+                "$ref": "#/$defs/non"
+              }
+            }
+          }
+        },
+        "screens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "platformId": {
+                "$ref": "#/$defs/id"
+              },
+              "navigationKind": {
+                "type": "string",
+                "enum": [
+                  "route",
+                  "screen",
+                  "deep-link",
+                  "window",
+                  "menu"
+                ]
+              }
+            }
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "platformId": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        "releases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "platformId": {
+                "$ref": "#/$defs/id"
+              },
+              "build": {
+                "$ref": "#/$defs/non"
+              },
+              "artifact": {
+                "$ref": "#/$defs/non"
+              },
+              "signing": {
+                "$ref": "#/$defs/non"
+              },
+              "installation": {
+                "$ref": "#/$defs/non"
+              },
+              "update": {
+                "$ref": "#/$defs/non"
+              },
+              "rollback": {
+                "$ref": "#/$defs/non"
+              }
+            }
+          }
+        }
+      }
+    },
+    "prototypeView": {
+      "type": "object",
+      "required": [
+        "screenId",
+        "viewId",
+        "device",
+        "state",
+        "designRevision",
+        "sha256",
+        "image",
+        "assetId",
+        "width",
+        "height",
+        "captureKind"
+      ],
+      "properties": {
+        "screenId": {
+          "$ref": "#/$defs/id"
+        },
+        "platformId": {
+          "$ref": "#/$defs/id"
+        },
+        "viewId": {
+          "$ref": "#/$defs/id"
+        },
+        "device": {
+          "$ref": "#/$defs/non"
+        },
+        "state": {
+          "$ref": "#/$defs/non"
+        },
+        "theme": {
+          "$ref": "#/$defs/non"
+        },
+        "orientation": {
+          "$ref": "#/$defs/non"
+        },
+        "designRevision": {
+          "$ref": "#/$defs/non"
+        },
+        "sha256": {
+          "$ref": "#/$defs/non"
+        },
+        "captureKind": {
+          "type": "string",
+          "enum": [
+            "browser",
+            "native"
+          ]
+        },
+        "image": {
+          "$ref": "#/$defs/non"
+        },
+        "assetId": {
+          "$ref": "#/$defs/id"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      }
+    },
+    "codePrototype": {
+      "type": "object",
+      "required": [
+        "id",
+        "revision",
+        "source",
+        "codeHash",
+        "visualAt",
+        "runtime",
+        "views"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/non"
+        },
+        "source": {
+          "$ref": "#/$defs/non"
+        },
+        "codeHash": {
+          "$ref": "#/$defs/non"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non"
+          }
+        },
+        "runtime": {
+          "type": "string",
+          "enum": [
+            "web",
+            "native"
+          ]
+        },
+        "url": {
+          "$ref": "#/$defs/non"
+        },
+        "instructions": {
+          "$ref": "#/$defs/non"
+        },
+        "visualAt": {
+          "$ref": "#/$defs/at"
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prototypeView"
+          }
+        },
+        "approval": {
+          "type": "object",
+          "required": [
+            "at",
+            "reason",
+            "fingerprint"
+          ],
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/at"
+            },
+            "reason": {
+              "$ref": "#/$defs/non"
+            },
+            "fingerprint": {
+              "$ref": "#/$defs/non"
+            }
+          }
+        }
+      }
+    },
+    "testReport": {
+      "type": "object",
+      "required": [
+        "path",
+        "tool"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/codeRoot"
+        },
+        "tool": {
+          "type": "string",
+          "enum": [
+            "istanbul",
+            "jest"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/non"
+        },
+        "platformId": {
+          "$ref": "#/$defs/id"
+        },
+        "environment": {
+          "$ref": "#/$defs/non"
+        },
+        "device": {
+          "$ref": "#/$defs/non"
+        }
+      }
+    },
+    "testNeed": {
+      "type": "object",
+      "required": [
+        "featureId",
+        "kind",
+        "state"
+      ],
+      "properties": {
+        "featureId": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/evidenceKind"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "required",
+            "not-applicable",
+            "not-created"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/non"
+        },
+        "criterionIds": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    },
+    "decisions": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "status",
+        "at",
+        "affectedIds",
+        "rationale"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/non"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Proposed",
+            "Accepted",
+            "Rejected",
+            "Superseded",
+            "Deprecated"
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "affectedIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "rationale": {
+          "$ref": "#/$defs/non"
+        },
+        "context": {
+          "$ref": "#/$defs/non"
+        },
+        "considerations": {
+          "$ref": "#/$defs/non"
+        },
+        "consequences": {
+          "$ref": "#/$defs/non"
+        },
+        "impact": {
+          "$ref": "#/$defs/non"
+        },
+        "key": {
+          "$ref": "#/$defs/non"
+        },
+        "value": {
+          "$ref": "#/$defs/non"
+        },
+        "supersedes": {
+          "$ref": "#/$defs/id"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "reason"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/non"
+              },
+              "reason": {
+                "$ref": "#/$defs/non"
+              },
+              "context": {
+                "$ref": "#/$defs/non"
+              }
+            }
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "status"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/at"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "Proposed",
+                  "Accepted",
+                  "Rejected",
+                  "Superseded",
+                  "Deprecated"
+                ]
+              },
+              "reason": {
+                "$ref": "#/$defs/non"
+              }
+            }
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "affectedIds",
+        "key",
+        "value",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/non"
+        },
+        "affectedIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "key": {
+          "$ref": "#/$defs/non"
+        },
+        "value": {
+          "$ref": "#/$defs/non"
+        },
+        "reason": {
+          "$ref": "#/$defs/non"
+        }
+      }
+    },
+    "lessons": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "findingId",
+        "rootCause",
+        "lesson"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/non"
+        },
+        "findingId": {
+          "$ref": "#/$defs/id"
+        },
+        "rootCause": {
+          "$ref": "#/$defs/non"
+        },
+        "lesson": {
+          "$ref": "#/$defs/non"
+        }
+      }
+    },
+    "environments": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "keys"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_. -]{1,64}$"
+        },
+        "keys": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,95}$"
+          }
+        },
+        "platformId": {
+          "$ref": "#/$defs/id"
+        },
+        "compareTo": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "incidents": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "serviceId",
+        "at",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/non"
+        },
+        "serviceId": {
+          "$ref": "#/$defs/id"
+        },
+        "monitorId": {
+          "$ref": "#/$defs/id"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "Open",
+            "Mitigated",
+            "Recovered"
+          ]
+        },
+        "recovery": {
+          "$ref": "#/$defs/non"
+        },
+        "environmentId": {
+          "$ref": "#/$defs/id"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "area",
+        "affectedIds",
+        "result"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/non"
+        },
+        "area": {
+          "type": "string",
+          "enum": [
+            "access",
+            "privacy",
+            "dependencies",
+            "compliance"
+          ]
+        },
+        "affectedIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown",
+            "exempt"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/non"
+        },
+        "evidenceIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        }
+      }
+    }
+  },
+  "x-genora": {
+    "prefixes": {
+      "project": "PRJ",
+      "modules": "MOD",
+      "roles": "ROLE",
+      "goals": "GOAL",
+      "features": "FEAT",
+      "requirements": "REQ",
+      "criteria": "AC",
+      "screens": "SCR",
+      "views": "VIEW",
+      "layers": "LYR",
+      "actions": "ACT",
+      "flows": "FLOW",
+      "components": "CMP",
+      "bindings": "BIND",
+      "entities": "DB",
+      "endpoints": "API",
+      "services": "SVC",
+      "cases": "TC",
+      "runs": "RUN",
+      "evidence": "EVD",
+      "tasks": "TASK",
+      "releases": "REL",
+      "monitors": "MON",
+      "events": "CHG",
+      "documents": "DOC",
+      "assets": "AST",
+      "jobs": "JOB",
+      "findings": "FND",
+      "targets": "TGT",
+      "implementations": "IMP",
+      "decisions": "DEC",
+      "constraints": "CST",
+      "lessons": "LSN",
+      "environments": "ENV",
+      "incidents": "INC",
+      "controls": "CTL"
+    },
+    "status": {
+      "design": [
+        "Draft",
+        "In Review",
+        "Approved",
+        "Rejected"
+      ],
+      "integration": [
+        "Planned",
+        "Mock",
+        "Implemented",
+        "Verified"
+      ],
+      "review": [
+        "Pending",
+        "Approved",
+        "Changes Requested"
+      ],
+      "deployment": [
+        "Pending",
+        "Deploying",
+        "Deployed",
+        "Failed",
+        "Rolled Back"
+      ],
+      "evidence": [
+        "Missing",
+        "Valid",
+        "Outdated"
+      ]
+    },
+    "statusAliases": {
+      "development": {
+        "To do": "Planned",
+        "In progress": "In Progress",
+        "Draft": "Planned",
+        "Kandidat": "Planned",
+        "Mapped": "Planned"
+      }
+    },
+    "lifecycle": {
+      "Proposed": [
+        "Defined",
+        "Archived"
+      ],
+      "Defined": [
+        "Ready",
+        "Proposed",
+        "Archived"
+      ],
+      "Ready": [
+        "In Progress",
+        "Defined"
+      ],
+      "In Progress": [
+        "Implemented",
+        "Defined"
+      ],
+      "Implemented": [
+        "Validated",
+        "In Progress"
+      ],
+      "Validated": [
+        "Released",
+        "In Progress"
+      ],
+      "Released": [
+        "Maintained",
+        "Deprecated",
+        "Defined"
+      ],
+      "Maintained": [
+        "Deprecated",
+        "Defined"
+      ],
+      "Deprecated": [
+        "Archived",
+        "Maintained"
+      ],
+      "Archived": []
+    },
+    "sections": {
+      "prefixes": "01",
+      "status": "02",
+      "statusAliases": "02",
+      "lifecycle": "12",
+      "readyFields": "09",
+      "doneFields": "09",
+      "screenStates": "04",
+      "viewports": "05",
+      "tokenTypes": "06",
+      "engineering": "07",
+      "interfaceFields": "08",
+      "proofScopes": "10",
+      "impact": "11",
+      "urgency": "11",
+      "codeRoots": "07"
+    },
+    "readyFields": {
+      "problem": "Masalah",
+      "outcome": "Hasil yang dituju",
+      "scope": "Batas lingkup",
+      "dependencies": "Dependensi",
+      "decision": "Keputusan utama",
+      "contract": "Kontrak atau alasan pengecualian"
+    },
+    "doneFields": {
+      "documentation": "Dokumentasi terbaru",
+      "residualRisk": "Risiko sisa"
+    },
+    "screenStates": [
+      "Default",
+      "Loading",
+      "Empty",
+      "Error",
+      "Success",
+      "Disabled",
+      "Unauthorized",
+      "Forbidden",
+      "Offline",
+      "Partial"
+    ],
+    "viewports": {
+      "Desktop": [
+        1280,
+        800
+      ],
+      "Tablet": [
+        820,
+        1000
+      ],
+      "Mobile": [
+        390,
+        844
+      ]
+    },
+    "tokenTypes": [
+      "color",
+      "typography",
+      "spacing",
+      "layout",
+      "breakpoint",
+      "radius",
+      "shadow",
+      "icon",
+      "interaction",
+      "motion",
+      "accessibility"
+    ],
+    "engineering": {
+      "boundaries": "Batas modul",
+      "reuse": "Pemakaian ulang",
+      "errors": "Penanganan kegagalan",
+      "dependencies": "Dependensi",
+      "configuration": "Konfigurasi",
+      "logging": "Pencatatan aman",
+      "security": "Keamanan",
+      "performance": "Kinerja",
+      "accessibility": "Aksesibilitas",
+      "maintenance": "Pemeliharaan"
+    },
+    "codeRoots": {
+      "web": "src/features",
+      "mobile": "src/mobile",
+      "api": "src/modules",
+      "database": "db/migrations",
+      "job": "src/jobs",
+      "cli": "src/commands",
+      "library": "src/lib",
+      "data": "src/pipelines",
+      "docs": "docs",
+      "static": "public",
+      "shared": "src/shared",
+      "config": "src/config",
+      "tests": "tests"
+    }
+  },
+  "if": {
+    "required": [
+      "architectureVersion"
+    ]
+  },
+  "then": {
+    "type": "object",
+    "required": [
+      "standardsVersion"
+    ],
+    "properties": {
+      "cases": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "testFile": {
+              "$ref": "#/$defs/codeRoot"
+            },
+            "reproduction": {
+              "$ref": "#/$defs/non"
+            },
+            "testCommand": {
+              "$ref": "#/$defs/non"
+            },
+            "testReason": {
+              "$ref": "#/$defs/non"
+            }
+          }
+        }
+      },
+      "findings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "regressionCaseId": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "targets"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/platformProject"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "implementations"
+        ]
+      },
+      "then": {
+        "required": [
+          "targets"
+        ]
+      }
+    }
+  ]
+}

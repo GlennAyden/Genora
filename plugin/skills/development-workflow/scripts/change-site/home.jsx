@@ -1,115 +1,144 @@
-import Product from './product.jsx'
+import {leaveWorkspace} from './workspace-history.jsx'
+import {Operations} from './operations.jsx'
+import {ValidationHome} from './validation-home.jsx'
+import './delivery.css'
+import {DeliveryHome} from './delivery-home.jsx'
+import {Tasks} from './delivery.jsx'
+import {Releases} from './releases.jsx'
+import {selectedTool} from './directory.mjs'
+import {Engineering} from './engineering.jsx'
+import Experience from './experience.jsx'
+import {scopedLink} from './record-links.mjs'
+import {viewLabel,readView,routeName} from './ui-labels.mjs'
+import {initialReview,observeReview,reviewStats} from './review-state.mjs'
+import {Overview} from './overview.jsx'
+import {hasUI} from './product-data.mjs'
+import {domainText,DomainSummary} from './product-domains.jsx'
+import {AssetPanel} from './asset-panel.jsx'
+import {Health} from './health.jsx'
+import {Memory} from './memory.jsx'
+import {Simulation} from './simulation.jsx'
+import {Technical} from './technical.jsx'
+import {Hub} from './hub.jsx'
+import {Passport} from './passport.jsx'
+import {Registry} from './registry.jsx'
+import {Changes} from './changes.jsx'
+import Product,{ManualReview} from './product.jsx'
 import React,{useState,useEffect} from 'react'
 import {Guides} from './guidance.jsx'
 import {Usage} from './usage.jsx'
-const topics=[
- ['Tujuan, pengguna, dan fitur','Ringkasan'],
- ['Alur dan antarmuka','Sitemap','User flow','Wireflow','Peta layar','Prototipe','Desain','Katalog'],
- ['Arsitektur, data, dan API','Integrasi'],
- ['Rencana dan rilis','Tugas'],
- ['Pengujian dan bukti','Validasi'],
- ['Pemantauan dan pemulihan']
-]
-const prompts=[
- 'Bantu aku merumuskan masalah, pengguna utama, tujuan terukur dan batas versi pertama. Tanyakan hal penting yang belum jelas sebelum menyusun Product.',
- 'Petakan perjalanan pengguna, layar, layer, kondisi dan alur kembali berdasarkan kebutuhan yang disepakati. Perbarui Studio dari data proyek ini.',
- 'Petakan arsitektur, frontend, backend, izin, kontrak API dan model data. Catat keputusan serta risiko integrasi.',
- 'Susun milestone, urutan tugas, prasyarat, rencana rilis dan rollback.',
- 'Susun skenario uji dari kriteria penerimaan. Pisahkan bukti yang tersedia dan yang belum diuji.',
- 'Susun rencana operasi, pemantauan, penanganan insiden, pemulihan dan biaya layanan.'
-]
-const {domains,docs,groups,key,saved,revision}=JSON.parse(document.getElementById('data').textContent).review
-const modes=['Overview','Usage','Perubahan','Dokumen',...domains,...topics.flatMap(t=>t.slice(1))]
+import {reviewLink,topics,children,navLabel,modesFor} from './navigation.mjs'
+import {collapsed,exploreBack} from './navigation.jsx'
+import {domainGuidance} from './domain-guidance.mjs'
+import {model as projectModel} from './studio-model.jsx'
+const reviewModel=projectModel.review
+const {domains,docs,groups}=reviewModel
+const lookup=new Set(groups.flat())
+const modes=modesFor(domains)
 function read(){
- const mode=new URLSearchParams(location.search).get('view')
- return modes.includes(mode)?mode:'Overview'
+ const {mode,canonical}=readView(new URL(location.href),modes)
+ if(canonical)history.replaceState(history.state,'',canonical)
+ return mode
 }
 
-export function usePage(){
+export function usePage(m){
  const [mode,set]=useState(read)
- useEffect(()=>{document.title='Genora · '+(mode==='Usage'?'Penggunaan token':mode)},[mode])
- const [open,toggle]=useState(()=>innerWidth>900)
+ const [simTab,setSimTab]=useState(()=>new URLSearchParams(location.search).get('point'))
+ useEffect(()=>{document.title='Genora · '+(selectedTool(mode)?.name||viewLabel(mode))},[mode,simTab])
+ const [open,toggle]=useState(()=>innerWidth>900&&!collapsed(m))
  useEffect(()=>{
- const change=()=>set(read())
+ const change=()=>{
+  const next=read()
+  set(next)
+  if(next==='Simulasi')setSimTab(new URLSearchParams(location.search).get('point'))
+ }
  const size=matchMedia('(max-width:900px)')
- const resize=()=>toggle(!size.matches)
+ const resize=()=>toggle(!size.matches&&!collapsed(m))
  size.addEventListener('change',resize)
- const escape=e=>{if(e.key==='Escape'&&innerWidth<=900)toggle(false)}
+ const escape=e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&innerWidth<=900)toggle(false)}
  window.addEventListener('popstate',change);window.addEventListener('keydown',escape)
  return ()=>{size.removeEventListener('change',resize);window.removeEventListener('popstate',change);window.removeEventListener('keydown',escape)}
  },[])
- function go(x){
- if(mode!==x)history.pushState(null,'',x==='Overview'?location.pathname:'?view='+encodeURIComponent(x))
+ function go(x,scope={}){
+ const params=new URLSearchParams(location.search)
+ const topic=selectedTool(mode,params)
+ if(mode==='Simulasi'&&x===mode&&scope.simTab!==undefined){setSimTab(scope.simTab);return}
+ if(x==='Jelajah'&&(mode==='Usage'||mode==='Relasi'||mode==='Memori'||mode==='Simulasi'||mode==='Teknis'||topic)){
+  location.assign(exploreBack(mode,params))
+  return
+ }
+ // Sidebar destinations leave a topic, even when both pages share the list component.
+ if(topic&&((x==='Features'&&topic.view==='Paspor')||(x==='Aset'&&topic.view==='Aset'))){
+  location.assign(scopedLink(routeName(x),scope.feature));return
+ }
+ if(x===mode&&[...params.keys()].some(k=>k!=='view')){
+  location.assign('?view='+routeName(x));return
+ }
+ if(mode!==x){
+  leaveWorkspace()
+  history.pushState({studioEntry:true},'',x==='Overview'?location.pathname:scopedLink(encodeURIComponent(routeName(x)),scope.feature))
+ }
  set(x);if(innerWidth<=900)toggle(false);window.scrollTo(0,0)
  }
  return {mode,go,open,toggle}
 }
-function owner(mode){return domains.findIndex((name,i)=>name===mode||topics[i].slice(1).includes(mode))}
 function stats(){
- let data=saved,warning=''
- try{const raw=localStorage.getItem(key);if(raw)data=JSON.parse(raw)}catch{warning='Draf lokal tidak terbaca.'}
- if(data&&data.revision!==revision)warning='Catatan berasal dari revisi berbeda. Periksa kembali buktinya.'
- const results=groups.map(ids=>{
- const checks=ids.map(id=>data?.checks?.[id]).filter(x=>typeof x?.note==='string'&&x.note.trim())
- const passed=checks.filter(x=>x.state==='Lulus').length
- const total=ids.length-checks.filter(x=>x.state==='Tidak berlaku').length
- return {passed,total,checked:checks.length,issues:checks.filter(x=>x.state==='Perlu perbaikan')}
- })
- return {results,warning}
+ return reviewStats(reviewModel,initialReview(reviewModel,lookup))
 }
 const domainDocs=i=>docs.filter(d=>d.key===domains[i].toLowerCase())
-const review=i=>'review.html?domain='+domains[i]
-export function Sidebar({mode,go,open,toggle,m}){
- const current=owner(mode)
- const [expanded,expand]=useState(current)
- useEffect(()=>expand(current),[mode])
- function button(label,target=label){return <button key={target} aria-current={mode===target?'page':undefined} onClick={()=>go(target)}>{label}</button>}
- return <><header className="bar"><button aria-label="Menu navigasi" aria-expanded={open} aria-controls="menu" onClick={()=>toggle(!open)}>☰</button><b>Genora <span>Studio</span></b><strong>{m.title}</strong><gw-nav active={mode==='Dokumen'?'Dokumen':mode==='Overview'?'Overview':['Sitemap','User flow','Wireflow'].includes(mode)?'Kanvas':''}/></header>
- {open&&<><button aria-label="Tutup menu" className="shade" onClick={()=>toggle(false)}/><nav id="menu">
- {button('Overview')}
- <small>DOMAIN</small>
- {domains.map((name,i)=><div key={name}><div className="domain"><button aria-current={mode===name?'page':undefined} onClick={()=>{expand(i);go(name)}}><span>0{i+1}</span>{name}</button><button aria-label={'Menu '+name} aria-expanded={expanded===i} onClick={()=>expand(expanded===i?-1:i)}>{expanded===i?'−':'+'}</button></div>
- {expanded===i&&<div className="sub">{topics[i].slice(1).map(x=>button(x==='Tugas'?'Roadmap dan tugas':x,x))}{domainDocs(i).map(d=><a key={d.url} href={d.url}>Buka {d.title} →</a>)}<a href={review(i)}>Checklist ↗</a></div>}</div>)}
- <small>RUANG KERJA</small>
- {button('Kanvas','Wireflow')}
- <a href="./review.html">Standar dan checklist →</a>
- {button('Perubahan')}{button('Dokumen')}
- {button('Penggunaan token','Usage')}<footer>Genora 4.0.4 · Lokal</footer></nav></>}</>
-}
-export function Home({mode,go,m,pick}){
- const {results,warning}=stats()
- const empty=!m.screens.length&&!m.docs.length
+const review=i=>reviewLink(domains[i])
+export function Home({mode,go,m}){
+ const [snapshot,setSnapshot]=useState(stats)
+ useEffect(()=>observeReview(reviewModel,()=>{
+  const next=stats()
+  setSnapshot(old=>JSON.stringify(old)===JSON.stringify(next)?old:next)
+ }),[])
+ const {results,warning:projectWarning,domainWarning:warning}=snapshot
  const idx=domains.indexOf(mode)
- const tasks=m.tasks||[],history=m.history||[]
- const pending=m.screens.filter(x=>x.options?.length)
- const issues=results.flatMap(x=>x.issues)
- const completed=m.screens.filter(x=>x.status==='Done'&&x.evidence).length
  const [notice,N]=useState('')
- const changes=m.docs.filter(x=>x.change)
- const log=<>{history.slice().reverse().map((x,i)=><p key={i}>{x}</p>)}{changes.map(d=><p key={d.url}><a href={d.url}>{d.label}</a></p>)}{!history.length&&!changes.length&&<p>Belum ada perubahan tercatat.</p>}</>
+ if(mode==='Tugas')return <Tasks m={m}/>
+ if(mode==='Releases')return <Releases m={m} checks={{results,warning:projectWarning}}/>
+ if(mode==='Aset')return <AssetPanel m={m}/>
+ if(mode==='Kesehatan')return <Health m={m}/>
+ if(mode==='Memori')return <Memory m={m}/>
+ if(mode==='Simulasi')return <Simulation m={m} go={go}/>
+ if(mode==='Teknis')return <Technical m={m}/>
+ if(mode==='Jelajah')return <Hub m={m}/>
+ if(mode==='Paspor')return <Passport m={m}/>
+ if(mode==='Relasi')return <Registry m={m}/>
  if(mode==='Usage')return <Usage m={m}/>
- if(mode==='Perubahan')return <section><h1>Perubahan dan riwayat</h1>{log}</section>
- if(mode==='Product')return <Product m={m} docs={domainDocs(idx)} go={go} checks={results[idx]} href={review(idx)} warning={warning} prompt={prompts[idx]}/>
- if(idx>=0)return <section className="home"><small>DOMAIN 0{idx+1}</small><h1>{mode}</h1><p>{topics[idx][0]}</p>
- <div className="links">{topics[idx].slice(1).map(x=><button key={x} onClick={()=>go(x)}>{x==='Tugas'?'Roadmap dan tugas':x} →</button>)}<a href={review(idx)}>Checklist {mode} ↗</a></div>
- {mode==='Operations'&&m.operations&&<p>{m.operations}</p>}<article><h2>Dokumen</h2>{domainDocs(idx).map(d=><p key={d.url}><a href={d.url}>Buka {d.title} →</a></p>)}{!domainDocs(idx).length&&<p>Belum ada dokumen {mode} dalam versi ini.</p>}</article>
- <Guides m={m} domain={mode}/><article><h2>Lanjutkan di Codex</h2><p>{prompts[idx]}</p><button onClick={async()=>{try{await navigator.clipboard.writeText(prompts[idx]);N('Tersalin')}catch{N('Pilih dan salin teks di atas.')}}}>Salin instruksi</button> <span role="status">{notice}</span></article></section>
- return <section className="home">
- <small>OVERVIEW</small><h1>{m.title}</h1>
- {m.scope&&<div className="scope">{m.scope}</div>}
- <p>{empty?'Mulai dengan menentukan tujuan proyek dan siapa yang akan menggunakannya.':m.description||'Tinjau dokumen, progres, dan hasil pemeriksaan proyek.'}</p>
- <div className="start"><div><b>{empty?'Mulai dari Product':m.stage||tasks.find(t=>t.status==='In progress')?.name||'Tinjau proyek'}</b><div>{empty?'Susun brief singkat di Codex, lalu perbarui Studio.':m.screens.length?'Lihat hubungan antarlayar dan statusnya.':'Peta layar belum tersedia.'}</div></div>
- <button onClick={()=>go(empty?'Product':m.screens.length?'Wireflow':'Dokumen')}>{empty?'Siapkan brief':m.screens.length?'Buka kanvas':'Buka dokumen'} →</button></div>
- {!empty&&<div className="numbers">{[['Layar selesai',m.screens.length?completed+' / '+m.screens.length:'—','Peta layar'],['Tugas selesai',tasks.length?tasks.filter(t=>t.status==='Done').length+' / '+tasks.length:'—','Tugas'],['Dokumen',m.docs.length||'—','Dokumen'],['Perlu perbaikan',issues.length||'—','Review']].map(([name,value,target])=><button key={name} onClick={()=>target==='Review'?location.assign('review.html?issues=1'):go(target)}>{name}<b>{value}</b></button>)}</div>}
- <div className="columns"><article><h2>Enam domain</h2><p>Progres berdasarkan checklist yang lulus.</p>{warning&&<p role="status">{warning}</p>}
- {domains.map((name,i)=>{
- const {passed,total,checked}=results[i]
- const records=domainDocs(i)
- return <button key={name} className="row" onClick={()=>go(name)}><span><b>{name}</b><small>{topics[i][0]}</small></span><span>{!total?'Tidak berlaku':checked?passed+' / '+total:records.length?'Lihat domain':'Belum ada dokumen'}　›</span>{passed>0&&<progress value={passed} max={total}/>}</button>})}</article>
- <div><article><h2>Perlu perhatian</h2>{pending.length>0&&<button onClick={()=>{pick(pending[0].id);go('Desain')}}>Pilihan desain · {pending.length} layar →</button>}
- {issues.length>0&&<p><a href="review.html?issues=1">{issues.length} temuan perlu perbaikan</a></p>}
- {m.drift?.length>0&&<p>{m.drift.length} sumber berubah sejak acuan.</p>}
- {!pending.length&&!issues.length&&!m.drift?.length&&<p>Belum ada keputusan atau temuan tercatat.</p>}</article>
- <article><h2>Validasi</h2><p>{m.lastValidation||'Belum ada ringkasan pengujian.'}</p><a href={review(4)}>Periksa checklist ↗</a></article>
- <article><h2>Perubahan terakhir</h2><p>{history.at(-1)||changes.at(-1)?.label||'Belum ada riwayat.'}</p><button onClick={()=>go('Perubahan')}>Lihat riwayat →</button></article></div></div></section>
+ if(mode==='Perubahan')return <Changes m={m}/>
+ const prompt=idx>=0?domainGuidance(m,mode).prompt:''
+ if(mode==='Product')return <Product m={m} docs={domainDocs(idx)} checks={{results,warning}} href={review(idx)} prompt={prompt}/>
+ if(mode==='Experience'&&hasUI(m))return <Experience m={m} checks={{results,warning}} docs={domainDocs(idx)} href={review(idx)} prompt={prompt}/>
+ if(mode==='Engineering')return <Engineering m={m} docs={domainDocs(idx)} href={review(idx)} prompt={prompt}/>
+ if(idx>=0){
+  const links=children(m,idx),docs=domainDocs(idx)
+  const copy=async text=>{try{await navigator.clipboard.writeText(typeof text==='string'?text:prompt);N('Copied')}catch{N('Select and copy the text above.')}}
+  if(mode==='Delivery')return <DeliveryHome m={m} docs={docs} warning={warning} checks={{results,warning:projectWarning}} href={review(idx)} {...{copy,prompt,notice}}/>
+  if(mode==='Validation')return <ValidationHome m={m} docs={docs} checks={{results,warning:projectWarning}} review={{checks:results[idx],warning,href:review(idx)}} prompt={prompt}/>
+  if(mode==='Operations')return <Operations m={m} docs={docs} review={{checks:results[idx],warning,href:review(idx)}} {...{copy,prompt,notice}}/>
+  return <section className="product-brief domain-summary">
+   <div className="pb-kicker">Domain 0{idx+1}</div>
+   <div className="pb-intro">
+    <div><h1>{mode}</h1><p>{domainText(m,idx,topics)}</p></div>
+    <div className="eng-links">{links.map(x=><button className="primary" key={x} onClick={()=>go(x==='Kanvas'?'Wireflow':x)}>{navLabel(x)} →</button>)}</div>
+   </div>
+   <div className="xp-layout">
+    <div className="xp-col">
+     <div className="pb-card pb-pad">
+      <h2>{mode} status</h2>
+      <DomainSummary m={m} mode={mode}/>
+     </div>
+     <article><h2>Documents</h2>{docs.map(d=><p key={d.url}><a href={d.url}>View source · {d.title} →</a></p>)}{!docs.length&&<p>No {mode} documents in this version.</p>}</article>
+    </div>
+    <div className="xp-col">
+     <ManualReview domain={mode} checks={results[idx]} warning={warning} href={review(idx)}/>
+     <Guides m={m} domain={mode}/>
+     <article><h2>Continue in Codex</h2><p>{prompt}</p><button onClick={copy}>Copy instructions</button> <span role="status">{notice}</span></article>
+    </div>
+   </div>
+  </section>
+ }
+ return <Overview m={m} checks={{results,warning:projectWarning}}/>
 }

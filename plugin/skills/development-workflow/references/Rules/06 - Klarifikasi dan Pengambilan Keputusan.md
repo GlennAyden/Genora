@@ -3,8 +3,6 @@ tags: [rules, komunikasi, pengambilan-keputusan]
 jenis: aturan-kerja
 dibuat: 2026-09-17
 ---
-> **2.3** Gunakan [Studio](../Studio.md) dan [konteks](../Context.md). Nomor dokumen lama hanya rujukan substansi. Perubahan 01–03 masuk Proposal, 04–05 Plan dan 06–07 Review.
-
 
 # Klarifikasi dan pengambilan keputusan
 
@@ -74,10 +72,10 @@ Untuk klarifikasi faktual, cukup pertanyaan langsung seperti proyek atau halaman
 
 Catat pertanyaan, pilihan yang disepakati, alasan, dan dampaknya pada dokumen perubahan yang relevan. Jangan membuat dokumen tambahan hanya untuk keputusan kecil.
 
-- Kebutuhan dan scope: dokumen 01 atau 02.
-- Risiko dan rancangan: dokumen 03 atau 04; ADR hanya untuk keputusan arsitektur penting.
-- Urutan kerja dan rilis: dokumen 05.
-- Perubahan kecil: catatan perubahan ringkas.
+- Kebutuhan dan scope: Proposal.
+- Risiko dan rancangan: Proposal dan Plan sesuai konteks. Gunakan ADR hanya untuk keputusan arsitektur penting.
+- Urutan kerja dan rilis: Plan.
+- Perubahan kecil: sumber terkait, dengan satu catatan ringkas bila perlu. Pertahankan struktur lama sesuai [padanannya](../Studio.md#routing-konteks-dan-template).
 
 Aturan ini berlaku lintas jenis tugas dan melengkapi rules lainnya. Penyimpanannya di Obsidian tidak mengaktifkannya otomatis pada proyek atau sesi lain.
 

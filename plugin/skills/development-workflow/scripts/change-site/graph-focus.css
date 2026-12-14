@@ -1,0 +1,67 @@
+/* Carry the current screen and its neighbours without changing layout geometry. */
+.workspace .graph .screen[data-path=current] {outline:3px solid var(--link);outline-offset:2px}
+.workspace .graph .screen[data-path=current] button {background:var(--soft)}
+.workspace .graph .screen[data-path=near] {border-color:var(--link)}
+.workspace .graph .screen[data-compact=true]:not(:hover,:focus-within) small {visibility:hidden}
+.workspace .graph .screen[data-compact=true] strong {color:var(--link);font-weight:750}
+.workspace .graph .screen[data-path=other]:not(:hover,:focus-within) {box-shadow:none}
+.workspace .graph .screen[data-match=false]:not(:hover,:focus-within) {border-style:dashed}
+.workspace .graph .screen[data-match=false]:not(:hover,:focus-within) img {opacity:.65}
+.workspace .graph .screen .gf-platform {font-size:12px;color:var(--muted);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace .graph .screen button {grid-template-columns:minmax(0,1fr)}
+.workspace .graph .screen[data-match=true] {opacity:1;box-shadow:0 0 0 4px var(--good)}
+.workspace .graph .screen button:focus-visible {outline-offset:-5px;outline:3px solid var(--ring)}
+.graph .gf-other .react-flow__edge-path {opacity:.54}
+.graph .gf-in .react-flow__edge-path {stroke-dasharray:7 4}
+.graph[data-sitemap=navigation] .react-flow__edge-path {stroke-dasharray:2 5;stroke-linecap:round}
+.graph[data-mode=Wireflow] .gf-other:not(:hover,:focus) .react-flow__edge-textwrapper,
+.graph .gf-compact .react-flow__edge-textwrapper {display:none}
+/* Reserve the toolbar's actual height, including wrapped rows at narrow widths. */
+.workspace .graph {display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--canvas)}
+.workspace .graph .gf-tools {position:relative;align-items:start}
+.workspace .graph .gf-tools>[role=group] {display:flex;max-width:100%;border-radius:8px;box-shadow:var(--shadow);background:var(--paper)}
+.workspace .graph .gf-tools>[role=group] button {box-shadow:none;white-space:normal;margin:0;min-width:0;overflow-wrap:anywhere}
+.workspace .graph .gf-tools>[role=group] button:not(:last-child) {border-top-right-radius:0;border-bottom-right-radius:0}
+.workspace .graph .gf-tools>[role=group] button+button {margin-left:-1px;border-top-left-radius:0;border-bottom-left-radius:0}
+.workspace .graph .gf-tools>[role=group] button:focus-visible {z-index:1;outline:2px solid var(--ring);outline-offset:-3px}
+.workspace .graph .gf-tools button[aria-expanded=true],
+.workspace .graph .gf-tools button[aria-current=true] {background:var(--soft);color:var(--link);border-color:var(--link)}
+.workspace .graph .gf-panel {
+ position:absolute;top:calc(100% + 6px);left:0;width:min(330px,100%);max-height:min(46dvh,390px);
+ display:flex;flex-direction:column;gap:7px;padding:12px;background:var(--paper);color:var(--text);border:1px solid var(--line);
+ box-shadow:var(--lift);border-radius:10px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere
+}
+.workspace .graph .gf-panel>* {flex:none}
+.workspace .graph .gf-tools:has(.gf-panel) {z-index:9}
+.workspace .graph .gf-title {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.workspace .graph .gf-panel button.gf-item {text-align:left;white-space:normal}
+.workspace .graph .gf-item small {display:block;font-weight:500;letter-spacing:0}
+.workspace .graph .gf-panel :focus-visible {outline:2px solid var(--ring);outline-offset:1px}
+@media(max-width:570px){
+ .workspace .graph .gf-tools>[role=group] button {font-size:12px;min-height:36px;padding:6px 8px}
+ .workspace .graph .gf-panel {max-height:min(44dvh,325px)}
+}
+
+/* Reuse the graph viewport and camera when switching to focus mode. */
+body:has(.gf-expand[data-inline=true]){overflow:hidden}
+#studio-content:has(.gf-expand[aria-pressed=true]){
+ position:fixed;inset:0;z-index:1500;width:100%;height:100dvh;margin:0;padding:0;overflow:hidden;background:var(--canvas);
+ display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+}
+#studio-content:has(.gf-expand[aria-pressed=true])>:not(main,.xp-tools),
+#studio-content:has(.gf-expand[aria-pressed=true]) main>:not(.graph),
+#studio-content .xp-tools:has(.gf-expand[aria-pressed=true])>:not(.gf-expand){display:none}
+#studio-content .xp-tools:has(.gf-expand[aria-pressed=true]){display:flex;justify-content:flex-end;min-height:0;padding:4px 8px;position:static}
+#studio-content .xp-tools .gf-expand[aria-pressed=true]{display:block;min-height:40px}
+#studio-content:has(.gf-expand[aria-pressed=true]) main{display:block;margin:0;padding:0;height:100%;min-height:0}
+#studio-content:has(.gf-expand[aria-pressed=true]) .graph{height:100%;min-height:0}
+@media(max-height:520px),(max-width:580px){
+ #studio-content:has(.gf-expand[aria-pressed=true]) .gf-tools{display:flex;justify-content:center;padding:4px;margin:0;inset:auto}
+ #studio-content:has(.gf-expand[aria-pressed=true]) .gf-tools>[role=group]:first-child{display:none}
+}
+
+@media(max-width:760px){
+ #studio-content .xp-tools[data-graph=true][data-expanded=false]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #studio-content .xp-tools[data-graph=true][data-expanded=false]>button{display:block;padding-inline:4px;font-size:13px;white-space:normal}
+ #studio-content .xp-tools[data-graph=true][data-expanded=false] .gf-expand{grid-area:2/3}
+}

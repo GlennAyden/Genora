@@ -1,0 +1,90 @@
+.workspace .tools.xp-tools[data-player=true]{flex-wrap:wrap;overflow:visible}
+.pp-split{align-items:start}
+.pp-split #xp-inspector{border-radius:12px;scroll-margin-top:calc(var(--bar) + 12px)}
+.pp-split #xp-inspector h2{margin:6px 0;font-size:18px}
+.pp-return{display:none}
+.pp-split .pp-player{display:flex;flex-direction:column;gap:14px;min-width:0;overflow-wrap:anywhere}
+.pp-journey>div{min-width:0}
+.pp-journey h2{scroll-margin-top:calc(var(--bar) + 54px);font-size:20px;line-height:1.3}
+.pp-journey h2:focus{outline:none}
+.pp-journey small,.pp-runtime small{font-size:13px;color:var(--muted)}
+.pp-player .pp-trail{align-items:center;margin:0;max-height:105px;overflow:auto;scrollbar-width:thin}
+.pp-trail button{padding:4px 7px;min-height:30px;color:var(--link);font-size:13px}
+.pp-switch,.pp-actionbar,.pp-actionbar label,.pp-player .prototype-buttons button{display:flex;gap:8px;align-items:center}
+.pp-switch{flex-wrap:wrap}
+.pp-actionbar{justify-content:space-between;border-top:1px solid var(--line);padding-top:11px}
+.pp-actionbar label{cursor:pointer;font-size:13px;color:var(--muted)}
+.pp-actionbar input{margin:0;accent-color:var(--link);width:16px;height:16px}
+.pp-player .prototype-buttons{flex-shrink:0;max-height: min(32dvh,225px);overflow:auto;scrollbar-width:thin;padding:4px;margin:-8px -4px -4px}
+.pp-player .prototype-buttons button{font-size:14px;font-weight:600;text-align:left;background:var(--soft);border:1px solid transparent;color:var(--link)}
+.pp-player .prototype-buttons button:hover{border-color:var(--link)}
+.pp-player .prototype-hotspot span,.pp-player .prototype-buttons button span{display:grid;place-items:center;flex:none;min-width:21px;height:21px;border-radius:50%;font-size:12px;font-weight:650;line-height:1;color:var(--on);background:var(--primary)}
+.pp-player .prototype-hotspot span{position:absolute;top:0;left:0;pointer-events:none;box-shadow:0 0 0 1px #fff}
+.pp-player .prototype-frame[data-show=false] button:not(:hover,:focus-visible){border-color:transparent;box-shadow:none}
+.pp-player .prototype-frame[data-show=false] button:not(:hover,:focus-visible) span{display:none}
+.pp-player .dv-body{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:34px auto;align-items:center;gap:7px}
+.pp-player .dv-controls{grid-area:1/2;z-index:1}
+.pp-player .dr-frames{grid-area:1/1/3/3}
+.pp-player .dr-frames figcaption{min-height:34px;align-items:center;margin-right:310px}
+.pp-player .dr-frames .dv-canvas{height:clamp(260px,52dvh,740px)}
+.pp-player .pp-capture{margin:0}
+.pp-player .prototype-panel{padding:0}
+.pp-runtime{display:grid;gap:8px}
+.pp-runtime [data-runtime=Unavailable]{color:var(--text)}
+.pp-runtime [data-runtime=Available]{color:var(--good)}
+.pp-player .pp-review .pp-plan{padding:14px}
+body:has(.pp-player[data-present=true]){overflow:hidden}
+.workspace .pp-player[data-present=true]{position:fixed;inset:0;z-index:1500;overflow:auto;overscroll-behavior:contain;margin:0;border:0;border-radius:0;padding:16px max(18px,5vw);gap:10px}
+.pp-player[data-present=true] .dr-frames .dv-canvas{height:calc(100dvh - 250px)}
+.pp-player[data-present=true] .dv-controls [aria-label="Full screen image"]{display:none}
+.pp-player[data-present=true] .pp-journey{position:sticky;top:-16px;background:var(--paper);padding:8px 0;z-index:3}
+.pp-player[data-present=true] .pp-journey h2{scroll-margin-top:50px}
+@media(min-width:761px) and (max-width:1199px){
+ .workspace .tools.xp-tools[data-player=true] .xp-filters{display:inline-flex}
+ .workspace .tools.xp-tools[data-player=true][data-expanded=false] .xp-secondary{display:none}
+}
+@media(max-width:1199px){
+ .pp-player .dv-body{display:flex;align-items:stretch}
+ .pp-player .dr-frames figcaption{min-height:0;margin-right:0}
+}
+@media(max-width:850px){
+ .pp-split #xp-inspector{margin-top:14px}
+ .pp-return{display:block}
+ .workspace .tools.xp-tools[data-player=true] #xp-details-button{display:block}
+}
+@media(max-width:760px){
+ body .workspace .tools.xp-tools[data-player=true]:has(.dr-chooser){grid-template-columns:minmax(0,1fr) auto auto}
+ body .workspace .tools.xp-tools[data-player=true]:has(.dr-chooser) #xp-details-button{grid-area:1/3}
+ body .workspace .tools.xp-tools[data-player=true] select{grid-column:1/-1}
+ body .workspace .tools.xp-tools[data-player=true]>button{padding-inline:8px}
+ .workspace .pp-split .pp-player{padding:12px;gap:12px}
+ .pp-player .pp-controls{gap:6px;flex-wrap:wrap}
+ .pp-player .pp-controls button{padding:6px 9px;font-size:13px}
+ .pp-player .dv-controls button{min-width:32px;min-height:36px;padding:4px 7px}
+ .pp-player .dv-controls output{min-width:42px}
+ .pp-player .dr-frames .dv-canvas{height:45dvh}
+ body #studio-content .tools.xp-tools[data-player=true]:has(.dr-chooser) .dr-chooser{grid-column:1/-1;grid-row:1;width:100%}
+ body #studio-content .tools.xp-tools[data-player=true]:has(.dr-chooser) .dr-chooser>button{width:100%;max-width:none;text-align:left}
+ body #studio-content .tools.xp-tools[data-player=true]:has(.dr-chooser) .xp-filters{grid-area:2/2}
+ body #studio-content .tools.xp-tools[data-player=true]:has(.dr-chooser) #xp-details-button{grid-area:2/3}
+ body #studio-content .tools.xp-tools[data-player=true]:has(.dr-chooser) h1{grid-area:2/1;white-space:normal}
+ .pp-player .dv-controls{flex-wrap:wrap}
+ .pp-player .pp-journey{gap:7px}
+ .pp-player .pp-journey h2{font-size:18px}
+ .pp-player .pp-journey small{font-size:12px}
+}
+
+@media(max-width:760px),(max-height:520px){
+ .workspace .pp-split .pp-player[data-present=true]{padding:6px 10px 14px;gap:5px}
+ .pp-player[data-present=true] .pp-journey{top:-6px;padding:4px 0;gap:4px}
+ .pp-player[data-present=true] .pp-journey small{display:none}
+ .pp-player[data-present=true] .pp-journey h2{font-size:16px;margin:0}
+ .pp-player[data-present=true] .pp-controls button{padding-inline:7px}
+ .pp-player[data-present=true] .dr-frames .dv-canvas{height:max(250px,calc(100dvh - 182px));min-height:0}
+ .pp-player[data-present=true] .pp-actionbar{padding-top:0}
+}
+@media(max-height:520px) and (min-width:640px){
+ .pp-player[data-present=true] .dr-frames .dv-canvas{height:calc(100dvh - 122px)}
+ .pp-player[data-present=true] .dv-body{display:grid}
+ .pp-player[data-present=true] .dr-frames figcaption{margin-right:310px}
+}

@@ -1,0 +1,50 @@
+# Genora 4.1.0
+
+Kandidat dalam pengujian. Versi pada [manifest](.codex-plugin/plugin.json) menunjukkan isi checkout saat ini. Periksa tag dan commit sebelum memasang rilis dari GitHub.
+
+## Perubahan untuk pengguna
+
+- Studio menghubungkan fitur dengan kebutuhan, kode, tugas, perubahan dan bukti pengujian. Navigasi memakai bahasa Inggris. Dokumen tetap mengikuti bahasa sumber.
+- Proyek baru dapat dimulai dengan profil sesuai kebutuhan. Contoh web dan API bisa dicoba di direktori terpisah. Generator menolak pembuatan proyek di repositori, plugin atau cache Genora. Proyek lama tetap dapat dibaca tanpa migrasi otomatis.
+- Pemeriksaan instalasi mencakup runtime, penggunaan luring, checkpoint dan pemulihan. Ekspor dan kit luring baru menyertakan [atribusi komponen](THIRD-PARTY.md).
+
+## Pemasangan dan pembaruan
+
+Ikuti [panduan instalasi](skills/development-workflow/references/Installation.md) untuk Node.js, npm dan kit luring. Dari folder generator, jalankan `node open.mjs doctor --strict` setelah runtime siap. Untuk memperbarui, [buat checkpoint dan simpan ID pemulihan](skills/development-workflow/references/Installation.md#perbarui-dan-pulihkan-instalasi) sebelum mengganti sumber versi lama. Bila ada file contoh di dalam instalasi sebelumnya, simpan salinan lengkap di luar Genora dan selesaikan konflik integritas sebelum memperbarui. Perintah pemeriksaan tidak menghapus file tersebut.
+
+## Cakupan dukungan
+
+| Target host Studio | Cakupan pemeriksaan |
+| --- | --- |
+| Windows x64, Node 24.16 | Target uji utama untuk instalasi, pembaruan dan rollback pada iterasi ini |
+| Windows x64, Node 22.12 | Target minimum untuk uji runtime dan ekspor luring |
+| Windows ARM64, macOS dan Linux | Belum terverifikasi pada perangkat yang sesuai |
+
+Kemampuan memetakan proyek native di Studio tidak membuktikan aplikasi berjalan di perangkat. Pemeriksaan otomatis tugas awal belum menggantikan uji pengguna baru.
+
+## Pemeriksaan sebelum rilis
+
+Langkah berikut untuk pemelihara. Pengguna biasa cukup mengikuti panduan instalasi.
+
+1. Mulai dari klon Git yang bersih di revisi tujuan. Dari folder `skills/development-workflow/scripts/change-site`, jalankan [matriks portabilitas](skills/development-workflow/references/Installation.md#uji-portabilitas-untuk-pemelihara). Gunakan `--codex` dan `--previous` untuk memeriksa pembaruan dari plugin publik sebelumnya. Simpan JSON di luar repo. Gunakan satu berkas per host dan versi Node.
+2. Untuk memperbarui bukti kerentanan dengan akses internet, jalankan `node release-audit.mjs`. Perintah mengirim inventaris dependensi npm ke registry npm publik. Simpan JSON dalam UTF-8 di luar repo, lalu periksa melalui `node open.mjs supply "<laporan.json>"`. Audit tidak menyetujui skrip instalasi secara otomatis.
+3. Dari direktori yang sama, jalankan `python -B ../release_check.py --advisory "<laporan.json>" --matrix "<hasil-utama.json>" --matrix "<hasil-minimum.json>"`. Pemeriksa pemelihara memerlukan Git, Node dan Python 3.10+ dengan pustaka standar. Tanpa arsip, ZIP diperiksa di memori. Gunakan `--artifact "<arsip.zip>"` untuk memeriksa paket yang sudah tersedia.
+4. Tinjau daftar penghambat dan [bukti dari kandidat](#bukti-dari-kandidat). Periksa berkas baru, data pribadi dan skrip instalasi secara manual. Hasil pemeriksaan berlaku untuk isi kandidat yang diuji. Hanya pemilik yang dapat menutup iterasi dan mengizinkan penerbitan.
+
+## Bukti dari kandidat
+
+Gunakan `--evidence "<review.json>"` untuk membaca hasil review di luar repo. Isi `revision` dengan `inventory.head` dan `digest` dengan `inventory.sha256` pada keluaran pemeriksa. Catat bukti dengan jalur relatif ke berkas lokal beserta SHA-256 setiap berkas. Jangan memakai ulang laporan dari revisi berbeda. Kolom wajib yang masih kosong muncul pada `blockers`. Sebagai contoh, potongan berikut hanya menunjukkan satu bukti.
+
+```json
+{
+  "revision": "<commit>",
+  "digest": "<hash>",
+  "checks": {
+    "regression": {"passed": true, "file": "suite.log", "sha256": "<hash>"}
+  }
+}
+```
+
+Tambahkan `--github-branch main --codex "<jalur-executable-Codex>"` hanya untuk pemeriksaan daring. Pemeriksa mengklon GitHub ke folder sementara dan memasang plugin lewat profil Codex terisolasi jika revisi dan isi sama dengan checkout bersih. Tanpa verifikasi ini hasil tetap diblokir. Kode keluar 2 menandakan masukan atau eksekusi bermasalah, 1 berarti bukti belum memadai, dan 0 berarti menunggu keputusan pemilik. Tidak ada perintah penerbitan otomatis.
+
+Tinjau hasil regresi, pembacaan proyek lama, ekspor, atribusi, skrip instalasi, privasi dan pengalaman pengguna baru. Periksa ulang sumber publik yang dituju melalui klon terisolasi dan pastikan versi plugin terpasang sesuai. Rekam kendala yang tersisa. Pemeriksa memvalidasi kecocokan berkas bukti, sedangkan kesimpulan pemeriksaan manual tetap menjadi tanggung jawab peninjau.

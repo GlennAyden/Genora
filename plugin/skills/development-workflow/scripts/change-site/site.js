@@ -1,32 +1,5 @@
-const search = document.querySelector('.search');
-const input = document.querySelector('#search');
-const results = document.querySelector('#results');
-const status = document.querySelector('.search-status');
-
-const normalize = (text) => text.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '');
-const documents = JSON.parse(document.querySelector('#search-index').textContent)
-  .map((doc) => ({ ...doc, searchText: normalize([doc.label, doc.title, doc.body].join(' ')) }));
-
-search.hidden = false;
-input.addEventListener('input', () => {
-  results.replaceChildren();
-  const terms = normalize(input.value).trim().split(/\s+/).filter(Boolean);
-  if (!terms.length) {
-    status.textContent = '';
-    return;
-  }
-  const matches = documents.filter(({ searchText }) => terms.every((term) => searchText.includes(term)));
-  status.textContent = matches.length ? matches.length + ' dokumen ditemukan' : 'Tidak ada dokumen yang cocok.';
-  for (const { url, label, title } of matches) {
-    const item = document.createElement('li');
-    const link = document.createElement('a');
-    link.href = url;
-    link.textContent = title === label ? label : label + ' · ' + title;
-    item.append(link);
-    results.append(item);
-  }
-});
-
+import {addDiagramText} from './diagram-text.mjs'
+import {startReader} from './reader.js'
 function enableControls(figure, svg) {
   const viewport = figure.querySelector('.diagram-window');
   const tools = figure.querySelector('.diagram-tools');
@@ -71,14 +44,14 @@ function enableControls(figure, svg) {
         else await figure.requestFullscreen();
         message.hidden = true;
       } catch {
-        message.textContent = 'Layar penuh tidak tersedia di browser ini.';
+        message.textContent = 'This browser does not support full screen.';
         message.hidden = false;
       }
     },
   };
   fullscreenButton.disabled = !document.fullscreenEnabled;
   figure.addEventListener('fullscreenchange', () => {
-    fullscreenButton.textContent = document.fullscreenElement === figure ? 'Keluar layar penuh' : 'Layar penuh';
+    fullscreenButton.textContent = document.fullscreenElement === figure ? 'Exit full screen' : 'Full screen';
   });
   tools.addEventListener('click', ({ target }) => {
     const action = target.closest('button')?.dataset.action;
@@ -103,30 +76,42 @@ function enableControls(figure, svg) {
   });
 }
 
+// An embedded figure reuses this document's own renderer and controls.
+const embed = new URLSearchParams(location.search).get('figure');
+if (window !== window.top && /^\d+$/.test(embed)) {
+  const figure = document.getElementById('diagram-' + embed);
+  if (figure?.matches('figure.diagram')) {
+    figure.lang=figure.closest('[lang]')?.lang||'en';
+    document.body.replaceChildren(figure);
+    document.body.className = 'embedded-figure';
+  }
+}
+if(!document.body.classList.contains('embedded-figure'))startReader()
 const figures = [...document.querySelectorAll('.diagram')];
-async function renderDiagrams() {
+async function loadEngine() {
   const { default: mermaid } = await import('mermaid');
   await document.fonts.ready;
   mermaid.initialize({
     startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, htmlLabels: false,
     fontFamily: 'Arial, sans-serif', theme: 'neutral', flowchart: { useMaxWidth: false },
   });
-  for (const figure of figures) {
+  return mermaid
+}
+async function renderDiagram(figure,mermaid) {
     const source = figure.querySelector('.diagram-source');
     try {
       const output = await mermaid.render('svg-' + figure.id, source.textContent);
       const body = new DOMParser().parseFromString(output.svg, 'image/svg+xml');
       const svg = document.importNode(body.documentElement, true);
       if (svg.localName !== 'svg' || !svg.viewBox.baseVal.width) throw new Error('Ukuran diagram tidak ditemukan');
-      svg.setAttribute('aria-label', figure.getAttribute('aria-label'));
+      await addDiagramText(mermaid,figure,svg,source.textContent,output.diagramType||svg.getAttribute('aria-roledescription')||'');
       source.replaceWith(svg);
       enableControls(figure, svg);
       figure.dataset.rendered = 'true';
     } catch (error) {
-      showDiagramError(figure, 'Diagram gagal dirender. Sumber tersedia di bawah.');
+      showDiagramError(figure, 'Could not render the diagram. See the source below.');
       console.error(figure.id, error);
     }
-  }
 }
 
 function showDiagramError(figure, text) {
@@ -136,7 +121,30 @@ function showDiagramError(figure, text) {
   figure.dataset.rendered = 'false';
 }
 
-if (figures.length) renderDiagrams().catch((error) => {
-  for (const figure of figures) showDiagramError(figure, 'Aset Mermaid gagal dimuat.');
-  console.error(error);
-});
+// Serialize Mermaid work because its renderer shares global configuration.
+if(figures.length){
+ let engine,observer,queue=Promise.resolve()
+ const pending=new Set(figures)
+ const printPending=()=>pending.forEach(schedule)
+ const onFocus=e=>schedule(e.currentTarget)
+ function schedule(figure){
+  if(!pending.delete(figure))return
+  observer?.unobserve(figure)
+  figure.removeEventListener('focusin',onFocus)
+  if(!pending.size){observer?.disconnect();window.removeEventListener('beforeprint',printPending)}
+  queue=queue.then(async()=>{
+   engine??=loadEngine()
+   await renderDiagram(figure,await engine)
+  }).catch(()=>showDiagramError(figure,'Could not load Mermaid assets.'))
+ }
+ if('IntersectionObserver' in window&&!document.body.classList.contains('embedded-figure')){
+  observer=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting)schedule(entry.target)
+  },{rootMargin:'320px 0px'})
+  for(const figure of figures){
+   observer.observe(figure)
+   figure.addEventListener('focusin',onFocus,{once:true})
+  }
+  window.addEventListener('beforeprint',printPending,{once:true})
+ }else figures.forEach(schedule)
+}

@@ -31,12 +31,26 @@
    this.replaceChildren()
    const links=document.createElement('div')
    links.setAttribute('role','navigation')
-   links.setAttribute('aria-label','Halaman Studio')
-   for(const [label,url] of Object.entries({Overview:'studio.html',Dokumen:'studio.html?view=Dokumen',Kanvas:'studio.html?view=Wireflow',Review:'review.html'})){
+   links.setAttribute('aria-label','Studio pages')
+   for(const [label,url] of Object.entries({Overview:'studio.html',Dokumen:'studio.html?view=Documents',Kanvas:'studio.html?view=Wireflow',Review:'studio.html?view=Review'})){
+    if(label==='Kanvas'&&(this.hasAttribute('no-canvas')||this.dataset.noUi==='yes'))continue
     const a=document.createElement('a')
     a.href=url
+    if(label==='Review'&&this.hasAttribute('reader')){
+     const from=new URLSearchParams(new URLSearchParams(location.search).get('rv_from')||'')
+     const target=new URL(url,location.href)
+     for(const [key,value] of from)if(/^(domain|rv_(standard|group|status|q|check)|xp_from|product_from)$/.test(key))target.searchParams.set(key,value)
+     if(target.searchParams.size>1){
+      target.hash='review-list'
+      a.href=target.href
+     }
+    }
+    if(label==='Dokumen'&&this.hasAttribute('reader')){
+     a.title='Open all documents without filters'
+     a.setAttribute('aria-description',a.title)
+    }
     a.dataset.tab=label
-    a.innerHTML=icon(label)+label
+    a.innerHTML=icon(label)+({Dokumen:'Documents',Kanvas:'Canvas',Review:this.hasAttribute('reader')?'Project review':'Review'}[label]||label)
     links.append(a)
    }
    const button=document.createElement('button')
@@ -46,7 +60,8 @@
     try{localStorage.setItem(key,next)}catch{}
     set(next)
    }
-   this.append(links,button)
+   if(!this.hasAttribute('theme-only'))this.append(links)
+   this.append(button)
    this.paint()
    this.attributeChangedCallback()
   }
@@ -60,7 +75,7 @@
    const b=this.querySelector('button')
    if(!b)return
    const dark=root.dataset.theme==='dark'
-   b.title='Gunakan mode '+(dark?'terang':'gelap')
+   b.title='Switch to '+(dark?'light':'dark')+' mode'
    b.setAttribute('aria-label',b.title)
    b.innerHTML=icon(dark?'light':'dark')
   }

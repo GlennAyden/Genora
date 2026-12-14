@@ -3,8 +3,6 @@ tags: [rules, web-development]
 jenis: aturan-kerja
 dibuat: 2026-09-17
 ---
-> **2.3** Gunakan [Studio](../Studio.md) dan [konteks](../Context.md). Nomor dokumen lama hanya rujukan substansi. Perubahan 01–03 masuk Proposal, 04–05 Plan dan 06–07 Review.
-
 
 # Rules development dan perubahan
 
@@ -25,7 +23,7 @@ Aturan ini merupakan kesepakatan kerja sesi. Berlaku sesuai jenis, dampak, dan o
 
 Aturan lengkap berada pada Rules 01–07 sesuai topiknya. Indeks, canvas, dan AGENTS hanya memberi penunjuk atau pengingat singkat. Template menyimpan isian pekerjaan; contoh tidak menjadi sumber aturan baru.
 
-Jumlah dokumen, klasifikasi, dan status mengikuti [panduan perubahan](<../Dokumentasi Perubahan/00 - Panduan Dokumentasi Perubahan.md>). Protokol baca mengikuti [panduan konteks](<../Rancangan Room/02 - Cara Membaca dan Memperbarui Konteks.md>). Versi acuan mengikuti [panduan versioning](<../Rancangan Room/06 - Versioning Dokumentasi Perubahan.md>).
+Tentukan jumlah dan isi dokumen menurut [alur aktif dan padanan lama](../Studio.md#routing-konteks-dan-template). Ikuti [protokol baca](../Context.md). Keputusan mempertahankan versi atau memilih PATCH, MINOR dan MAJOR mengikuti [aturan versi aplikasi](../Versioning.md). Revisi dokumen lama mengikuti [panduan versioning](<../Rancangan Room/06 - Versioning Dokumentasi Perubahan.md>).
 
 ## Pemilihan workflow
 
@@ -34,10 +32,12 @@ Jumlah dokumen, klasifikasi, dan status mengikuti [panduan perubahan](<../Dokume
 | Ketidakjelasan atau keputusan material | Rules 06; untuk keputusan rutin cukup aturan inti di SKILL.md |
 | Implementasi fitur atau bug | Development dan integrasi; perencanaan; validasi sesuai dampak |
 | Perubahan cukup besar | Seluruh aturan engineering yang relevan; Proposal, Plan dan Review; delegasi sesuai pembagian kerja |
-| Perubahan kecil | Satu atau dua dokumen; pengerjaan langsung; pemeriksaan proporsional |
-| Desain baru setelah peta layar dan layer | Desain visual: tiga alternatif Product Design |
+| Perubahan kecil | Nol atau satu catatan, pengerjaan langsung dan pemeriksaan proporsional |
+| Desain baru setelah peta layar dan layer | [Alur desain baru](<05 - Desain Visual dan Audit UI.md>) |
 | Audit/redesign UI | Ikuti Rules 05: audit saja menghasilkan temuan; tiga alternatif hanya jika eksplorasi/redesign termasuk scope |
-| Perubahan backend tanpa kebutuhan visual | Tidak perlu workflow tiga prototype |
+| Perubahan backend tanpa kebutuhan visual | Langsung ke aturan integrasi yang relevan |
+| Penomoran dan penutupan iterasi | [Versi aplikasi](../Versioning.md) |
+| Isi dan pemeliharaan data Studio | [Studio Content](../../../studio-content/SKILL.md) |
 
 ## Rules menurut tahap
 
@@ -65,6 +65,8 @@ Gunakan skill development-workflow Genora. Referensi dalam skill adalah sumber a
 - Tidak ada kewajiban Sol Advisor dari catatan historis.
 
 ## Hubungan dengan dokumentasi
+
+### Rujukan proyek 1.x
 
 - [00 - Indeks Dokumentasi Development Web](<../00 - Indeks Dokumentasi Development Web.md>)
 - [00 - Panduan Dokumentasi Perubahan](<../Dokumentasi Perubahan/00 - Panduan Dokumentasi Perubahan.md>)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Genora · Studio Content"
+  short_description: "Peta data, aset, dan pembaruan Genora Studio"
+  default_prompt: "Gunakan $studio-content untuk mengaudit keterkaitan fitur, layar, API, dan bukti dalam Genora Studio."

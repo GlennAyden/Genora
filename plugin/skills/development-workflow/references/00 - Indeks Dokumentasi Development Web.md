@@ -3,7 +3,7 @@ tags: [web-development, dokumentasi]
 jenis: indeks
 dibuat: 2026-09-17
 ---
-> **Referensi format 1.x.** Untuk 2.3 gunakan [enam domain dan tiga dokumen perubahan](Studio.md) serta [protokol aktif](Context.md). Jumlah dokumen dan lokasi bukti lama hanya berlaku untuk proyek 1.x.
+> **Referensi format 1.x.** Untuk proyek baru gunakan [enam domain dan tiga dokumen perubahan](Studio.md) serta [protokol aktif](Context.md). Jumlah dokumen dan lokasi bukti lama hanya berlaku untuk proyek 1.x.
 
 
 # Dokumentasi Development Web
@@ -27,7 +27,7 @@ Indeks ini adalah pintu masuk. Aturan dan petunjuk rinci berada pada catatan sum
 
 - [Batas dokumentasi sistem dan perubahan](<Rancangan Room/01 - Struktur dan Sumber Informasi.md>).
 - [Peta baca per tahap](<Rancangan Room/02 - Cara Membaca dan Memperbarui Konteks.md>).
-- [Batas pengisian template](<Dokumentasi Perubahan/00 - Panduan Dokumentasi Perubahan.md#Batas pengisian template>).
+- [Batas pengisian template](<Dokumentasi Perubahan/00 - Panduan Dokumentasi Perubahan.md#batas-pengisian-template>).
 - [Versi dokumen dan acuan rules proyek](<Rancangan Room/06 - Versioning Dokumentasi Perubahan.md>).
 
 ## Pengembangan awal

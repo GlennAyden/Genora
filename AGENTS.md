@@ -11,4 +11,5 @@
 ## Public repository
 
 - Publish only the distributable plugin, marketplace manifest, README, repository rules and Git metadata files. Keep private project material, local history, generated previews and release archives outside version control.
+- Before closure, follow the candidate and evidence checks in [release notes](plugin/RELEASE.md). The owner makes the final decision.
 - Check the staged files for secrets, personal data and internal project references before pushing. Preserve the package bytes tracked by the snapshot.

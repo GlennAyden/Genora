@@ -1,56 +1,236 @@
-import ProductSummary from './product-summary.jsx'
-import React,{useState,useMemo} from 'react'
-import {Integration} from './guidance.jsx'
+import {RouteNotice} from './studio-ui.jsx'
+import {FullScreen} from './full-screen.jsx'
+import {Review} from './review.jsx'
+import {useWorkspaceHistory} from './workspace-history.jsx'
+import Catalog from './experience-catalog.jsx'
+import {Screens,ScreenLinks} from './screen-inventory.jsx'
+import {restartPoint} from './prototype-player.mjs'
+import {destination,canvasSelection} from './experience-model.mjs'
+import {resumePrototype,useExperienceNavigation} from './experience-navigation.jsx'
+import {BackToProduct} from './product-navigation.jsx'
+import {featureRouteScope,scopedRows} from './route-scope.mjs'
+import {screenURL,readScreen} from './record-links.mjs'
+import {viewLabel,statusLabel,routeName} from './ui-labels.mjs'
+import React,{useState,useLayoutEffect,useMemo} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Home,Sidebar,usePage} from './home.jsx'
-const Graph=React.lazy(()=>import('./graph.jsx'))
+import {Home,usePage} from './home.jsx'
+import {Sidebar,CanvasTabs,ToolFocus} from './navigation.jsx'
+import {workViews,canvasModes as graphModes} from './navigation.mjs'
+import ProductSummary from './product-summary.jsx'
+import {Integration} from './engineering.jsx'
+import {ScreenChooser} from './design-controls.jsx'
+import {Prototype,Designs} from './canvas-view.jsx'
+import {Documents} from './documents.jsx'
+import {TestingHeader} from './testing-header.jsx'
+import {Validation} from './project-panels.jsx'
+import {variants,variantLabel,devices,initialState,named,photo,states,targets,transitions,unique,visibleScreens} from './canvas-model.mjs'
 import '@xyflow/react/dist/style.css'
-
 import './studio.css'
-const m=JSON.parse(document.querySelector('#data').textContent)
-const unique=x=>[...new Set(x.filter(Boolean))]
-const views=a=>a.views||[]
-const roles=unique(m.screens.flatMap(a=>a.roles||[]))
-const keys=['Ringkasan','Sitemap','User flow','Wireflow','Peta layar','Prototipe','Desain','Katalog','Integrasi','Delivery','Validasi','Dokumen']
-const photo=(a,d,s)=>views(a).find(x=>x.device===d&&x.state===s)
-function Gallery({items}){
- return <div className="grid">{items.map((v,i)=><article key={i}><h3>{v.name}</h3>{v.image&&<a href={v.image} target="_blank" rel="noreferrer"><img loading="lazy" src={v.image} alt={v.name}/></a>}<p>{v.note}</p></article>)}</div>
+import './canvas.css'
+
+import {model as m,useDetails} from './studio-model.jsx'
+import {lazyGraph} from './lazy-graph.jsx'
+const Graph=lazyGraph(()=>import('./graph.jsx'),'canvas')
+const roles=unique([...m.screens.flatMap(a=>a.roles||[]),...(m.flows||[]).map(f=>f.roleId&&named(m.roles,f.roleId))])
+
+const flowModes=['User flow','Wireflow','Prototipe']
+
+function Details({a,links,mode,v,d,s}){
+ return <aside id="xp-inspector" tabIndex={-1} aria-label="Screen details">
+  {mode==='Prototipe'&&<button className="pp-return" onClick={()=>document.getElementById('xp-details-button')?.focus()}>↑ Back to player</button>}
+  <small>{a.id} / {statusLabel(a.status||'Perlu definisi')}</small>
+  {mode==='Prototipe'?<>
+   <h2>Screen details</h2>
+   {a.goal&&<p>{a.goal}</p>}
+   <small>{[...a.roles||[],d,s,v.orientation,v.theme].filter(Boolean).join(' · ')}</small>
+   {a.route&&<p><code>{a.route}</code></p>}
+  </>:<><h2>{a.name}</h2><code>{a.route}</code><p>{a.goal}</p><small>{a.roles?.join(' · ')}</small></>}
+  {mode!=='Prototipe'&&<><hr/><h3>Actions</h3>{links||<p>No actions mapped.</p>}</>}<hr/>
+  <ScreenLinks {...{m,a,v,mode,device:d,state:s}}/>
+ </aside>
 }
+const readSelection=()=>canvasSelection(m,readScreen(location.search),new URLSearchParams(location.search),roles)
+
 function App(){
- const page=usePage(),{mode,go}=page
- const [role,R]=useState('Semua peran'),[d,D]=useState('Desktop'),[s,S]=useState('Default'),[id,I]=useState(m.screens[0]?.id),[q,Q]=useState('')
- const list=m.screens.filter(a=>role==='Semua peran'||!a.roles?.length||a.roles.includes(role))
- const a=list.find(x=>x.id===id)||list[0]||{},v=photo(a,d,s)||{}
- const actions=(a.actions||[]).filter(t=>list.some(x=>x.id===t.to)&&(!t.state||t.state===s))
- function pick(id){I(id);S('Default')}
- const matches=m.docs.filter(x=>(x.title+x.label+x.file).toLowerCase().includes(q.toLowerCase()))
- const graph=keys.slice(1,4).includes(mode)
- const select=(title,items,value,change)=><select aria-label={title} value={value} onChange={e=>change(e.target.value)}>{items.map(x=><option key={x}>{x}</option>)}</select>
- const links=<div className="links">{actions.map((t,i)=><button key={i} onClick={()=>pick(t.to)}>{t.label} →</button>)}</div>
- const detail=<aside><small>{a.id} / {a.status||'Perlu definisi'}</small><h2>{a.name}</h2><code>{a.route}</code><p>{a.goal}</p><small>{a.roles?.join(' · ')}</small><hr/><h3>Tindakan</h3>{actions.length===0&&<p>Tidak ada tindakan terpetakan.</p>}{links}<hr/><p>{a.requirement}</p><p>{a.components?.join(' · ')}</p><p>{a.evidence||'Belum ada bukti'}</p>{a.doc&&m.docs.some(x=>x.file===a.doc)&&<p><a href={m.docs.find(x=>x.file===a.doc).url}>Spesifikasi ↗</a></p>}<h3>Buka tampilan</h3>{['Prototipe','Desain','Integrasi','Validasi'].filter(x=>x!==mode).map(x=><button key={x} onClick={()=>go(x)}>{x} →</button>)}</aside>
- const needsScreen=graph||['Desain','Peta layar','Prototipe','Validasi'].includes(mode)
- const home=mode==='Usage'||mode==='Overview'||mode==='Perubahan'||m.review.domains.includes(mode)
- return <div className={page.open?'expanded':''}><Sidebar {...page} m={m}/><div className="workspace">
- {mode==='Ringkasan'?<ProductSummary model={m} go={go} pick={id=>{R('Semua peran');pick(id)}}/>:home?<Home key={mode} {...{mode,go,m,pick:(id)=>{R('Semua peran');pick(id)}}}/>:needsScreen&&!list.length?
- <section><h1>{mode}</h1><p>Belum ada layar yang dipetakan. Susun alur di Experience bersama Codex, lalu perbarui Studio.</p><button onClick={()=>go('Experience')}>Buka Experience →</button></section>:<>
- {needsScreen?<>
- <div className="tools"><h2>{mode}</h2>{select('Peran',['Semua peran',...roles],role,R)}
- <select aria-label="Layar" value={a.id} onChange={e=>pick(e.target.value)}>{list.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
- {select('Perangkat',unique(['Desktop','Tablet','Mobile',...views(a).map(x=>x.device)]),d,D)}
- {select('Kondisi',unique(['Default',...list.flatMap(x=>views(x).map(y=>y.state))]),s,S)}
- <button onClick={()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}>Layar penuh</button></div>
- </>:<div className="tools"><h2>{mode==='Tugas'?'Roadmap dan tugas':mode}</h2></div>}
- {graph?<main><React.Suspense fallback={<p>Memuat kanvas…</p>}><Graph {...{m,list,mode,d,s,role,select:I,active:a.id}}/></React.Suspense>{detail}</main>:<section>
- {mode==='Peta layar'&&<>{list.map(x=><article key={x.id}><small>{x.id} · {x.roles?.join(' / ')}</small><h2>{x.name}</h2><p>{x.goal} · {x.route}</p><p>Layer → {x.layers?.join(' → ')||'Belum dipetakan'}</p><p>{x.actions?.map(t=>t.label+' → '+t.to).join(' · ')}</p>{!views(x).length&&<p>Belum ada kondisi</p>}<div className="links">{views(x).map((t,i)=><button key={i} onClick={()=>{I(x.id);D(t.device);S(t.state);go('Desain')}}>{t.device} · {t.state} · {t.design?'Desain':t.actual?'Capture':'Belum ada desain'}</button>)}</div></article>)}</>}
- {mode==='Prototipe'&&<div className="split"><article><small>Simulasi · {s} · {v.design?'Desain':v.actual?'Capture':'Belum tersedia'}</small>{v.design||v.actual?<img className="preview" src={v.design||v.actual}/>:<p>Preview belum tersedia untuk pilihan ini.</p>}{links}<button onClick={()=>pick(list[0].id)}>Mulai ulang</button></article>{detail}</div>}
- {mode==='Desain'&&<><h2>{a.name} · Alternatif</h2><Gallery items={(a.options||[]).map(o=>({...o,image:o.views?o.views.find(t=>t.device===d&&t.state===s)?.design:o.image}))}/><h3>{d} · {s}</h3><Gallery items={[{name:a.name,image:v.design||v.actual,note:v.design?"Desain":v.actual?"Capture":"Belum ada preview"}]}/><p>{a.decision||'Belum ada keputusan'}</p><h2>Keadaan layar</h2><Gallery items={views(a).map(t=>({name:t.device+' · '+t.state,image:t.design||t.actual,note:t.note}))}/></>}
- {mode==='Katalog'&&<>{!m.components?.length&&!m.tokens&&<p>Belum ada token atau komponen.</p>}<h2>Design tokens</h2><div className="grid">{Object.entries(m.tokens||{}).map(([k,x])=><article key={k}><b>{k}</b><p><i style={{backgroundColor:x}}/>{x}</p></article>)}</div><h2>Komponen</h2><Gallery items={m.components||[]}/></>}
- {mode==='Integrasi'&&<Integration m={m} list={list}/>}
- {mode==='Tugas'&&<>{!m.tasks?.length&&<p>Belum ada tugas.</p>}<h2>Roadmap dan dependensi</h2><div className="grid">{unique(m.tasks?.map(x=>x.status)||[]).map(k=><div key={k}><h3>{k}</h3>{m.tasks.filter(x=>x.status===k).map(t=><article key={t.id}><small>{t.id} · {t.milestone}</small><h3>{t.name}</h3>Prasyarat → {t.depends?.join(', ')||'—'}</article>)}</div>)}</div><h2>Riwayat rilis</h2>{m.docs.filter(x=>x.change).map(x=><p key={x.url}><a href={x.url}>{x.label}</a></p>)}{m.history?.map(x=><p key={x}>{x}</p>)}</>}
- {mode==='Validasi'&&<><h2>{a.name} · {s}</h2><p>{a.evidence||'Belum diverifikasi'} · {v.captured||'Tanpa waktu capture'}</p><p>{v.delta!=null?v.exact+' piksel berbeda (RGBA) · '+v.delta+' melampaui toleransi 0,1 · '+v.size:v.warning||'Perlu dua PNG berukuran sama'}</p><Gallery items={['before','design','actual','diff'].map((k,i)=>({name:['Sebelumnya','Acuan','Implementasi','Selisih'][i],image:v[k],note:v[k]?'':'Belum ada bukti'}))}/> {v.crop&&<details><summary>Area berubah · {v.region.w} × {v.region.h} px</summary><a href={v.crop} target="_blank" rel="noreferrer">Buka potongan aktual ↗</a></details>}<h2>Pengujian</h2><p>{a.requirement} · {a.source} · {a.status}</p>{a.tests?.map(x=><p key={x}>{x}</p>)}<h2>Perubahan sumber</h2>{Object.keys(m.baseline||{}).length?m.drift.join(', ')||'Hash terpantau sama':'Belum ada baseline'}</>}
- {mode==='Dokumen'&&<>{!m.docs.length&&<p>Belum ada dokumen proyek.</p>}<div className="library"><div className="library-head"><input type="search" aria-label="Cari judul" placeholder="Cari judul atau nama file…" value={q} onChange={e=>Q(e.target.value)}/>{m.docs.length>0&&<a className="primary" href="index.html">Buka indeks →</a>}</div>
- {m.docs.length>0&&!matches.length&&<p>Tidak ada dokumen yang cocok.</p>}
- {matches.map(x=><a className="doc-card" key={x.url} href={x.url}><span><b>{x.label}</b><small>{x.file}</small></span><strong>Baca →</strong></a>)}</div></>}
- </section>}</>}</div></div>
+ const page=usePage(m),{mode,go}=page
+ const loading=useDetails(mode)
+ const requestedView=new URLSearchParams(location.search).get('view')
+ const {workspace,back}=useExperienceNavigation(mode,m)
+ useWorkspaceHistory(mode,workspace,!!loading)
+ const [steps,saveSteps]=useState(()=>history.state?.prototypeSteps||[])
+ const [expanded,expand]=useState(false)
+ const graph=graphModes.includes(mode)
+ const flowMode=flowModes.includes(mode)
+ const canvas=graph||['Desain','Peta layar','Prototipe'].includes(mode)
+ const filter=useMemo(()=>mode==='Validasi'&&!loading?featureRouteScope(m):null,[mode,!!loading])
+ const screens=useMemo(()=>scopedRows(m.screens,filter,'screens'),[filter])
+ const withScreens=canvas||(mode==='Validasi'&&screens.length>0)
+ const home=[...workViews,'Tugas','Releases','Usage','Overview','Perubahan',...m.review.domains].includes(mode)
+ const [initial]=useState(readSelection)
+ const [role,setRole]=useState(initial.role),[flowId,setFlow]=useState(initial.flow)
+ const [current,setCurrent]=useState(initial.current)
+ const [message,announce]=useState(initial.message)
+ useLayoutEffect(()=>{
+  function restore(){
+   const restored=readSelection()
+   setCurrent(restored.current);announce(restored.message)
+   setRole(restored.role);setFlow(restored.flow);saveSteps(history.state?.prototypeSteps||[])
+  }
+  window.addEventListener('popstate',restore)
+  return ()=>window.removeEventListener('popstate',restore)
+ },[])
+ const flows=(m.flows||[]).filter(f=>!role||!f.roleId||named(m.roles,f.roleId)===role)
+ const flow=flowMode?flows.find(f=>f.id===flowId):undefined
+ const list=visibleScreens(screens,filter||mode==='Peta layar'?'':role,flow)
+ const a=list.find(x=>x.id===current.id)||list.find(x=>x.id===flow?.startId)||list[0]||{}
+ const options=devices(a)
+ const d=(options.includes(current.device)&&current.device)||options[0]||'Desktop'
+ const s=current.id===a.id&&current.state||initialState(a,d)
+ const choices=variants(a,d,s),v=photo(a,d,s,current.viewId)||{}
+ const actions=transitions(a,s,targets(list),flow,d)
+ // Opening a screen from the feature list selects it before go() pushes the canvas route.
+ // Persist only on the destination, leaving the previous list entry untouched.
+ useLayoutEffect(()=>{
+  // Keep the active journey during sidebar visits. Explicit picks, flow changes and Restart reset it.
+  if(!withScreens||mode==='Peta layar')return
+  const url=current.id===a.id&&a.id?screenURL(location.href,{id:a.id,device:d,state:s,viewId:current.viewId}):new URL(location.href)
+  for(const [key,value] of Object.entries({role,flow:flow?.id})){
+   if(value)url.searchParams.set(key,value)
+   else url.searchParams.delete(key)
+  }
+  if(url.href!==location.href||mode==='Prototipe')history.replaceState({...history.state,prototypeSteps:steps},'',url)
+ },[mode,current,a.id,d,s,role,flow?.id,steps,filter])
+ function pick(id,state,device=d,viewId,keepSteps=false){
+  const next=m.screens.find(x=>x.id===id)
+  if(!next)return
+  if(!keepSteps)saveSteps([])
+  setCurrent(destination(next,device,state,viewId,v,a))
+ }
+ function goStep(index){
+  if(!steps[index])return
+  setCurrent(steps[index])
+  saveSteps(steps.slice(0,index))
+ }
+ function restart(){
+  const t=restartPoint(flow,steps,{id:a.id,state:s,device:d,viewId:v.id},list)
+  pick(t.id,t.state,t.device,t.viewId)
+ }
+ function openScreen(id){setRole('');setFlow('');pick(id)}
+ function start(next){
+  const id=next?.startId||list[0]?.id
+  const first=m.screens.find(x=>x.id===id)?.actions?.find(t=>t.id&&t.id===next?.actionIds?.[0])
+  pick(id,first?.state,first?.device||d)
+ }
+ function chooseFlow(id){
+  announce('')
+  const next=flows.find(x=>x.id===id)
+  saveSteps([])
+  setFlow(id)
+  if(next){
+   if(next.roleId)setRole(named(m.roles,next.roleId))
+   start(next)
+  }
+ }
+ function changeRole(value){
+  announce('')
+  saveSteps([])
+  setRole(value)
+  setFlow('')
+  const allowed=visibleScreens(screens,value)
+  if(!allowed.some(x=>x.id===a.id))pick(allowed[0]?.id)
+ }
+ function navigate(t){
+  if(mode==='Prototipe')saveSteps([...steps,{id:a.id,state:s,device:d,viewId:v.id,action:actions.indexOf(t)}])
+  pick(t.to,t.targetState,t.targetDevice||d,t.targetViewId,true)
+ }
+ const player=mode==='Prototipe',smart=mode==='Desain'||player
+ const select=(title,items,value,change)=>smart&&items.length<2?null:<select className="xp-secondary" aria-label={title} value={value} onChange={e=>change(e.target.value)}>{items.map(x=><option key={x}>{x}</option>)}</select>
+ const links=!player&&actions.length?<div className="links">{actions.map((t,i)=><button key={t.id||i} onClick={()=>navigate(t)}>{t.label} →</button>)}</div>:null
+ const detail=<Details {...{a,links,mode,v,d,s}}/>
+ const directVariant=mode==='Wireflow'&&choices.length>1
+ const selection=[role,d,s,!directVariant&&(v.orientation||v.theme)&&variantLabel(v)].filter(Boolean).join(' · ')
+ const testing=mode==='Validasi'
+ const controls=<div role={graph?'region':testing?'group':undefined} aria-label={graph?viewLabel(mode)+' controls':testing?'Visual comparison filters':undefined} className="tools xp-tools" data-expanded={expanded} data-graph={graph} data-player={player}>
+  {graph?<CanvasTabs mode={mode} go={go}/>:testing?<h2>Visual comparison</h2>:<h1>{viewLabel(mode)}</h1>}
+  {withScreens&&<>
+   <button className="xp-more xp-filters" aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?'Hide filters':'Filters'}</button>
+   {(graph||mode==='Prototipe')&&<button className="xp-more" id="xp-details-button" onClick={()=>document.getElementById('xp-inspector')?.focus()}>Details ↓</button>}
+   {!filter&&(!smart||roles.length>0)&&<select className="xp-secondary" aria-label="Role" value={role} onChange={e=>changeRole(e.target.value)}>
+    <option value="">All roles</option>{roles.map(x=><option key={x}>{x}</option>)}
+   </select>}
+   {flowMode&&!!flows.length&&<select aria-label="Flow" value={flowId} onChange={e=>chooseFlow(e.target.value)}>
+    <option value="">All flows</option>{flows.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
+   </select>}
+   {smart?<ScreenChooser {...{list,m,a,pick}}/>:<select aria-label="Screen" title={[named(m.targets,a.platformId),a.name].filter(Boolean).join(" · ")} disabled={filter?.kind==='screen'} value={a.id} onChange={e=>pick(e.target.value)}>
+    {list.map(x=><option key={x.id} value={x.id}>{x.platformId&&m.targets?.length?named(m.targets,x.platformId)+' · ':''}{x.name}</option>)}
+   </select>}
+   {select('Device',options.length?options:[d],d,value=>pick(a.id,states(a,value).includes(s)?s:null,value))}
+   {select('State',unique([...states(a,d),s]),s,value=>pick(a.id,value))}
+   {choices.length>1&&<select className={directVariant?undefined:"xp-secondary"} aria-label="Variant" value={v.id} onChange={e=>pick(a.id,s,d,e.target.value,mode==='Prototipe')}>{choices.map(t=><option key={t.id} value={t.id}>{t.orientation||t.theme?variantLabel(t):'Default'}</option>)}</select>}
+   {graph&&!expanded&&<small className="xp-selection" title={selection}>{selection}</small>}
+   <FullScreen canvas={graph} fallback={testing?()=>document.getElementById('tc-wide')?.showModal():undefined}/>
+  </>}
+ </div>
+ function panel(){
+  if(mode==='Ringkasan'||mode==='Features')return <ProductSummary key={mode} direct={mode!=='Ringkasan'} model={m} go={go} pick={openScreen}/>
+  if(mode==='Review')return <Review model={m.review} experienceBack={!!back}/>
+  if(mode==='Dokumen')return <Documents m={m}/>
+  if(mode==='Integrasi')return <Integration m={m}/>
+  if(home)return <Home key={mode} {...{mode,go,m}}/>
+  if(canvas&&!list.length)return <section>
+   {graph&&<CanvasTabs mode={mode} go={go}/>}
+   <h1>{viewLabel(mode)}</h1>
+   <p>{m.content?.hasUI===false?'This profile requires no screens.':'No screens mapped yet. Map your flow with Codex in Experience, then refresh Studio.'}</p>
+   <button onClick={()=>go('Experience')}>Open Experience →</button>
+   {!!m.screens.length&&<button onClick={()=>changeRole('')}>Reset filters</button>}
+  </section>
+  if(mode==='Peta layar')return <Screens {...{m,current,pick}}/>
+  if(graph)return <>{controls}<main aria-label={viewLabel(mode)}><h1 className="gw-sr">{viewLabel(mode)}</h1>
+    <Graph {...{m,list,mode,d,s,flow,role:role||'All roles',select:pick,active:a.id,variant:v,navigate}}/>
+   {detail}
+  </main></>
+  if(testing)return <TestingHeader>
+   <Validation {...{m,a,v,s,filter,controls}}/>
+  </TestingHeader>
+  return <>{controls}<section>
+   {player&&<Prototype {...{m,screen:a,view:v,actions,navigate,flow,goStep,steps,screens:list,device:d,state:s,restart,detail}}/>}
+   {mode==='Desain'&&<Designs {...{m,a,d,s,v,onVariant:t=>pick(a.id,t.state,t.device,t.id)}}/>}
+   {mode==='Katalog'&&<Catalog m={m}/>}
+  </section></>
+ }
+ return <div className={page.open?'expanded':''}>
+  <Sidebar {...page} m={m}/><div ref={workspace} className="workspace" data-view={routeName(mode)} tabIndex={-1} id="studio-content" aria-label={graph?undefined:viewLabel(mode)} role={graph?undefined:"main"} aria-busy={loading?.props.role==='status'}>{loading||<><ToolFocus key={'origin-'+mode} mode={mode}/>
+   {(canvas||testing)&&message&&<RouteNotice className="xp-notice" href="?view=ScreenMap" action="All screens" onDismiss={()=>{
+    announce('')
+    if(a.id&&mode!=='Peta layar')pick(a.id,s,d,v.id,true)
+   }}>{message}</RouteNotice>}
+   {mode!=='Ringkasan'&&mode!=='Product'&&new URLSearchParams(location.search).has('product_from')&&<div className="pb-return"><BackToProduct/></div>}
+   {back}
+   {canvas&&current.notice&&<div className="xp-notice" role="status">{current.notice}</div>}
+   {mode==='Overview'&&requestedView&&requestedView!=='Overview'&&
+    <RouteNotice href="?view=Overview" action="Clear unavailable link">Page unavailable. Showing Overview. Requested · {requestedView}</RouteNotice>}
+   {panel()}</>}</div>
+ </div>
 }
+// Resize only. Ordinary scrolling must not pull readers back to a field.
+function keepEditorVisible(){
+ const field=document.activeElement
+ if(!field?.matches('textarea,input:not([type=checkbox],[type=radio],[type=button]),[contenteditable=true]'))return
+ const vp=window.visualViewport, top=vp?.offsetTop||0, height=vp?.height||innerHeight
+ const box=field.getBoundingClientRect()
+ const limit=top+height-12
+ if(box.bottom>limit||box.top<top+60){
+  field.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})
+  const rect=field.getBoundingClientRect()
+  if(rect.bottom>limit&&rect.height<height-72)window.scrollBy({top:rect.bottom-limit,behavior:'instant'})
+ }
+}
+let scheduled
+function onResize(){
+ cancelAnimationFrame(scheduled)
+ scheduled=requestAnimationFrame(keepEditorVisible)
+}
+window.visualViewport?.addEventListener('resize',onResize)
+window.addEventListener('resize',onResize)
+resumePrototype(m)
 createRoot(document.querySelector('#root')).render(<App/>)

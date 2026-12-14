@@ -3,9 +3,17 @@
 ## Saat implementasi frontend
 Mulai dari REQ dan ID layar. Periksa route nyata termasuk parameter, query, guard, handler dan adapter. Letakkan kontrak bertipe atau skema bersama pada lokasi yang mengikuti pola repo. Pisahkan adapter mock dan adapter nyata bila perlu. Tautkan path dan simbolnya dari Engineering. Jangan menyisipkan spesifikasi panjang di komentar komponen, menyalin lockfile atau membuat endpoint fiktif. Jika belum ada kode, sebutkan sebagai rencana.
 
-Catat stack backend yang ada atau usulan beserta alasan, penyimpanan, dependensi runtime dan layanan eksternal, sumber versi serta nama konfigurasi tanpa nilai. Catat kriteria akses, input, respons, status gagal, persistensi, cache, retry, pembatalan dan hasil UI. Tentukan apa yang diperlukan untuk melanjutkan. Route UI berbeda dari endpoint API. Untuk operasi di layar yang sama gunakan operations tanpa to. Untuk tindakan berpindah layar cocokkan actions ke to dan label Experience. Gunakan navigation untuk navigasi saja, local untuk penyimpanan lokal, mock untuk simulasi, planned untuk usulan dan api untuk adapter API. Status api tidak membuktikan koneksi berhasil.
+Catat stack backend yang ada atau usulan beserta alasan, penyimpanan, dependensi runtime dan layanan eksternal, sumber versi serta nama konfigurasi tanpa nilai. Rujuk kontrak operasi dan tambahkan perilaku cache, retry, pembatalan dan hasil UI jika relevan. Tentukan apa yang diperlukan untuk melanjutkan. Route UI berbeda dari endpoint API. Untuk operasi di layar yang sama gunakan operations tanpa to. Untuk tindakan berpindah layar cocokkan actions ke to dan label Experience. Gunakan navigation untuk navigasi saja, local untuk penyimpanan lokal, mock untuk simulasi, planned untuk usulan dan api untuk adapter API. Status api tidak membuktikan koneksi berhasil.
 
-## Contoh ilustratif
+Ikuti [standar antarmuka](../../../standards/08-api-database/standard.md) untuk kebutuhan tiap jenis operasi dan [standar bukti](../../../standards/10-evidence/standard.md) untuk cakupan pemeriksaan.
+
+Untuk [alur desain baru](<Rules/05 - Desain Visual dan Audit UI.md>), periksa [acuan per layar dan revisi prototipe yang disetujui](../../studio-content/references/Selection.md#implementasi-dan-pembandingan). Pastikan pengguna telah mengizinkan lingkup implementasi. Gunakan kembali komponen dan perilaku yang layak. Pertahankan revisi prototipe agar dapat ditinjau ulang. Ganti data uji melalui adapter produksi sesuai kebutuhan fitur. Periksa autentikasi, otorisasi, aturan bisnis, validasi masukan, API, persistensi serta penanganan kegagalan yang berlaku. Persetujuan prototipe tidak memberi izin rilis, migrasi atau akses produksi.
+
+## Pemetaan v1
+
+Gunakan [pemetaan Studio Content](../../studio-content/references/Model.md) untuk menghubungkan `bindings` ke layar dan aksi, serta `endpoints` ke layanan, entitas, fitur dan kriteria. Baca `node open.mjs content lookup "<folder>" API-001` dan periksa kode terkait. Pertahankan operasi tanpa UI seperti job, CLI dan event. Periksa kasus uji serta bukti per lingkungan. Isi kebutuhan penyimpanan hanya bila relevan dengan proyek.
+
+## Contoh ilustratif untuk integrasi berdasarkan layar pada proyek lama
 Proyek catatan bersama berikut hanya contoh format. Gunakan data repositori sebenarnya. Di experience.md, layar create pada /baru memiliki aksi Simpan menuju detail. Tambahkan properti ke blok genora-data pemilik yang sudah ada. Jangan menggandakan properti. Teks contoh di bawah bukan bukti pengujian.
 
 engineering.md

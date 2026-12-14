@@ -1,5 +1,10 @@
-/* Shared semantic colors and controls for the three entry points. */
+/* Shared colors and controls for Studio and the document reader. */
 :root {
+ --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;
+ --page-size:clamp(24px,2.6vw,32px);--workspace-size:clamp(18px,2vw,22px);
+ --section-size:clamp(18px,1.6vw,20px);--sub-size:16px;--body-size:14px;--meta-size:13px;--label-size:12px;
+ --radius:8px;--card-radius:12px;--control:40px;
+ --standard-width:1340px;--data-width:1440px;--gutter:clamp(16px,3vw,44px);
  color-scheme:light;--canvas:#f6f8fb;--paper:#fff;--text:#182236;--muted:#52627a;--line:#dce2eb;
  --input:#b4bfce;--link:#234fc1;--primary:#254fc8;--on:#fff;--soft:#eaf0ff;--hover:#f0f4fa;
  --ring:#3764e2;--edge:#4766ac;--dots:#b7c6de;--mask:#edf3fabb;--good:#126143;--mint:#dbf6e8;
@@ -11,7 +16,9 @@
  --ring:#9bbaff;--edge:#a1baff;--dots:#53647e;--mask:#0c132299;--good:#8ce1b5;--mint:#153e36;
  --shadow:0 1px 3px #0002;--lift:0 3px 16px #0002;
 }
-html {scroll-padding-top:calc(var(--bar) + 16px)}
+html {scroll-padding-top:calc(var(--bar) + 16px);scrollbar-color:var(--input) var(--canvas)}
+:where(#menu,.jump [role=listbox],.sidebar,.sections,.workspace aside){scrollbar-width:thin;scrollbar-color:var(--input) transparent}
+@media(forced-colors:active){html{scrollbar-color:auto}}
 body{background:var(--canvas);color:var(--text);font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;line-height:1.55}
 h1,h2,h3,b,strong{font-weight:650}
 h1,h2,h3{letter-spacing:-.025em;line-height:1.28}
@@ -32,7 +39,7 @@ button:disabled{opacity:.58;cursor:not-allowed}
 .start button,.links button:first-child,.primary,.audit .export{color:var(--on);background:var(--primary);border:1px solid var(--primary);font-weight:650;text-decoration:none}
 .start button:hover,.links button:first-child:hover,.primary:hover,.audit .export:hover{filter:brightness(.91)}
 .links button:not(:first-child){background:var(--paper);color:var(--link)}
-body :is(a,button,select,input,summary,[tabindex]):focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+body :is(a,button,select,input,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--ring);outline-offset:3px}
 progress,.row progress{accent-color:var(--primary)}
 body header.bar{
  display:flex;position:sticky;top:0;z-index:20;align-items:center;gap:14px;height:var(--bar);padding:0 20px;background:var(--paper);color:var(--text);
@@ -47,20 +54,21 @@ gw-nav,gw-nav>div,gw-nav a{display:flex;align-items:center;gap:4px}
 gw-nav{margin-left:auto;gap:16px;flex:none}
 .bar gw-nav a{margin:0;justify-content:center;gap:7px;border-radius:8px;text-decoration:none;color:var(--muted);font:600 14px/1.4 "Segoe UI",sans-serif;padding:9px 12px;min-height:38px}
 .bar gw-nav a:hover{color:var(--text);background:var(--hover)}
-.bar gw-nav a[aria-current],#menu button[aria-current],.sidebar nav [aria-current]{background:var(--soft);color:var(--link);font-weight:650}
+.bar gw-nav a[aria-current],#menu a[aria-current],.sidebar nav [aria-current]{background:var(--soft);color:var(--link);font-weight:650}
 .bar gw-nav a[aria-current]{box-shadow:inset 0 -2px var(--primary)}
 /* Studio sidebar, summaries and actions */
 #menu,.shade{top:var(--bar)}
 #menu,.sidebar{background:var(--paper);border-color:var(--line)}
 #menu button,#menu a{font-size:14px;color:var(--text);background:transparent;box-shadow:none;border:0;border-radius:7px}
+#menu a[aria-current]{box-shadow:inset 3px 0 var(--primary)}
 #menu button:hover,#menu a:hover{color:var(--link);background:var(--hover)}
 #menu small,#menu footer,.domain span{font-size:11px;color:var(--muted);font-weight:650}
 #menu .sub{border-color:var(--line)}
 #menu .sub button,#menu .sub a{font-size:13px;min-height:33px;padding:7px 10px}
-#menu .sub a{color:var(--link)}
-#menu .domain button+button{padding:4px;min-height:32px}
+#menu .sub a:not([aria-current]){color:var(--text)}
+#menu .domain a+button{padding:4px;min-height:32px}
 .workspace .tools{background:var(--paper);border-color:var(--line);padding:12px 20px;gap:10px}
-.workspace .tools h2{font-size:20px}
+.workspace .tools h1{font-size:var(--workspace-size)}
 .workspace main{height:calc(100dvh - var(--bar) - 64px)}
 .workspace article,.workspace aside,.audit section,.screen,.doc-card{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow)}
 .workspace article,.audit section{border-radius:12px}
@@ -71,7 +79,7 @@ gw-nav{margin-left:auto;gap:16px;flex:none}
 .workspace aside .links button{margin:0;width:100%;text-align:left}
 .workspace aside>button{font-size:13px;padding:7px 10px}
 hr{border-color:var(--line)}
-.home{font-size:15px;max-width:1250px}
+.home{font-size:var(--body-size)}
 .home>small,.audit .heading small{color:var(--link);letter-spacing:1.5px;font-size:11px}
 .scope{font-size:13px}
 .start{border:1px solid var(--line);background:var(--soft);color:var(--text);gap:15px}
@@ -110,7 +118,7 @@ hr{border-color:var(--line)}
 .graph .react-flow__edge-text{fill:var(--text)}
 .graph .react-flow__edge-textbg{fill:var(--paper)}
 .graph .react-flow__minimap{border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.audit{max-width:1400px}
+
 .audit p{max-width:85ch}
 .audit button[aria-pressed]{border-color:var(--line)}
 .audit button[aria-pressed=true]{background:var(--soft);color:var(--link);border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
@@ -182,7 +190,7 @@ hr{border-color:var(--line)}
 .graph .react-flow__attribution a{color:var(--muted)}
 @media(max-width:760px){
  .workspace .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- .workspace .tools h2{align-self:center;font-size:18px}
+ .workspace .tools h1{align-self:center}
  .workspace .tools button{grid-column:2;grid-row:1}
  .workspace .tools select{width:100%;max-width:none;min-width:0;padding-inline:8px}
  .workspace .graph{height:66dvh;min-height:430px}
@@ -196,3 +204,90 @@ hr{border-color:var(--line)}
 .operation{border-top:1px solid var(--line);margin-top:16px}
 .operation h3{color:var(--link)}.gap{color:var(--muted);font-size:13px}
 @media(max-width:560px){.mapping>div{grid-template-columns:1fr;gap:0}.mapping dt{font-size:12px}}
+
+/* Standard pages, data pages and immersive workspaces share one outer rhythm.
+   Scope to Studio to keep document content and embedded previews independent. */
+.workspace[data-view]{--measure:var(--standard-width)}
+.workspace:is([data-view=Features],[data-view=FeaturePassport],[data-view=Changes],[data-view=Documents],[data-view=Health],[data-view=ScreenMap],[data-view=Assets],[data-view=Integration],[data-view=Tasks],[data-view=Releases],[data-view=Testing],[data-view=Review],[data-view=Explore],[data-view=Relationships],[data-view=Memory],[data-view=Technical],[data-view=Simulation],[data-view=TokenUsage]){--measure:var(--data-width)}
+.workspace[data-view]>:is(.home,.ov,.eng,.audit,.product-brief,.product-summary,.ch-page,.dl-page,.validation-body){
+ box-sizing:border-box;margin-inline:auto;max-width:var(--measure);width:100%;padding-inline:var(--gutter);padding-top:var(--space-8);font-size:var(--body-size)
+}
+.workspace[data-view] h1:not(.tools h1,.testing-header h1){font-size:var(--page-size);letter-spacing:-.03em;line-height:1.22}
+.workspace[data-view]>:is(.home,.ov,.eng,.audit,.product-brief,.product-summary,.ch-page,.dl-page) h2{font-size:var(--section-size);line-height:1.3}
+.workspace[data-view] :is(.pb-card,.ch-page,.ov,.eng,.home) h3{font-size:var(--sub-size)}
+@media(max-width:760px){
+ .workspace[data-view]>:is(.home,.ov,.eng,.audit,.product-brief,.product-summary,.ch-page,.dl-page,.validation-body){padding-top:var(--space-4)}
+}
+
+/* Reusable patterns for both themes. Keep link destinations and control semantics native. */
+.ui-domain.pb-intro{gap:var(--space-4);padding:var(--space-2) 0 var(--space-6);align-items:flex-start}
+.ui-domain>div:first-child{flex:1;min-width:0}
+.ui-domain.pb-intro p{margin:var(--space-2) 0 0;font-size:var(--body-size);line-height:1.55;color:var(--muted)}
+.ui-domain .ui-actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);max-width:100%}
+.workspace .ui-domain .ui-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:var(--control);padding:var(--space-2) var(--space-4);border-radius:var(--radius);font-size:var(--body-size);font-weight:600;margin:0;text-decoration:none}
+.workspace .ui-domain .ui-actions a:not(.primary){color:var(--link);border:1px solid var(--input);background:var(--paper)}
+.workspace .ui-domain .ui-actions a.primary{background:var(--primary);color:var(--on)}
+.workspace .ui-domain .ui-actions a:hover{text-decoration:underline}
+.ui-empty{padding:var(--space-6);border-radius:var(--card-radius);border:1px solid var(--line);background:var(--paper);margin-block:var(--space-4);overflow-wrap:anywhere}
+.workspace .ui-empty p{color:var(--muted);max-width:68ch;margin:var(--space-1) 0 var(--space-3)}
+.workspace .ui-empty strong{font-size:var(--sub-size)}
+.workspace .ui-empty a{display:inline-flex;align-items:center;min-height:var(--control);font-weight:600}
+.workspace .ui-empty button{display:block;margin-top:var(--space-2)}
+@media(max-width:760px){
+ .workspace .ui-domain.pb-intro{flex-direction:column;align-items:stretch;gap:var(--space-3);padding-bottom:var(--space-4)}
+ .ui-domain>div:first-child{flex:auto}
+ .ui-empty{padding:var(--space-4)}
+}
+/* Use the same affordances on domain-specific forms, without changing field types. */
+.workspace[data-view] :is(.ps-actions,.dl-filters,.tu-filters,.te-filters,.mm-tools,.sim-controls,.rg-search,.hc-filters,.ec-controls,.si-more,.eng-filters) :is(input:not([type=checkbox],[type=radio]),select,button:not(.ps-clear)){
+ min-height:var(--control);font-size:var(--body-size);border-radius:var(--radius);box-sizing:border-box
+}
+.workspace[data-view] :is(.ps-actions,.dl-filters,.tu-filters,.te-filters,.mm-tools,.rg-search,.hc-filters){gap:var(--space-2)}
+.workspace[data-view] :is(.ps-actions,.dl-filters,.tu-filters,.te-filters,.mm-tools,.rg-search,.hc-filters) :is(input,select){border-color:var(--input)}
+.workspace[data-view] .ui-metrics button{border-radius:var(--card-radius);text-align:left;min-width:0;font-variant-numeric:tabular-nums}
+.workspace[data-view] .ui-metrics button:not(:disabled):hover{background:var(--hover);cursor:pointer}
+.workspace[data-view] .ui-metrics button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--primary);background:var(--soft);color:var(--text)}
+.workspace[data-view] .ui-metrics button:disabled{cursor:default}
+.workspace[data-view] :is(.ui-metrics button :is(b,strong),.dl-metrics a b,.val-metrics b,.eng-metrics a strong){font-size:clamp(18px,2vw,24px);line-height:1.25;letter-spacing:-.025em}
+.workspace[data-view] :is(.ft-table,.ch-table,.rg-table,.rv-table,.tu-table,.si-table) :is(td,th){line-height:1.5;vertical-align:top}
+.workspace[data-view] :is(.ft-table,.ch-table,.rg-table,.rv-table,.tu-table,.si-table) tbody tr:is(:hover,:focus-within):not([data-open=true]){background:var(--hover)}
+.workspace[data-view] :is(.ft-table,.ch-table,.rg-table,.rv-table,.tu-table,.si-table) a:hover,.document article a:hover{text-decoration:underline;text-underline-offset:3px}
+.workspace[data-view] :is(.rg-tabs,.eng-tabs,.ch-nav,.dl-tabs,.memory nav,.simulation nav,.technical nav,.usage nav,.testing-header nav) a[aria-current=page]{
+ color:var(--link);background:var(--soft);border-radius:var(--radius);font-weight:650;box-shadow:inset 0 -2px var(--primary)
+}
+:where(.workspace,.document,.sidebar,.sections) :is(.dr-variants,.rv-table,.testing-header nav,.rg-tabs,.ch-nav,.dl-tabs,pre,.table-wrap){scrollbar-color:var(--input) transparent;scrollbar-width:thin}
+@media(forced-colors:active){
+ .workspace .ui-metrics button[aria-pressed=true],.workspace nav a[aria-current=page]{outline:2px solid Highlight;outline-offset:-3px}
+}
+
+.ui-domain{margin-bottom:var(--space-4)}
+.workspace[data-view] .ui-domain .ui-actions a{white-space:normal}
+.workspace[data-view] .ui-domain h1{margin:0}
+.workspace[data-view] .ui-metrics.ft-kpis button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.workspace[data-view] .ap-summary.ui-metrics button{flex-direction:column;align-items:flex-start;justify-content:center}
+.workspace[data-view] :is(.ft-kpis,.rv-metrics,.op-metrics,.ap-summary).ui-metrics button{min-height:76px;padding:var(--space-3);font-size:var(--meta-size)}
+@media(max-width:560px){
+ .workspace[data-view] :is(.ft-kpis,.rv-metrics,.op-metrics,.ap-summary).ui-metrics button{padding:var(--space-2);min-height:64px}
+}
+
+/* One touch baseline across Studio, dialogs and the reader. Preserve scaled image hotspots. */
+@media (pointer:coarse),(max-width:760px){
+ :is(#studio-content,#root,#content,#browse,body>dialog) :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=file]),textarea,select){
+  font-size:16px;min-width:0;max-width:100%
+ }
+ #studio-content summary{min-height:var(--control);padding-block:9px;cursor:pointer}
+ #studio-content :is(.pp-actionbar label,.react-flow__controls button,.dr-modes button,.dv-controls button,.gf-tools button,.xp-actions button,.xp-tools>button,.rg-table td a,.rg-more,.si-gaps button){
+  min-height:var(--control)
+ }
+ #studio-content :is(.react-flow__controls button,.dv-controls button,.dr-modes button){
+  min-width:var(--control)
+ }
+ #studio-content .react-flow__controls button{width:var(--control);height:var(--control)}
+ #studio-content .react-flow__controls{max-height:100%;overflow:auto}
+ #studio-content .pp-player .dv-controls{gap:2px}
+ #studio-content .pp-player .dv-controls button{padding-inline:3px;min-width:36px}
+ #studio-content .pp-player .dv-controls output{min-width:35px}
+ #studio-content .pp-player .dv-controls{margin-inline:-4px}
+}
+
+body .gw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;margin:0;border:0}

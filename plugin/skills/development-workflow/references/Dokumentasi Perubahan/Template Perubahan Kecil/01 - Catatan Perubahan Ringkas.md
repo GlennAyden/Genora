@@ -8,7 +8,7 @@ updated: null
 target_release: null
 released_in: []
 ---
-> **Referensi format 1.x.** Untuk 2.3 gunakan [enam domain dan tiga dokumen perubahan](../../Studio.md) serta [protokol aktif](../../Context.md). Jumlah dokumen dan lokasi bukti lama hanya berlaku untuk proyek 1.x.
+> **Referensi format 1.x.** Untuk proyek baru gunakan [enam domain dan tiga dokumen perubahan](../../Studio.md) serta [protokol aktif](../../Context.md). Jumlah dokumen dan lokasi bukti lama hanya berlaku untuk proyek 1.x.
 
 
 # Catatan perubahan ringkas

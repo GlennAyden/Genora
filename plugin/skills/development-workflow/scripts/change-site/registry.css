@@ -1,0 +1,147 @@
+.workspace .home.registry{padding:24px clamp(14px,3vw,44px) 48px;container-type:inline-size;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.registry :is(.rg-title,.rg-tabs,.rg-heading,.rg-actions,.rg-search,.rg-controls,.rg-filters,.rg-line,.rg-close){display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.registry .rg-title{gap:8px 18px;font-size:13px;color:var(--muted)}
+.registry .rg-title h1{margin:0 auto 0 0;color:var(--text)}
+.registry code{font:12px/1.55 ui-monospace,Consolas,monospace;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
+.registry .rg-tabs{margin:18px 0 21px;gap:4px 20px;border-bottom:1px solid var(--line)}
+.registry .rg-tabs a{padding:10px 2px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.registry .rg-tabs a:hover,.registry .rg-tabs a[aria-current]{border-color:var(--ring);color:var(--link)}
+.registry :is(.rg-heading,.rg-controls,.rg-close,.rg-line){justify-content:space-between}
+.registry .rg-heading{margin-bottom:16px}
+.registry h2{margin:0 0 3px;font-size:20px}
+.registry p{margin:4px 0;color:var(--muted)}
+.registry .rg-box,.registry .rg-inspector,.registry .rg-wide{color:var(--text);background:var(--paper);border:1px solid var(--line);padding:18px 20px;border-radius:13px;box-shadow:var(--shadow)}
+.registry .rg-search{margin-bottom:12px}
+.registry .rg-search input{flex:1 1 250px;min-width:0}
+.registry .rg-search :is(input,select,button){min-height:41px}
+.registry .rg-search select{max-width:100%}
+.registry .rg-mobile-sort{display:none}
+.registry [role=status]{font-size:13px;margin:12px 0 16px}
+.registry a:not(.rg-tabs a,p a){text-decoration:none}
+.registry p a{text-decoration:underline;text-underline-offset:.18em}
+.registry a:hover{text-decoration:underline}
+.registry .rg-table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left;font-variant-numeric:tabular-nums;font-size:13px}
+.registry .rg-table th{background:var(--canvas);padding:0}
+.registry .rg-table button{padding:8px 6px;border:0;box-shadow:none;background:transparent;width:100%;text-align:left;font-size:13px}
+.registry .rg-table button:hover,.registry .rg-table th:not([aria-sort=none]) button{color:var(--link);background:var(--soft)}
+.registry .rg-table th span{color:var(--muted)}
+.rg-table th:nth-child(1){width:16%}
+.rg-table th:nth-child(2){width:25%}
+.rg-table th:nth-child(3){width:13%}
+.rg-table th:nth-child(4){width:20%}
+.rg-table th:nth-child(5){width:13%}
+.registry .rg-table td{border-top:1px solid var(--line);padding:11px 6px;vertical-align:middle}
+.registry .rg-table tr:hover,.registry .rg-table tr:focus-within{background:var(--hover)}
+.registry .rg-table td a,.registry .rg-table td code{display:block;padding:3px 0}
+.registry :is([data-entity-id],[data-related-id]){font-weight:600;font-size:14px}
+.registry .rg-more{display:block;margin:14px auto 0}
+.registry .rg-line,.registry .rg-file,.registry .rg-issue{border-top:1px solid var(--line);padding:12px 0}
+.registry .rg-line:last-child{padding-bottom:6px}
+.registry .rg-line small{letter-spacing:0;font-size:12px;font-weight:500}
+.registry summary{cursor:pointer;color:var(--link);font-weight:600;padding:6px 0}
+.registry .rg-file summary span{display:inline-block;color:var(--muted);font-weight:500;margin-left:12px}
+.registry .rg-file>a{display:inline-block;margin:6px 0 12px}
+.registry .rg-file:first-child{border:0}
+.registry .rg-report{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;border-bottom:1px solid var(--line);padding:16px 0}
+.registry .rg-report strong{color:var(--link)}
+.registry .rg-report span{color:var(--muted)}
+.registry .rg-report+p{margin-top:16px}
+.registry .rg-ok{color:var(--good);background:var(--mint);padding:15px 18px;border-radius:8px}
+.registry .rg-ok p{color:inherit}
+.registry .rg-issue small{color:var(--link)}
+.registry .rg-history{padding:0;list-style:none;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:18px}
+.registry .rg-history li{padding-left:14px;border-left:3px solid var(--input);font-weight:600}
+.registry .rg-history li:last-child{border-color:var(--ring)}
+.registry .rg-history code{display:block}
+.registry .rg-actions{gap:6px}
+.registry .rg-actions a,.registry .rg-actions button{border:1px solid var(--line);padding:8px 12px;min-height:38px;border-radius:8px;font-size:14px;font-weight:600}
+.registry .rg-actions :is(a:hover,button[aria-pressed=true]){background:var(--soft);color:var(--link);border-color:var(--edge)}
+.registry dialog::backdrop{background:rgba(10,18,34,.46)}
+body:has(.registry dialog[open]){overflow:hidden}
+.registry dialog.rg-inspector{position:fixed;inset:0 0 0 auto;width:min(560px,100%);height:100dvh;max-height:none;max-width:100%;margin:0;border-radius:0;overflow:auto;overscroll-behavior:contain;scroll-padding-top:72px;padding-top:0}
+.registry .rg-close{position:sticky;top:0;background:var(--paper);padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:20px;z-index:1}
+.registry .rg-close button{font-size:20px;line-height:1;width:40px}
+.registry .rg-inspector h2{margin:4px 0 12px;font-size:23px}
+.registry .rg-inspector h3{margin:20px 0 10px}
+.registry .rg-inspector .rg-actions{margin:15px 0}
+.registry .rg-path>*{display:block;margin:6px 0}
+.registry dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.registry dd{margin:0}
+.registry .rg-filters{align-items:end}
+.registry .rg-choices:not([hidden]){display:contents}
+.registry .rg-toggle{order:2}
+.registry .rg-toggle[aria-expanded=true]{display:none}
+.registry .rg-heading[data-network=true]{margin-bottom:10px}
+.registry .rg-heading[data-network=true] p{margin:0}
+.registry .rg-controls>div{flex:1;min-width:0}
+.registry .rg-controls select{max-width:min(200px,100%)}
+.registry .rg-controls select+button{white-space:nowrap}
+.registry .rg-graph .react-flow__controls{box-shadow:none;gap:3px}
+.registry .rg-graph .react-flow__controls button:hover{background:var(--soft)}
+@container (max-width:800px){
+ .registry .rg-toggle[aria-expanded]{display:block;min-height:38px;padding:8px 10px;order:0}
+ .registry .rg-choices:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
+ .registry .rg-choices button{grid-column:1/-1}
+ .registry .rg-controls>div{flex-basis:100%}
+ .registry .rg-controls select{flex:1;min-width:0}
+ .registry .rg-controls{gap:6px}
+ .registry .rg-heading[data-network=true]>div:first-child{display:none}
+ .registry .rg-heading[data-network=true] .rg-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+}
+.registry .rg-filters label{display:grid;gap:4px;color:var(--muted);font-size:13px;min-width:0;flex:1 1 120px}
+.registry .rg-filters>label:first-child{flex:2 1 160px}
+@container (max-width:800px){
+ .registry .rg-filters>label:first-child{flex:1 1 50%}
+}
+.registry .rg-filters select{width:100%;min-width:0}
+.registry .rg-controls{margin:12px 0;color:var(--muted);font-size:13px}
+.registry .rg-controls a+a{margin-left:12px}
+.registry .rg-graph{height:clamp(370px,52dvh,740px);position:relative;min-width:0;border-radius:10px;background:var(--canvas);border:1px solid var(--line);overflow:hidden}
+.registry .rg-graph .react-flow__node-default{width:210px;height:84px;border-radius:10px;padding:9px 12px;background:var(--paper);border:1px solid var(--input);color:var(--text);text-align:left;cursor:pointer}
+.registry .rg-graph .react-flow__node:is(.rg-root,.selected){background:var(--soft);border:2px solid var(--ring)}
+.registry .rg-graph .react-flow__node.selected{box-shadow:0 0 0 3px var(--edge)}
+.registry .rg-graph :is(small,strong,code){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.registry .rg-graph strong{font-size:15px}
+.registry .rg-graph .react-flow__controls button{background:var(--paper);color:var(--link);width:38px;height:38px;border:1px solid var(--line)}
+.registry dialog.rg-wide[open]{display:flex;flex-direction:column;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:8px 18px}
+.registry .rg-wide .rg-graph{flex:1;min-height:175px}
+@container (max-width:800px){
+ .registry .rg-title h1{width:100%}
+ .registry .rg-tabs{gap:2px 12px}
+ .registry .rg-mobile-sort{display:block}
+ .registry .rg-table,.registry .rg-table tbody{display:block}
+ .registry .rg-table thead{display:none}
+ .registry .rg-table tr{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--line)}
+ .registry .rg-table td{display:grid;grid-template-columns:78px minmax(0,1fr);gap:0 6px;border:0;padding:0;align-items:baseline}
+ .registry .rg-table td:before{content:attr(data-label);font-weight:500;color:var(--muted)}
+ .registry .rg-table td>*{grid-column:2}
+ .registry .rg-table td a{min-height:30px}
+ .registry .rg-report{grid-template-columns:1fr 1fr}
+ .registry .rg-report span{grid-column:1/-1}
+}
+@container (max-width:520px){
+ .registry .rg-tabs{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;font-size:13px;gap:0 6px}
+ .registry .rg-tabs a{text-align:center}
+ .registry .rg-box{padding:14px}
+ .registry .rg-title{gap:5px 12px}
+ .registry .rg-search>*,.registry .rg-filters label{width:100%;flex-basis:100%}
+ .registry .rg-report{display:block}
+ .registry .rg-filters>label:first-child{flex:1 1 42%}
+ .registry .rg-controls button{padding-inline:9px}
+ .registry .rg-report>*{display:block}
+ .registry .rg-actions button{padding-inline:8px}
+}
+
+@media(max-height:520px){
+ .registry .rg-wide .rg-controls{margin:2px 0;gap:6px}
+ .registry .rg-wide .rg-controls>div{flex:1 1 0;overflow:auto;max-height:42px}
+ .registry .rg-wide .rg-controls>span{font-size:12px;flex:1}
+ .registry .rg-wide .rg-controls button{padding-block:5px}
+}
+
+.registry .rg-jump{display:none}
+@media(max-width:760px){
+ .registry .rg-box .rg-result-count{position:sticky;top:var(--bar);z-index:2;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;background:var(--paper);border-bottom:1px solid var(--line);padding:4px 0}
+ .registry .rg-result-count .rg-jump{display:inline-flex;align-items:center;min-height:var(--control);margin-left:auto;order:1}
+ .registry [data-page-row]{scroll-margin-top:calc(var(--bar) + 64px)}
+}

@@ -1,0 +1,76 @@
+import unittest
+import hashlib
+import json
+from release_check import review_files, blockers
+import zipfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from release_package import archive, payload
+
+
+class PackageTests(unittest.TestCase):
+    def test_bad_archives(self):
+        files = {"entry": b"123"}
+        self.assertEqual(archive(files), archive(files))
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "a.zip"
+            for key, data in [("../entry", b"123"), ("entry", b"124")]:
+                with zipfile.ZipFile(path, "w") as out:
+                    out.writestr(key, data)
+                with self.assertRaises(ValueError):
+                    archive(files, path)
+            with zipfile.ZipFile(path, "w") as out:
+                out.writestr("entry", b"123")
+            path.write_bytes(path.read_bytes().replace(b"123", b"124", 1))
+            with self.assertRaises(zipfile.BadZipFile):
+                archive(files, path)
+
+    def test_internal_data(self):
+        with TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            for name in [".codex-plugin/plugin.json", "source-snapshot.json", ".room/private.md"]:
+                file = repo / "plugin" / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(b"{}")
+            with self.assertRaisesRegex(ValueError, "Unexpected package"):
+                payload(repo)
+
+
+
+class GateTests(unittest.TestCase):
+    def test_evidence_bound_to_files_and_revision(self):
+        tree = dict(head="a", sha256="b")
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "review.json"
+            log = path.with_name("suite.log")
+            log.write_bytes(b"ok")
+            evidence = dict(file="suite.log", sha256=hashlib.sha256(b"ok").hexdigest(), passed=True)
+            path.write_text(json.dumps(dict(revision="a", digest="b", checks=dict(regression=evidence))))
+            self.assertNotIn("regression", review_files(path, tree))
+            self.assertIn("legacy", review_files(path, tree))
+            self.assertIn("another revision", review_files(path, dict(tree, head="z"))[0])
+            log.write_bytes(b"changed")
+            self.assertIn("regression", review_files(path, tree))
+
+    def test_fail_closed(self):
+        candidate = dict(snapshot="a", lock="b", version="4.1.0")
+        data = dict(candidate=candidate, runtimeReady=True, supply=dict(total=1, integrity=1,
+                    advisory=dict(status="reported", findings=dict(high=0, critical=0))))
+        common = dict(**candidate, cold=True, interrupted=True, repair=True, concurrent=2,
+                      example=True, offlineExport=True, platform="win32", arch="x64")
+        small = dict(common, node="v22.12.0")
+        full = dict(common, node="v24.16.0", host=dict(previous="4.0.1", current="4.1.0",
+                    rollback=True, resume=True, uninstall=True, examplePlan=True))
+        def gate(rows):
+            return blockers(data, dict(clean=True), rows, [], dict(verified=True))
+        self.assertFalse(gate([small, full]))
+        for change in [dict(snapshot="other"), dict(host="skipped"), dict(arch="arm64"), dict(example=False)]:
+            self.assertTrue(gate([small, dict(full, **change)]))
+        data["supply"]["advisory"]["status"] = "stale"
+        self.assertTrue(gate([small, full]))
+        data["supply"]["advisory"]["status"] = "reported"
+        data["runtimeReady"] = False
+        self.assertTrue(gate([small, full]))
+
+if __name__ == "__main__":
+    unittest.main()

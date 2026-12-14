@@ -63,3 +63,11 @@ th { background: var(--canvas); }
   .sidebar nav ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .document { border-inline: 0; }
 }
+
+.embedded-figure>.diagram{margin:0;display:flex;flex-direction:column;height:100vh;box-sizing:border-box}
+.embedded-figure .diagram-window{flex:1;min-height:0}
+
+.diagram-text { padding:.4rem .9rem; background:var(--paper); color:var(--text); overflow-wrap:anywhere; }
+.diagram-text summary { cursor:pointer; color:var(--link); min-height:40px; padding-block:.55rem; }
+.diagram-text pre { white-space:pre-wrap; }
+:is(.embedded-figure,.diagram:fullscreen) .diagram-text { flex:none; max-height:45dvh; overflow:auto; }

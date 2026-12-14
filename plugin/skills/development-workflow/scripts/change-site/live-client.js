@@ -20,13 +20,13 @@
     if(page){
      const map=await (await fetch('/_gw/pages',{cache:'no-store'})).json()
      const url=Object.keys(map).find(name=>map[name]===page)
-     if(!url)return location.replace('/studio.html?view=Dokumen')
+     if(!url)return location.replace('/studio.html?view=Documents')
      if('/'+url!==location.pathname)return location.replace('/'+url+location.search+location.hash)
     }
     return location.reload()
    }
-   warn(state.failed?'Pembaruan gagal. Tampilan terakhir dipertahankan. Periksa sumber dan log Studio.':'')
-  }catch{warn('Koneksi Studio terputus. Mencoba kembali…')}
+   warn(state.failed?'Update failed. Showing the last working preview. Check the source and Studio logs.':'')
+  }catch{warn('Studio disconnected. Reconnecting…')}
   finally{
    busy=false
    timer=setTimeout(refresh,document.hidden?3000:800)

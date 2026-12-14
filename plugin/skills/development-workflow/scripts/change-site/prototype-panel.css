@@ -1,0 +1,36 @@
+.prototype-panel{min-width:0;overflow-wrap:anywhere}
+.pp-title,.pp-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.pp-title h2,.pp-plan h3{margin:0}
+.pp-title strong{color:var(--link);background:var(--soft);padding:5px 9px;border-radius:7px;font-size:13px}
+[data-prototype-state="approved"] .pp-title strong{color:var(--good);background:var(--mint)}
+.prototype-panel p{margin:9px 0 0;line-height:1.55}
+.pp-body,.pp-review,.pp-review label{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.pp-body{margin-top:14px}
+.pp-body p{margin:0}
+.pp-body small,.prototype-panel>p,.pp-instructions{color:var(--muted)}
+.pp-body .primary{justify-self:start}
+.pp-body code,.pp-instructions{white-space:pre-wrap;overflow-wrap:anywhere}
+.pp-image summary{color:var(--link);font-weight:550;cursor:pointer;padding:5px 0}
+.pp-image img{display:block;margin-top:8px}
+.pp-review{margin-top:4px;border-top:1px solid var(--line);padding-top:15px}
+.pp-review label{font-weight:600}
+.pp-review textarea{resize:vertical;color:var(--text);font-family:inherit;font-weight:400;line-height:1.5;font-size:15px;background:var(--paper);border:1px solid var(--input);border-radius:8px;padding:10px 12px;min-width:0;min-height:70px;width:100%}
+.pp-review textarea::placeholder{color:var(--muted)}
+.pp-review textarea:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+.pp-actions{justify-content:flex-end}
+.pp-review .pp-plan{display:grid;gap:12px;padding:16px;background:var(--canvas);border:1px solid var(--line);border-radius:10px}
+.pp-plan h3{scroll-margin-top:calc(var(--bar) + 12px)}
+.pp-review [role=alert]{padding:9px 14px;background:var(--soft);border-left:3px solid var(--ring)}
+.pp-journey,.pp-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.pp-journey{justify-content:space-between;gap:12px}
+.pp-journey h2{margin:3px 0 0}
+.pp-capture{padding-top:10px;border-top:1px solid var(--line);margin-top:16px}
+.pp-image summary{overflow-wrap:anywhere}
+.pp-empty{background:var(--canvas);border:1px dashed var(--line);border-radius:9px;padding:16px}
+.prototype-buttons p{color:var(--muted);margin:4px 0}
+.prototype-buttons button,.pp-controls button{min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px){
+ .workspace .prototype,.workspace .prototype-panel{padding:15px}
+ .pp-controls button,.prototype-buttons button{min-height:42px}
+ .pp-controls{width:100%}
+}
