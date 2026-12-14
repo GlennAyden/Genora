@@ -2,11 +2,15 @@
 
 # Genora Framework
 
-Genora adalah plugin Codex untuk pengembangan perangkat lunak dan penulisan akademik. Lima skill menyediakan panduan, templat, dan pemeriksaan yang dapat dipakai sesuai tahap pekerjaan. Genora Studio menampilkan dokumen Markdown, peta layar, serta hasil review proyek di browser lokal.
+*Where ideas take form.*
 
-## Instalasi
+Genora is a Codex plugin for software development and academic writing. Its five skills help you plan a feature, trace it to code and tests, or revise a paper one pass at a time. **Genora Studio** opens your project in a local browser so you can explore Markdown documents, screen flows, and review findings together.
 
-Jalankan perintah berikut dengan Git dan Codex CLI yang mendukung `codex plugin`.
+The name draws on *genesis*, the beginning of something new, and *aurora*, the first light of dawn.
+
+## Install the plugin
+
+You need Git and a version of the Codex CLI that supports `codex plugin`.
 
 ```sh
 git clone https://github.com/GlennAyden/Genora.git
@@ -16,41 +20,62 @@ codex plugin add genora@genora-local
 codex plugin list --marketplace genora-local
 ```
 
-Pertahankan folder hasil klon karena Codex menggunakannya sebagai sumber marketplace lokal. Buka sesi baru jika daftar skill belum diperbarui. Panduan disertakan dalam plugin dan dapat dibaca tanpa Obsidian.
+Check that the last command lists `genora@genora-local` as installed and enabled. Keep the cloned directory in place. Codex uses it as the local marketplace source. If the skills do not appear, start a new Codex session.
 
-## Pilih skill sesuai tugas
+The plugin includes its own guides and templates. You can use the skills without installing Obsidian or running Studio. Some linked guides are in Indonesian.
 
-| Skill | Contoh permintaan |
+## Choose a skill
+
+Try one of these prompts in Codex. Replace the example feature or document with your own.
+
+| Skill | Example prompt |
 | --- | --- |
-| [Development Workflow](plugin/skills/development-workflow/SKILL.md) | Gunakan `genora:development-workflow` untuk memetakan alur reset kata sandi, menyusun rencana, dan menentukan kriteria penerimaan. |
-| [Studio Content](plugin/skills/studio-content/SKILL.md) | Gunakan `genora:studio-content` untuk menelusuri satu fitur dari kebutuhan hingga bukti uji atau memperbarui data Studio. |
-| [Academic Writing Workflow](plugin/skills/academic-writing-workflow/SKILL.md) | Gunakan `genora:academic-writing-workflow` untuk meninjau susunan argumen di bab ini tanpa mengubah draf. |
-| [Academic Linguistic](plugin/skills/academic-linguistic/SKILL.md) | Gunakan `genora:academic-linguistic` untuk mengaudit dan memperbaiki bahasa draf, lalu validasi kembali hasilnya. |
-| [Academic Formatting](plugin/skills/academic-formatting/SKILL.md) | Gunakan `genora:academic-formatting` untuk merapikan hierarki judul dan penomoran tabel sesuai templat kampus. |
+| [Development Workflow](plugin/skills/development-workflow/SKILL.md) | Use `genora:development-workflow` to map the password reset flow, define acceptance criteria, and plan the work. |
+| [Studio Content](plugin/skills/studio-content/SKILL.md) | Use `genora:studio-content` to trace password reset from its requirements to the screens, API, and test evidence. Flag any missing links. |
+| [Academic Writing Workflow](plugin/skills/academic-writing-workflow/SKILL.md) | Use `genora:academic-writing-workflow` to review the argument in this chapter. Leave the draft unchanged. |
+| [Academic Linguistic](plugin/skills/academic-linguistic/SKILL.md) | Use `genora:academic-linguistic` to find unclear passages, revise them, and check the result. Preserve my voice and citations. |
+| [Academic Formatting](plugin/skills/academic-formatting/SKILL.md) | Use `genora:academic-formatting` to match the headings and table numbering to my university’s template. |
 
-## Mulai di Genora Studio
+## Try Genora Studio
 
-Dari folder utama repo, jalankan `cd plugin/skills/development-workflow/scripts/change-site`. Siapkan Node.js 22.12 atau lebih baru. [Panduan instalasi](plugin/skills/development-workflow/references/Installation.md) menjelaskan npm, kit luring dan pemeriksaan awal.
+Studio requires **Node.js 22.12 or later**. The standard setup uses npm and may need internet access the first time. For a machine without network access, see the [offline setup guide](plugin/skills/development-workflow/references/Installation.md).
 
-| Tujuan | Langkah pertama |
-|---|---|
-| Membuat contoh di luar repo dan cache Genora, dengan folder induk yang sudah ada | `node open.mjs example "<jalur-absolut-di-luar-genora>/pinjaman"` |
-| Mencoba demo lama tanpa mengubah sumber | `node open.mjs ./demo --read-only --port 0` |
-| Memulai proyek baru di folder yang sudah ada | `node open.mjs init "<proyek>/.room" "Nama proyek"` |
-| Memeriksa proyek lama tanpa migrasi | `node open.mjs content audit "<sumber>" --compact` |
+From the repository root, run the following commands to open the bundled demo in read-only mode.
 
-Ganti placeholder dengan jalur absolut. Buka alamat lokal yang dicetak pratinjau. Hentikan server dengan Ctrl+C. Gunakan `node open.mjs --help` untuk bantuan. Lanjutkan dengan [panduan tugas pertama](plugin/skills/development-workflow/references/FirstSteps.md).
+```sh
+cd plugin/skills/development-workflow/scripts/change-site
+node open.mjs prepare
+node open.mjs doctor --strict
+node open.mjs ./demo --read-only --port 0
+```
 
-## Versi
+Open the local URL printed in your terminal. In **Experience → Screens**, select a screen to inspect its connections. Press **Ctrl+C** in the terminal to stop the server.
 
-Ikuti [aturan versi](plugin/skills/development-workflow/references/Versioning.md). Pertahankan satu versi di sepanjang iterasi. Setelah pemilik menutupnya, pilih PATCH, MINOR atau MAJOR sesuai dampak pembaruan berikutnya.
+### Work with your own project
 
-Setiap rilis publik memiliki tag Git berbentuk `vMAJOR.MINOR.PATCH`. [Manifest plugin](plugin/.codex-plugin/plugin.json) mencantumkan versi paket. [Snapshot](plugin/source-snapshot.json) memuat hash berkas untuk pemeriksaan integritas.
+Run these commands from the same `change-site` directory. Replace the placeholders with absolute paths outside the Genora repository and plugin cache.
 
-## Standar proyek
+| Goal | Command |
+| --- | --- |
+| Create a sample project in a new folder under an existing directory | `node open.mjs example "<parent-directory>/book-loans"` |
+| Initialize a new project in an existing directory | `node open.mjs init "<project-directory>/.room" "My project"` |
+| Inspect an existing project without migrating it | `node open.mjs content audit "<source-directory>" --compact` |
+| Preview a project without editing it | `node open.mjs "<source-directory>" --read-only --port 0` |
 
-Gunakan [12 pedoman bersama](plugin/standards/README.md) melalui `Review → Guidelines` (Project guidelines) atau perintah `node open.mjs standard list` dari direktori generator. Proyek lama dapat dibuka tanpa migrasi.
+For an existing project, point `<source-directory>` to its `.room` folder or the legacy folder containing Markdown files and `studio.json`. Skip `init` for existing projects.
 
-## Rilis dan lisensi
+For the sample above, open `<parent-directory>/book-loans/.room` and look for `FEAT-001` in **Features**. Follow the [first steps guide](plugin/skills/development-workflow/references/FirstSteps.md) or run `node open.mjs --help` for more commands.
 
-Lihat [catatan rilis dan dukungan platform](plugin/RELEASE.md). Kode dan dokumentasi asli Genora menggunakan [lisensi MIT](plugin/LICENSE) © 2026 Glenn Ayden. [Komponen pihak ketiga](plugin/THIRD-PARTY.md) mengikuti ketentuan penerbit masing-masing.
+## Project standards
+
+New projects organize information into six domains — Product, Experience, Engineering, Delivery, Validation, and Operations. The [12 shared guidelines](plugin/standards/README.md) are available in **Review → Guidelines** or through `node open.mjs standard list`.
+
+## Releases and versioning
+
+See the [release notes](plugin/RELEASE.md) for platform support, upgrade instructions, and rollback steps. The [plugin manifest](plugin/.codex-plugin/plugin.json) identifies the version in your checkout. The [source snapshot](plugin/source-snapshot.json) lists the file hashes used to verify the package.
+
+Genora keeps one working version throughout an iteration. Once the owner closes it, the next update determines whether to increment the patch, minor, or major version. Public releases use Git tags in the form `vMAJOR.MINOR.PATCH`. See the [versioning guide](plugin/skills/development-workflow/references/Versioning.md) for details.
+
+## License
+
+Genora’s original code and documentation are available under the [MIT License](plugin/LICENSE) © 2026 Glenn Ayden. [Third-party components](plugin/THIRD-PARTY.md) retain their respective licenses.
