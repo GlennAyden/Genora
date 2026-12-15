@@ -1,4 +1,5 @@
 // Run from a prepared generator. Only temporary projects are created.
+import {recordedChecks,importJourney} from './import-status.browser.mjs'
 import {chromium} from 'playwright'
 import {spawn,execFileSync} from 'node:child_process'
 import {createInterface} from 'node:readline'
@@ -13,8 +14,8 @@ const browser=await chromium.launch({channel:process.env.GENORA_BROWSER||'chrome
 const tmp=realpathSync(mkdtempSync(join(tmpdir(),'genora-first-')))
 const errors=[],journeys=[]
 const cli=(...args)=>execFileSync(process.execPath,['open.mjs',...args],{cwd:dir,windowsHide:true,encoding:'utf8',timeout:90000}).trim()
-async function visit(source,label,action){
- const child=spawn(process.execPath,['open.mjs',source,'--read-only','--port','0'],{cwd:dir,windowsHide:true,stdio:['ignore','pipe','inherit']})
+async function visit(source,label,action,readOnly=true){
+ const child=spawn(process.execPath,['open.mjs',source,...(readOnly?['--read-only']:[]),'--port','0'],{cwd:dir,windowsHide:true,stdio:['ignore','pipe','inherit']})
  const timeout=setTimeout(()=>child.kill(),125000)
  const page=await browser.newPage()
  page.setDefaultTimeout(30000)
@@ -87,6 +88,7 @@ try{
   assert.equal(audit.counts.runs||0,0)
   assert.match(cli('content','lookup',root,'FEAT-001'),/Pinjam buku/)
   await visit(root,profile,async(p,open)=>{
+   await recordedChecks(p,open)
    await open('Changes')
    const change=p.locator('a[data-change="CHG-001"]').first()
    await change.click()
@@ -104,6 +106,7 @@ try{
   await p.getByText(/Suggested mappings/).first().waitFor()
  })
  assert.deepEqual(readFileSync(model),before)
+ await importJourney({tmp,cli,visit})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({journeys,errors}))
 }finally{

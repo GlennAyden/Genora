@@ -82,6 +82,7 @@ export function changePages(m,documents,source,{inv,sections,historyPaths=[]}){
   if(!groups.has(key))groups.set(key,{id:key,docs:[],events:[],history:[],parts:[],refs:new Set()})
   return groups.get(key)
  }
+ const mapped=new Map((documents.manifest?.rows||[]).filter(r=>r.mapping?.expected).map(r=>[r.path,r.mapping.role]))
  const external=new Map()
  for(const [i,page] of documents.entries()){
   const doc=m.docs[i],path=relative(source,page.file).replaceAll('\\','/')
@@ -103,7 +104,7 @@ export function changePages(m,documents,source,{inv,sections,historyPaths=[]}){
   byPath.set(path,g)
   g.docs.push(doc.id)
   g.refs.add(doc.id)
-  const base=role(fileName(page))
+  const base=role(mapped.get(path)||fileName(page))
   if(!g.heading&&!generic.test(doc.title)&&doc.title!==fileName(page)&&base!=='review'&&base!=='plan')g.heading=doc.title
   const parts=sections(page,true)
   for(const part of parts){

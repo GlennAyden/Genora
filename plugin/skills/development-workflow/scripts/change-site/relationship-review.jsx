@@ -8,6 +8,8 @@ function projectRows(input,m){
   throw Error('Select a current import report for this project revision.')
  const items=scan?.relationshipReview?.items
  if(!Array.isArray(items)||items.length>20000)throw Error('Expected a bounded content import report with relationship suggestions.')
+ if(![scan.features,scan.operations,scan.relationships].every(list=>Array.isArray(list)&&list.length<=100000))
+  throw Error('Invalid import inventory.')
  const features=new Map(scan.features.map(f=>[f.id,f.name]))
  const paths=new Map(scan.operations.map(op=>[op.id,op.name]))
  const evidence=new Map()
@@ -22,7 +24,9 @@ function projectRows(input,m){
  return items.map(row=>{
   const {key,fingerprint,featureId,kind,status}=row
   const ref=kind==='test'?row.path:row.id
-  if(seen.has(key)||!features.has(featureId)||typeof ref!=='string'||!['pending','stale','accepted','rejected'].includes(status))throw Error('Invalid relationship row.')
+  if(seen.has(key)||!features.has(featureId)||![key,fingerprint,featureId,ref].every(s=>typeof s==='string'&&s.length<=4096)||
+    !['actor','reason'].every(k=>row[k]==null||typeof row[k]==='string'&&row[k].length<=1024)||
+    !['pending','stale','accepted','rejected'].includes(status))throw Error('Invalid relationship row.')
   seen.add(key)
   const decision={key,fingerprint,status,actor:row.actor||'',reason:row.reason||''}
   const label=[paths.get(ref)||ref,featureId,features.get(featureId)].filter(Boolean).join(' → ')
@@ -34,10 +38,10 @@ function projectRows(input,m){
 function traceSummary(scan){
  const graph=scan.callGraph
  if(!Array.isArray(graph?.entries))return null
- const label=x=>typeof x==='string'
- const validHandlers=e=>!e.handlers||Array.isArray(e.handlers)&&e.handlers.every(h=>label(h.symbol)&&label(h.status)&&(!h.line||Number.isInteger(h.line)))
+ const label=x=>typeof x==='string'&&x.length<=8192
+ const validHandlers=e=>e.handlers==null||Array.isArray(e.handlers)&&e.handlers.length<=512&&e.handlers.every(h=>label(h.symbol)&&label(h.status)&&(h.line==null||Number.isSafeInteger(h.line)))
  if(graph.entries.length>20000||graph.entries.some(e=>!label(e.id)||!validHandlers(e)||
-   e.limits&&(!Array.isArray(e.limits)||!e.limits.every(label))||
+   e.limits!=null&&(!Array.isArray(e.limits)||e.limits.length>512||!e.limits.every(label))||
    e.budget&&(!label(e.budget.mode)||!Number.isInteger(e.budget.visits)||!Number.isInteger(e.budget.used))))
   throw Error('Invalid trace entries.')
  const ids=new Set((scan.declarations||[]).map(r=>r.id))
@@ -66,7 +70,7 @@ function traceSummary(scan){
   throw Error('Invalid test comparison rows.')
  if(!Array.isArray(frontier)||frontier.length>5000||frontier.some(r=>!label(r.from)||!label(r.reason)||
    r.line&&!Number.isInteger(r.line)||r.reasonCode&&!label(r.reasonCode)||r.to&&!label(r.to)||r.symbol&&!label(r.symbol))||
-   comparison&&(!label(comparison.status)||!Array.isArray(comparison.reasons)||!comparison.reasons.every(label)||
+   comparison&&(!label(comparison.status)||!Array.isArray(comparison.reasons)||comparison.reasons.length>512||!comparison.reasons.every(label)||
     comparison.compareOperation!=null&&!label(comparison.compareOperation)||
     ['assertionChanges','addedAssertions','addedAssertionLinks'].some(k=>comparison.counts?.[k]!==undefined&&!integer(comparison.counts[k]))||
     comparison.counts?.droppedSuggestions!==undefined&&!integer(comparison.counts.droppedSuggestions)||
@@ -128,9 +132,9 @@ function TraceDetails({report}){
   <p>Static analysis only. Callback dispatch and runtime results require separate evidence.</p>
  </details>
 }
-export function RelationshipReview({m}){
+export function RelationshipReview({m,onReport}){
  const [rows,setRows]=useState([]),[at,setAt]=useState(0),[error,notify]=useState(''),[busy,setBusy]=useState(false)
- const [trace,report]=useState(null)
+ const [trace,report]=useState(null),[loaded,setLoaded]=useState(false)
  const [filter,search]=useState(''),[kind,select]=useState('')
  if(!document.querySelector('meta[name="genora-selection"]')||!m.id)return null
  const visible=rows.filter(r=>(!kind||r.kind===kind)&&[r.label,r.why].join(' ').toLowerCase().includes(filter.toLowerCase().trim()))
@@ -146,7 +150,11 @@ export function RelationshipReview({m}){
    const data=JSON.parse(await file.text())
    const list=projectRows(data,m)
    const paths=data.importPlan.scan.callGraph?.diagnostics
-   report(traceSummary(data.importPlan.scan))
+   const summary=traceSummary(data.importPlan.scan)
+   if(paths&&(![paths.resolved,paths.attempted].every(Number.isSafeInteger)||!Array.isArray(paths.incomplete)||!Array.isArray(paths.missing)))
+    throw Error('Invalid trace diagnostics.')
+   onReport?.(data)
+   report(summary);setLoaded(true)
    setRows(list);setAt(0);search('');select('')
    notify((list.length?'Review each suggestion. Download before leaving this page.':'No suggested relationships in this report.')+
     (paths?' Static paths for '+paths.resolved+' of '+paths.attempted+' operations. '+paths.incomplete.length+' partial, '+paths.missing.length+' unresolved. See import checks for affected IDs.':''))
@@ -190,8 +198,11 @@ export function RelationshipReview({m}){
    <label>Reason without private data <textarea value={draft.reason} maxLength={1024} onChange={e=>update({reason:e.target.value})}/></label>
    <div>{['accepted','rejected','pending'].map((status,i)=><button key={status} type="button" aria-pressed={draft.status===status} onClick={()=>update({status})}>{['Accept','Reject','Defer'][i]}</button>)}</div>
    <p>Export only the {ready.length} decisions in this report. Keep earlier files for other scopes.</p>
-   <div><button type="button" disabled={!ready.length} onClick={download}>Download decisions</button>
-   <button type="button" onClick={()=>{if(window.confirm('Close this report and discard unsaved decisions?')){setRows([]);report(null);notify('')}}}>Close report</button></div>
+   <div><button type="button" disabled={!ready.length} onClick={download}>Download decisions</button></div>
   </>}
+  {loaded&&<button type="button" disabled={busy} onClick={()=>{
+   if(rows.length&&!window.confirm('Close this report and discard unsaved decisions?'))return
+   onReport?.(null);setRows([]);report(null);setLoaded(false);notify('')
+  }}>Close report</button>}
  </fieldset>
 }

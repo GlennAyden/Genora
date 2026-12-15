@@ -31,6 +31,18 @@ Untuk proyek terdokumentasi jalankan `node open.mjs content import "<sumber>" --
 - Tinjau `sourceParity` untuk bukti sumber dengan tautan blob GitHub dan SHA-256. Genora membandingkan byte lokal tanpa mengambil data dari jaringan. Status `equivalent` menandakan kecocokan teks UTF-8 setelah konversi LF/CRLF saja. Pertahankan hash asli dan identitas revisi. Ketidaksesuaian hash atau revisi perlu diselidiki. Kecocokan hash saja tidak membuktikan asal checkout.
 - Untuk menelusuri dampak, gunakan `node open.mjs content impact "<sumber>" --file product.md` atau ID dokumen yang sama. Bila jalur ambigu, pilih ID yang sesuai. Daftar kosong dengan peringatan pemetaan tidak memastikan perubahan bebas dampak.
 
+## Lingkup salinan dan hasil build
+
+Untuk salinan yang sengaja disaring, sertakan `--scope-manifest <file.json>` saat menjalankan `scan`, `content import --code` dan `content accept --code`. Gunakan berkas JSON lokal dengan bentuk `{"version":1,"kind":"snapshot","excluded":["src/optional.js"]}`. Daftarkan hanya jalur relatif yang aman dan benar-benar dikecualikan. Daftar kosong menandai salinan terbatas tanpa menyebut jalur apa pun. Manifest tidak menambahkan hak baca, tidak mengunggah isi dan tidak menyingkirkan berkas yang ditemukan.
+
+Tinjau `discoveryScope`. Bedakan berkas yang tidak ditemukan dalam inventaris biasa, dikecualikan dari salinan, berada di luar produk terpilih, dilindungi, atau belum diperiksa. Impor hasil build dari tes memerlukan bukti build tersendiri. Impor yang belum terpecahkan dari aplikasi tetap ditinjau. Pengecualian hasil build tidak membuktikan berkas tersedia atau pengujian berhasil.
+
+## Melengkapi metadata
+
+Tinjau `importPlan.scan.entityInventory` untuk penelusuran layar ke komponen yang dirender dan operasi ke model data yang diakses. Sebuah model data bisa berbeda dari tabel fisik. Entri `recorded` mempertahankan identitas proyek. `suggestedIds` berisi hubungan tambahan yang belum disahkan.
+
+Periksa `importPlan.completion` untuk tiap isian beserta asal, tingkat keyakinan dan konflik. `stage only` mengisi data kosong pada salinan yang dikonfirmasi. `review` hanya muncul dalam laporan dan memerlukan tinjauan konteks. Rujukan yang bertentangan tidak menggantikan penetapan lama. Perubahan kandidat tidak menaikkan status implementasi, verifikasi, atau kesiapan rilis.
+
 ## Jejak kode dan keputusan relasi
 
 Di `importPlan.scan` atau laporan `scan`, temukan ID operasi pada `callGraph.entries`. Cocokkan `entry` dan `calls[].to` dengan `path#symbol` pada `functions`. Graf fungsi merangkum seluruh pemanggil. Untuk tindakan tertentu, gunakan `reachable` pada entri operasi dan baris kondisi (`lines`). Pembedaan cabang memakai selector eksplisit atau `action=nilai` di kontrak lama. Bila kontrak hanya menyebut handler, satu syarat positif yang konsisten pada semua panggilannya dapat memberi petunjuk (`actionBasis`). Jangan menebak dari ID. Cabang yang tidak dapat dibedakan tetap perlu ditinjau.
@@ -69,6 +81,10 @@ Untuk CLI, salin `relationshipReview.template` ke dalam array JSON, satu entri p
 
 ## Menyiapkan salinan
 
+Tinjau `importPlan.migration` dari pratinjau impor. Periksa format sumber, peran dokumen, berkas yang dibuat atau diperbarui, sidik isinya, jumlah rekaman dan hal yang belum pasti. Nomor berkas saja tidak menentukan peran. Jika beberapa dokumen sama-sama cocok, pertahankan semua dan tinjau padanannya. Format lama tetap dapat dibaca tanpa konversi.
+
+Lindungi sumber asli dengan memakai tujuan terpisah yang belum ada. Bandingkan revisi dan ID setelah konversi. Jika salinan tidak sesuai, kembali ke sumber asli dan abaikan salinan. Jangan menimpa sumber. Jika isi atau rencana berubah, buat pratinjau baru sebelum menggunakan token konfirmasi.
+
 Bila konversi diizinkan, siapkan direktori terpisah dengan checkout yang sesuai. Jalankan perintah pratinjau yang sama ditambah `--stage "<tujuan>/.room" --confirm "<importPlan.confirm>"`. Tinjau ulang bila sumber berubah. Perintah mempertahankan Markdown atau studio.json, menambah ID yang diperlukan dan menulis relasi kandidat pada salinan. Indeks lama, berkas privat dan folder tersembunyi tidak dipindahkan. Kode aplikasi, riwayat indeks, konfigurasi, profil arsitektur dan tes hasil dugaan tidak disalin atau dijalankan. Periksa `staged.excluded` serta dependensi di luar folder sumber. Sumber asli tetap tersedia.
 
 Tinjau status lama di `legacyStatus`. Cocokkan kandidat `Pending` dengan kode dan keputusan proyek sebelum menetapkan status tinjauan yang sesuai. Periksa kontrak API dan jalur kode relatif terhadap induk .room. Jangan menandai pekerjaan selesai berdasarkan keberadaan berkas. Untuk pemetaan terpilih, gunakan pembaruan sumber pemilik seperti biasa. Jangan mengganti proyek aktif tanpa otorisasi.
@@ -86,3 +102,15 @@ Bila kode tersedia jalankan juga `node open.mjs content accept "<sumber>" --code
 Dua status pertama menghasilkan kode keluar bukan nol. Tangani seluruh temuan yang diizinkan sebelum mengulang batch. Jangan menurunkan standar pemeriksaan hanya untuk menghilangkan peringatan.
 
 Laporkan revisi dan batas pemetaan, jumlah fitur, layar, operasi, dokumen dan tes, kandidat yang belum diputuskan serta pengecualian. Bedakan sumber yang dipetakan, desain, implementasi, runtime dan bukti visual. Nyatakan impor tuntas hanya jika `accepted`, lingkup sudah direkonsiliasi dengan sumber, dan catatan serta batas deteksi yang relevan sudah ditinjau. Status ini tidak membuktikan keberhasilan integrasi, pengujian atau kesiapan rilis.
+
+## Membaca hasil impor
+
+Lihat `assessment` di `content accept`, `importReadiness.assessment` di audit lengkap, atau `importChecks.assessment` di `content import`. Health → Import checks menampilkan lingkup tercatat. Untuk melihat pemeriksaan kode, buka pratinjau lokal yang mendukung pemilihan dan muat JSON lengkap dari `content import` untuk ID serta revisi yang sama. Laporan tetap lokal. Preview menampilkan rancangan migrasi, usulan metadata dan inventaris tanpa menulis ke sumber. Laporan lama tetap dapat dibaca berdasarkan rincian yang tersedia.
+
+Laporkan status impor beserta aspek yang relevan. Misalnya, layar dapat terpetakan seluruhnya meski kepemilikan fitur belum tercatat. Pisahkan indeks, dokumen, relasi, penelusuran sumber, kontrak API, tes dan arsitektur dari bukti build, eksekusi serta rilis. Baca lokasi, dampak dan tindakan pada setiap diagnosis. `critical` memerlukan penanganan pada aspek terkait, `warning` perlu ditinjau, `info` menjelaskan batas, dan `not applicable` berlaku ketika sasaran tidak teridentifikasi dalam lingkup itu. Periksa jumlah lokasi lengkap di laporan ketika tampilan merangkum temuan. Gunakan penilaian rilis tersendiri untuk keputusan distribusi.
+
+Saat sebuah router melayani beberapa rute, telusuri komponen pada cabang yang tepat. Satu pengikatan ke router tidak memberi layar itu kepemilikan atas semua halaman. Cocokkan nama ekspor komponen dan periksa penggunaan lintas fitur sebelum menetapkan pemilik. Rujukan ke operasi bersama atau kriteria yang dipakai beberapa operasi tidak cukup untuk mengganti pemilik yang tercatat.
+
+Pemetaan bertanda `historical` berasal dari pasangan jalur dan catatan sumber lama yang tetap dibaca setelah konversi. Verifikasi bukti baru terhadap revisi yang sesuai sebelum menyatakan implementasi, eksekusi, atau tampilan sudah terbukti. Bukti terstruktur yang kedaluwarsa tidak boleh digantikan oleh catatan lama. `not established` berarti sasaran pemeriksaan belum dapat dipastikan.
+
+Bila folder dokumen dan kode terpisah, sertakan `--code` dengan akar kode yang benar. `checkoutReferences` mencatat ID dengan jalur persis yang ditemukan dalam pilihan produk. Ini mengatasi peringatan lokasi berkas untuk lingkup tersebut. Indeks dokumen, hash bukti dan status implementasi tetap mengikuti sumber tercatat. Kecocokan nama berkas saja tidak cukup. Label kebutuhan lama dan kriteria yang dipakai lintas fitur tidak mengganti pemilik eksplisit.

@@ -271,7 +271,7 @@ export function traceProject(root,scope,resolver,model,features,operations,relat
  // set of screens with recorded owners. Give handler tracing first use of
  // the module budget. No other page can contribute a new feature ID.
  let sharedOnly=0
- if(consumers.size)for(const {source:path} of pages){
+ for(const {source:path} of pages){
   if(!screens.has(path))registerPage(path,load(path))
  }
  for(const [screen,ids] of screens)add(componentOwners,screen,[...ids])
@@ -380,6 +380,21 @@ export function traceProject(root,scope,resolver,model,features,operations,relat
   const generic=walkOperation({op:{},entry:fn,find,services,nodes,frontier:[]})
   if(generic.row.limits)limits.add('Some paths outside recorded request contexts were partial.')
  }
+ // Inventory direct imports of conventional entry scripts even without a
+ // recorded page or endpoint. Never assign them to a feature by filename.
+ // Prioritize reachable calls, share the same read budget and product filter.
+ const modules={selected:0,inspected:0,entries:0}
+ for(const path of scope.files||[]){
+  if(!executable.test(path)||testCandidate(path))continue
+  modules.selected++
+  const product=owner(path)
+  const local=product==='.'?path:path.slice(product.length+1)
+  if(/^(?:src\/)?(?:index|main|app|server|worker)\.[cm]?[jt]sx?$/i.test(local)){
+   modules.entries++
+   load(path)
+  }
+  if(cache.get(path))modules.inspected++
+ }
  if(Object.keys(skips).length)limits.add('Some scripts were unreadable or exceeded the static analysis budget.')
  for(const fn of nodes.values())fn.calls=fn.calls.filter(c=>nodes.has(c.to))
  if(missing.length)limits.add('Some entry points were not resolved.')
@@ -396,7 +411,7 @@ export function traceProject(root,scope,resolver,model,features,operations,relat
    pageDependencies.push({from:keyOf(fn),to:keyOf(call),line:call.line,featureIds:[...ids],basis:'page call'})
   }
  }
- const graph={pageDependencies,frontier,diagnostics:{deep:[...targets],attempted:entries.length+missing.length,resolved:entries.length,unique:new Set(entries.map(r=>r.entry)).size,missing,incomplete},language:'JS/TS',mode:'static',sharedOnly,entries,functions:[...nodes.values()],budget:{...read.usage(),modules:cache.size,skips,...bounds,maxModules,maxServiceCallers},
+ const graph={pageDependencies,frontier,modules,diagnostics:{deep:[...targets],attempted:entries.length+missing.length,resolved:entries.length,unique:new Set(entries.map(r=>r.entry)).size,missing,incomplete},language:'JS/TS',mode:'static',sharedOnly,entries,functions:[...nodes.values()],budget:{...read.usage(),modules:cache.size,skips,...bounds,maxModules,maxServiceCallers},
   limits:[...limits],coverage:'Static JS/TS paths, named exports, callbacks, explicit selectors and HTTP calls. Dynamic dispatch, computed values, unrecognized wrappers and runtime behavior need review.'}
  // Keep symbol identity distinct from ownership of the file. The latter is
  // useful only for isolated screens or explicitly unverified suggestions.
@@ -432,5 +447,5 @@ export function traceProject(root,scope,resolver,model,features,operations,relat
   responseTargets.set(key,responseTargets.has(key)||op.action?null:op.id)
  }
  const responseTarget=(file,method,path)=>responseTargets.get(httpKey(file,method,path))
- return {graph,anchors,componentOwners,assertionTarget,responseTarget,resolveSubject:find,hash:path=>cache.get(path)?.hash}
+ return {graph,consumers,rendered:(parent,child)=>cache.get(parent)?.rendered.get(child),anchors,componentOwners,assertionTarget,responseTarget,resolveSubject:find,hash:path=>cache.get(path)?.hash}
 }

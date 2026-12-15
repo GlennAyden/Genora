@@ -1,7 +1,9 @@
+import {completeMetadata} from './import-proposals.mjs'
+import {migrationPlan} from './migration-plan.mjs'
 import {schema} from './validate.mjs'
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {createHash} from 'node:crypto'
+import {confirmationToken} from './import-stage.mjs'
 import MarkdownIt from 'markdown-it'
 import {scanProject,stableId} from './scan-project.mjs'
 import {documentId} from './document-sources.mjs'
@@ -62,27 +64,23 @@ function normalizeLegacy(next,inv){
   }
  }
 }
-export function importPlan(input,inv,code,{caseInfo,products,decisions,deep,previous,compareOperation}={}){
+export function importPlan(input,inv,code,{caseInfo,products,decisions,deep,previous,compareOperation,scopeManifest}={}){
  const m=input.render(),next=structuredClone(input.model)
- const scan=scanProject(code,{model:m,caseInfo,products,decisions,deep,previous,compareOperation})
+ const scan=scanProject(code,{model:m,caseInfo,products,decisions,deep,previous,compareOperation,scopeManifest,missingCode:inv.missingCode})
  if(!m.schemaVersion)normalizeLegacy(next,inv)
  const changes={}
  const features=new Map((next.features||[]).map(f=>[f.id,f]))
  for(const row of scan.features)if(!features.has(row.id))features.set(row.id,{id:row.id,name:row.name,reviewStatus:'Pending'})
  const links=documentLinks(input,inv,[...features.values()])
- for(const link of links)if(link.docId)features.get(link.id).docId=link.docId
  if(features.size)next.features=[...features.values()]
  if(scan.scope==='repository'&&code){
   next.screens=scan.screens.map(s=>({...s,status:'Planned'}))
   if(scan.operations.length)next.endpoints=structuredClone(scan.operations)
  }
- const assignments=new Map(scan.relationships.filter(x=>x.id&&x.featureIds.length).map(x=>[x.id,x.featureIds]))
- for(const row of [...next.screens,...next.endpoints||[]]){
-  if(!row.featureIds?.length&&assignments.has(row.id))row.featureIds=assignments.get(row.id)
- }
+ const completion=completeMetadata(next,scan,links)
  for(const [field,value] of Object.entries(next))if(JSON.stringify(value)!==JSON.stringify(input.model[field]))changes[field]=value
- const preview={revision:inv.revision,scan,links,fields:Object.keys(changes),
+ const preview={revision:inv.revision,scan,links,completion,migration:migrationPlan(input,inv,changes),fields:Object.keys(changes),
   review:[...features.values()].filter(f=>f.reviewStatus==='Pending').map(f=>f.id)}
- const confirm=createHash('sha256').update(JSON.stringify([preview,changes])).digest('hex')
+ const confirm=confirmationToken(preview,changes)
  return {preview:{...preview,confirm},changes}
 }

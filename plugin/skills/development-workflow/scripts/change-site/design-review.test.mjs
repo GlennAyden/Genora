@@ -241,3 +241,14 @@ test('reuse only derived pixel bytes, always re-evaluate evidence and recover fr
  signature='invalid'
  assert.equal(build('untrusted'),0)
 })
+
+test('historical screen references survive conversion without overriding stale proof or verifying implementation',()=>{
+ const legacy={evidence:'earlier source note',source:'src/router.tsx#Show',status:'Done'}
+ const m={schemaVersion:1,screens:[{id:'A',...legacy},{id:'B',...legacy},{id:'C',...legacy,evidenceIds:['unavailable']}],
+  evidence:[{id:'E',kind:'source',targetId:'B'}],content:{evidenceState:{E:'Outdated'}}}
+ const result=screenEvidence(m)
+ assert.equal(result.sourceMapped,1)
+ assert.equal(result.code,0)
+ assert.equal(result.runtime,0)
+ assert.equal(result.visual,0)
+})

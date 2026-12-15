@@ -60,7 +60,7 @@ export function inventory(input,m,options={}){
   links.push({from:owner,to:id,field:kind})
  }
  const projectRoot=basename(root)==='.room'?dirname(root):root
- const files=[],mapped=new Map()
+ const files=[],mapped=new Map(),missingCode=new Map()
  function track(id,name,test=false){
   const path=slash(name)
   if(m.architectureVersion&&(!path||/^(?:[a-z]:|\/)|(?:^|\/)(?:\.room|\.{1,2})(?:\/|$)/i.test(path)))throw Error('Periksa lokasi kode '+path)
@@ -70,7 +70,11 @@ export function inventory(input,m,options={}){
   const hash=fileHash(projectRoot,path,true)
   if(hash)watched.add(resolve(projectRoot,path))
   const usable=hash&&(!test||statSync(resolve(projectRoot,path)).size>0)
-  if(!hash&&!m.architectureVersion)warnings.push(id+' · berkas kode belum ditemukan '+name)
+  if(!hash&&!m.architectureVersion){
+   const warning=id+' · berkas kode belum ditemukan '+name
+   warnings.push(warning)
+   missingCode.set(warning,{id,path})
+  }
   const item=nodes.get(id)?.item
   const platformId=m.targets?.length?(item?.platformId||nodes.get(item?.screenId)?.item?.platformId):undefined
   files.push({targetId:id,path,found:!!usable,test,platformId,hash})
@@ -179,5 +183,5 @@ export function inventory(input,m,options={}){
  // Reuse the v1 document fingerprint, even for indexes created before move previews.
  const matchesDocument=(entry,hash)=>short([{id:entry.id,path:entry.source,title:entry.name,hash},undefined])===entry.hash
  const historyHashes=Array.isArray(m.history)&&m.history.length?m.history.map(x=>digest([x])):undefined
- return {root,verifySource,matchesDocument,historyHashes,semantics:semantics(nodes),project:m.id,sources,prototypes,architecture,entries,links,rules,stages,assets:[...assets.values()],docs,fingerprints,revision,warnings,nodes,owned,watched}
+ return {root,verifySource,matchesDocument,historyHashes,semantics:semantics(nodes),project:m.id,sources,prototypes,architecture,entries,links,rules,stages,assets:[...assets.values()],docs,fingerprints,revision,warnings,missingCode,nodes,owned,watched}
 }

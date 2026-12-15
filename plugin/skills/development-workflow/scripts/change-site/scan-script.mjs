@@ -97,7 +97,7 @@ function awaitedCalls({words:w,match,lines},i,target,bindings){
 export function scriptFacts(path,body,resolver,registered){
  const tokens=tokenize(body),{words:w,lines,match,values}=tokens,flow=conditions(tokens)
  const {ignored,generic,afterType}=signatures(tokens),awaited=new Map()
- const functions=new Map(),imports=new Map(),exports=new Map(),components=new Set()
+ const functions=new Map(),imports=new Map(),exports=new Map(),components=new Set(),rendered=new Map()
  const loaders=new Set(),dynamicImports=new Map(),dynamicComponents=new Set()
  const module={path,symbol:'<module>',line:1,calls:[],rules:[],data:[]}
  functions.set(module.symbol,module)
@@ -321,7 +321,16 @@ export function scriptFacts(path,body,resolver,registered){
    if(fn.rules.length<96)fn.rules.push(rule)
    else limit(fn,line,'Rule detail limit reached.')
   }
-  if(name==='<'&&imports.get(w[i+1])?.path&&/^[A-Z]/.test(w[i+1]))components.add(imports.get(w[i+1]).path)
+  if(name==='<'&&imports.get(w[i+1])?.path&&/^[A-Z]/.test(w[i+1])){
+   const {path:child,symbol}=imports.get(w[i+1])
+   components.add(child)
+   if(!rendered.has(child))rendered.set(child,new Set())
+   // Named imports may be aliased locally or share one module. Only
+   // attribute the actual rendered export, never the entire module.
+   const member=w[i+2]==='.'
+   const target=symbol==='*'&&member?w[i+3]:!member&&symbol!=='*'?symbol:null
+   if(target&&valid(target))rendered.get(child).add(target)
+  }
   if(name==='<'&&dynamicImports.get(w[i+1]))dynamicComponents.add(dynamicImports.get(w[i+1]))
   if(valid(name)&&(w[i+1]==='('||w[i+1]==='<')&&w[i-1]!=='function'&&w[i-1]!=='new'){
    reader.observe(i,scopes.at(-1),context,nested)
@@ -352,6 +361,6 @@ export function scriptFacts(path,body,resolver,registered){
    if(cb){context.callbackLine=line;call(cb)}
   }
  }
- return {functions,exports,imports,aliases,stars,issues,components,dynamicComponents,
+ return {functions,exports,imports,aliases,stars,issues,components,rendered,dynamicComponents,
   ...reader.finish(),wrappers,hash:digest(body)}
 }

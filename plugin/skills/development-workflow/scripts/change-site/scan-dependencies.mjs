@@ -1,3 +1,4 @@
+import {dependencyClass,excludedImport} from './scope-audit.mjs'
 import {posix} from 'node:path'
 import {createHash} from 'node:crypto'
 import {dependencyIndex} from './architecture.mjs'
@@ -57,6 +58,10 @@ function aliasRules(root,known,included,limits){
 
 export function createResolver(root,inventory,scope){
  const known=new Set(inventory.filter(discoveryPath))
+ const manifest=scope?.scopeManifest
+ const omitted=manifest?.excluded
+ const absent=omitted?.size?dependencyIndex(Array.from(omitted,path=>({path}))):null
+ const classification={source:0,build:0,runtimeBuild:0,generated:0,external:0,omitted:0,unexamined:0,protected:0,outsideProduct:0,missing:0,ambiguous:0}
  const {lookup}=dependencyIndex(Array.from(known,path=>({path})))
  const included=scope?.include||((path)=>known.has(path))
  const owner=scope?.owner||(()=>'.')
@@ -91,15 +96,16 @@ export function createResolver(root,inventory,scope){
   }
   if(paths.size>1)return ambiguous('Multiple local alias targets match')
   if(!paths.size&&filtered){
-   // Classify a test's explicit artifact path, never open it or claim it exists.
-   // Keep arbitrary aliases, traversal and otherwise protected paths filtered.
-   if(local(specifier)&&testCandidate(from)){
-    const key=candidates[0]
-    const safe=key.replace(/(^|\/)(?:dist|build|out)\//i,'$1artifact/')
-    if(safe!==key&&/\.[cm]?js$/i.test(key)&&discoveryPath(safe))
-     return unsupported('Test references a build output. Artifact not inspected.','build-output')
+   if(local(specifier)&&candidates.length===1){
+    const result=excludedImport(candidates[0],testCandidate(from))
+    if(result)return result
    }
    return unsupported('Outside the permitted inventory','filtered-path')
+  }
+  if(!paths.size&&manifest){
+   const planned=candidates.length===1&&absent?.lookup(candidates[0])
+   if(planned?.path&&!known.has(planned.path))return {status:'excluded',reason:'Declared omission from a snapshot',reasonCode:'snapshot-excluded'}
+   return unsupported('Target absent from a partial snapshot. Check the original inventory.','not-inspected')
   }
   if(!paths.size)return {status:'missing',reason:'No target in the inventory',reasonCode:'not-in-inventory'}
   const path=paths.values().next().value,toProduct=owner(path)
@@ -125,18 +131,18 @@ export function createResolver(root,inventory,scope){
   }
   const fromProduct=owner(from)
   const result={fromProduct,...find(from,specifier,fromProduct)}
+  classification[dependencyClass(result)]++
   cache.set(key,result)
   counts[result.status]++
   const crosses=result.toProduct!==undefined&&result.toProduct!==fromProduct
   if(crosses)crossProduct++
-  if(result.reasonCode==='build-output')limits.add('Tests referencing build outputs require artifact verification.')
-  else if(result.status==='unsupported'&&result.reasonCode!=='external')
+  if(result.status==='unsupported'&&!['external','build-output','not-inspected'].includes(result.reasonCode))
    limits.add('Some internal imports use a filtered path or an unconfigured alias.')
   if(crosses||result.status!=='resolved'&&result.reasonCode!=='external'){
    if(diagnostics.length<maxDetails){
     // Repeated callers keep independent locations. Unverified strings are
     // identified by a digest instead of printing potential private values.
-    const item={from,kind:local(specifier)?'relative':'alias',specifier:result.path?specifier:'[unresolved]',...result}
+    const item={from,classification:dependencyClass(result),kind:local(specifier)?'relative':'alias',specifier:result.path?specifier:'[unresolved]',...result}
     if(location)item.line=location
     if(!result.path)item.importId=createHash('sha256').update(specifier).digest('hex').slice(0,16)
     diagnostics.push(item)
@@ -145,5 +151,5 @@ export function createResolver(root,inventory,scope){
   }
   return result
  }
- return {resolve,report:()=>({counts:{...counts},crossProduct,diagnostics:diagnostics.map(d=>({...d})),truncated,limits:[...limits]})}
+ return {resolve,report:()=>({counts:{...counts},classification:{...classification},crossProduct,diagnostics:diagnostics.map(d=>({...d})),truncated,limits:[...limits]})}
 }

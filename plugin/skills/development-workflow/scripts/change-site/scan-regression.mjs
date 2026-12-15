@@ -1,3 +1,4 @@
+import {readScopeManifest} from './scope-audit.mjs'
 import {closeSync,constants,fstatSync,lstatSync,openSync,readSync,realpathSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {resolve} from 'node:path'
@@ -15,7 +16,7 @@ const sameFile=(a,b)=>b.isFile()&&b.nlink===1n&&a.ino===b.ino&&a.dev===b.dev&&a.
 
 // A full content import includes evidence for the entire project. Read this
 // explicit input with a separate budget from the per-module discovery budget.
-export const traceOptions={deep:{type:'string',multiple:true},compare:{type:'string'},'compare-operation':{type:'string'}}
+export const traceOptions={'scope-manifest':{type:'string'},deep:{type:'string',multiple:true},compare:{type:'string'},'compare-operation':{type:'string'}}
 function checkFocus(id){
  if(id!==undefined&&(!valid(id)||!id.trim()))throw Error('Use a non-empty operation ID for --compare-operation.')
 }
@@ -23,7 +24,8 @@ export function traceInput(options){
  const compareOperation=options['compare-operation']
  checkFocus(compareOperation)
  if(compareOperation!==undefined&&options.compare===undefined)throw Error('--compare-operation requires --compare.')
- return {previous:readPreviousScan(options.compare),deep:options.deep,compareOperation}
+ return {previous:readPreviousScan(options.compare),deep:options.deep,compareOperation,
+  ...(options['scope-manifest']!==undefined?{scopeManifest:readScopeManifest(options['scope-manifest'])}:{})}
 }
 export function readPreviousScan(path){
  if(path===undefined)return

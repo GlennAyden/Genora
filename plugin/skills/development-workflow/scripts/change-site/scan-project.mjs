@@ -8,6 +8,8 @@ import {reviewRelationships} from './scan-review.mjs'
 import {scanScope} from './scan-scope.mjs'
 import {sourceParity} from './source-parity.mjs'
 import {operationLinks,routeKey as key} from './scan-operations.mjs'
+import {scopeSummary} from './scope-audit.mjs'
+import {entityInventory} from './import-inventory.mjs'
 import {scanProfile} from './scan-profile.mjs'
 import {featureCandidates,routeGroup} from './feature-candidates.mjs'
 
@@ -26,7 +28,7 @@ function index(rows,field){
 
 // When a room already describes a feature slice, a wider checkout provides
 // context only. It must not silently expand the scope to the entire product.
-export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,decisions,deep,previous,compareOperation,observe}={}){
+export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,decisions,deep,previous,compareOperation,observe,scopeManifest,missingCode}={}){
  const inventory=[],callbacks=new Map()
  let selected
  const scope=()=>selected??=scanScope(inventory,model,products,root)
@@ -137,7 +139,7 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
  connectDestinations(routes,(source,path)=>byRoute.get(identity(owner(source),key(path)))||[])
  const features=[...mapped.values()]
  for(const f of features){f.routes=unique(f.routes);f.sources=unique(f.sources)}
- const resolver=createResolver(root,inventory,selected)
+ const resolver=createResolver(root,inventory,scopeManifest?{...selected,scopeManifest}:selected)
  const trace=root?traceProject(root,selected,resolver,model,features,inferred,relationships,declarations,{deep,pages,endpoints:routes.endpoints,callbacks}):undefined
  const workerEntries=new Set(routes.endpoints.flatMap(e=>e.registration?[e.registration.entry]:[]))
  const profile=scanProfile(root||'.',files,features,{workerEntries,model:root?model:undefined,caseInfo,priority,resolvePath:resolve,resolver,trace,observe})
@@ -155,6 +157,19 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
  const scan={...(model.id?{projectId:model.id}:{}),title:'Inventaris rute',screens:pages,...routes,scope:scoped?'room':'repository',features,relationships,
   operations:inferred,declarations,operationConflicts:calls.conflicts,products:report,sourceParity:parity,
   ...(trace?{callGraph:trace.graph,dependencies}:{}),...profile,limits:[...limits]}
+ if(trace){
+  scan.discoveryScope=scopeSummary(scan,scopeManifest)
+  // A staged room can live outside the checkout. Only resolve exact
+  // recorded paths present in the selected, policy-filtered file set.
+  // This is presence evidence, never a file hash or a proof of execution.
+  if(missingCode?.size){
+   const found=[]
+   for(const {id,path} of missingCode.values())if(selected.include(path))found.push(id)
+   if(found.length)scan.discoveryScope.checkoutReferences=found.sort()
+  }
+  scan.entityInventory=entityInventory({scan,model,consumers:trace.consumers,rendered:trace.rendered,owner,resolve,stableId})
+  for(const limit of scan.entityInventory.limits)if(!scan.limits.includes(limit))scan.limits.push(limit)
+ }
  reviewRelationships(scan,decisions,model.id)
  // Keep the old files/status pair homogeneous. Details by file live in tests.
  const testsByPath=new Map(profile.tests.map(t=>[t.path,t]))

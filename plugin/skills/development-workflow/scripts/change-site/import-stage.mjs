@@ -1,5 +1,6 @@
 import {readFileSync,writeFileSync,readdirSync,lstatSync,mkdirSync,mkdtempSync,renameSync,rmSync,realpathSync} from 'node:fs'
 import {dirname,join,relative,basename} from 'node:path'
+import {createHash} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
 import {project,fence,owners} from './project.mjs'
 import {projectDestination} from './project-destination.mjs'
@@ -9,7 +10,7 @@ import {strictJSON} from './strict-json.mjs'
 
 // Edit only field owners in a new tree. Preserve narrative, unknown keys,
 // assets, domain boundaries and the original order of multiple data blocks.
-function conversions(input,changes){
+export function conversions(input,changes){
  const updates=new Map(),edits=new Map(),pending=new Set(Object.keys(changes))
  function replace(block,data){
   const {file,range}=block
@@ -53,8 +54,12 @@ function conversions(input,changes){
  }
  return updates
 }
+export function confirmationToken({confirm,...preview},changes){
+ return createHash('sha256').update(JSON.stringify([preview,changes])).digest('hex')
+}
+
 export function stageImport(input,inv,plan,destination,confirm){
- if(!confirm||confirm!==plan.preview.confirm)throw Error('Preview the current import and confirm its exact token.')
+ if(!confirm||confirm!==plan.preview.confirm||confirm!==confirmationToken(plan.preview,plan.changes))throw Error('Preview the current import and confirm its exact token.')
  const target=projectDestination(destination),parent=realpathSync(dirname(target))
  if(basename(target)!=='.room'||within(input.root,parent)||lstatSync(target,{throwIfNoEntry:false}))throw Error('Choose a separate, unused .room in an existing directory.')
  if(inv.integrity?.blocked)throw Error('Resolve index integrity before conversion.')
@@ -92,9 +97,14 @@ export function stageImport(input,inv,plan,destination,confirm){
     inv.docs.some(d=>byId.get(d.id)!==d.path)||
     inv.assets.some(a=>a.hash&&byPath.get(a.path)!==a.hash))
    throw Error('Conversion would lose records, documentation or assets.')
+  for(const edit of plan.preview.migration?.files||[]){
+   if(!sourceAllowed(edit.path,'checkpoint'))throw Error('Invalid staged path')
+   const bytes=readFileSync(join(out,edit.path))
+   if(createHash('sha256').update(bytes).digest('hex')!==edit.after)throw Error('Staged files differ from preview')
+  }
   inv.verifySource()
   if(lstatSync(target,{throwIfNoEntry:false}))throw Error('Destination changed')
   renameSync(out,target)
-  return {target,copied,excluded,status:'staged',next:'Review the copy with its matching checkout, then update its index and run content accept.'}
+  return {target,copied,excluded,status:'staged',sourceRevision:inv.revision,preserved:{documents:inv.docs.length,assets:byPath.size},recovery:plan.preview.migration?.safeguards.recovery,next:'Review the copy with its matching checkout, then update its index and run content accept.'}
  }finally{rmSync(temp,{recursive:true,force:true})}
 }

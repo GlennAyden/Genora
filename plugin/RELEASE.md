@@ -1,5 +1,7 @@
 # Genora 4.2.1 · versi kerja
 
+Health → Import checks dan CLI memisahkan penerimaan struktur dari bukti tiap aspek. Pratinjau impor memuat peran dokumen lama, dampak migrasi, inventaris entitas dan usulan metadata. Batas salinan dapat dinyatakan dengan `--scope-manifest`. Lihat panduan impor di Studio Content.
+
 Studio membaca masukan Vite, pengalihan HTML, alias navigasi klien, fungsi Vercel dan pendaftaran API worker. Pemindai menelusuri fungsi lokal sesuai cakupannya serta membedakan penolakan eksplisit dari keberhasilan saat aplikasi berjalan. Temuan ini berasal dari analisis statis.
 
 Jika aplikasi Vite dan keluaran statisnya berada di satu repositori, Studio mencocokkan alamat dengan konfigurasi hosting. Saat kecocokannya unik, kedua lokasi sumber tersedia di satu rute. Pengalihan yang hanya berlaku pada kondisi tertentu tetap menyisakan halaman asal.

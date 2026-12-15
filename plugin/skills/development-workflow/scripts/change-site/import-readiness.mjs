@@ -1,3 +1,5 @@
+import {importAssessment} from './import-status.mjs'
+
 // The import gate concerns traceability of the recorded scope only.
 // No relationship, file count or import status proves a passing test.
 export function importChecks(m,inv,scan){
@@ -61,11 +63,21 @@ const totals=rows=>{
  for(const r of rows)counts[r.status]=(counts[r.status]||0)+1
  return counts
 }
+// Preserve the recorded revision and local index, even for a separate
+// checkout. A selected file can resolve only its own location warning.
+export function importWarnings(inv,scan){
+ const found=new Set(scan?.discoveryScope?.checkoutReferences||[])
+ if(!found.size)return inv.warnings
+ return inv.warnings.filter(w=>!found.has(inv.missingCode?.get(w)?.id))
+}
 // Filename-only discovery may include helpers. Only exclude helpers proven
 // by the current scan, never discard unmatched cases or hide missing files.
-export function recordedImportGate(model,inv,referenceWarnings,scan){
- const checks=scan?.testSupport?.length?importChecks(model,inv,scan):model.content.importChecks
- return importGate(checks,referenceWarnings,scan)
+export function recordedImportGate(model,inv,referenceWarnings,scan,release,completion){
+ const warnings=importWarnings(inv,scan)
+ const checks=scan?.testSupport?.length||warnings!==inv.warnings?importChecks(model,{...inv,warnings},scan):model.content.importChecks
+ const result=importGate(checks,referenceWarnings,scan)
+ result.assessment=importAssessment(model,inv,result,scan,release,completion)
+ return result
 }
 
 // Supplying a checkout requests additional static checks. No matching
@@ -127,10 +139,10 @@ export function importGate(checks,referenceWarnings=[],scan){
    levels.relationships.tracedOperations=graph?.entries.length||0
   }
   const partial=!!(b.partial||t.filesSkipped||t.unresolvedImports||graph?.limits.length||dependencies?.truncated||
-    dependencies?.counts.excluded||dependencies?.counts.missing||dependencies?.counts.ambiguous||dependencies?.limits.length)
+    dependencies?.classification?.unexamined||dependencies?.counts.excluded||dependencies?.counts.missing||dependencies?.counts.ambiguous||dependencies?.limits.length)
   if(partial)issue('Partial source discovery',['See limits'])
   levels.discovery={status:!products.selected?'empty':partial?'partial':'scanned',mode:products.mode,
-   selected:products.selected,excluded:products.excluded,routeBudget:b,testBudget:t}
+   selected:products.selected,excluded:products.excluded,routeBudget:b,testBudget:t,...(scan.discoveryScope?{scope:scan.discoveryScope}:{})}
   levels.relationships={...levels.relationships,operations:totals(ops),suggestions:suggestions.length}
   if(conflicts.length)levels.relationships.status='conflict'
   else if((indirect.length||suggestions.length||ledger?.counts.stale)&&levels.relationships.status==='recorded')levels.relationships.status='review'

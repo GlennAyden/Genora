@@ -1,25 +1,13 @@
+import {mapPackage,briefs} from './adaptive-documents.mjs'
 import {sourceAllowed} from './source-policy.mjs'
 import {createHash} from 'node:crypto'
 import {frontMatter} from './content-language.mjs'
-import {readdirSync,readFileSync} from 'node:fs'
+import {readdirSync,readSync,openSync,closeSync} from 'node:fs'
 import {basename,join} from 'node:path'
 
-export const filenames = [
-  ['01-brief.md', 'Ringkasan perubahan'],
-  ['02-requirements.md', 'Kebutuhan'],
-  ['03-investigation.md', 'Investigasi'],
-  ['04-design.md', 'Rancangan solusi'],
-  ['05-plan.md', 'Rencana pengerjaan'],
-  ['06-validation.md', 'Validasi'],
-  ['07-summary.md', 'Ringkasan hasil'],
-];
-
-const numbered=names=>names.split(' ').map((name,i)=>String(i+1).padStart(2,'0')+'-'+name+'.md')
-const plans=numbered('proposal plan review')
-const briefs=filenames.map(([f])=>f)
-const impactBriefs=briefs.map(name=>name==='03-investigation.md'?'03-impact.md':name)
-const foundation=numbered('brief research scope requirements flows architecture access data api ui content validation roadmap operations')
-const legacyFoundation=numbered('brief research scope requirements flows ui content architecture data security api testing')
+export const filenames=briefs.map((name,i)=>[name,[
+ 'Ringkasan perubahan','Kebutuhan','Investigasi','Rancangan solusi','Rencana pengerjaan','Validasi','Ringkasan hasil'
+][i]])
 export const domains=['product','experience','engineering','delivery','validation','operations']
 const systemDomain={
  brief:'product',research:'product',scope:'product',requirements:'product',
@@ -30,26 +18,25 @@ const systemDomain={
 const labels=new Map([...filenames,['03-impact.md','Analisis dampak']])
 const lower=s=>s.toLowerCase()
 const stem=name=>lower(name).replace(/\.md$/,'')
-function classify(files){
- const hits=names=>names.filter(x=>files.has(x)).length
- if(files.has('05-flows.md')||hits(foundation)>=4)return hits(legacyFoundation)>hits(foundation)?legacyFoundation:foundation
- if(files.has('01-proposal.md')||hits(plans)>=2)return plans
- if(files.has('01-brief.md')||hits(briefs)>=3){
-  return files.has('03-impact.md')&&!files.has('03-investigation.md')?impactBriefs:briefs
- }
+function peek(file){
+ const fd=openSync(file,'r')
+ try{
+  const buffer=Buffer.alloc(16384)
+  const n=readSync(fd,buffer,0,buffer.length,0)
+  return buffer.toString('utf8',0,n).replace(/^\uFEFF/,'')
+ }finally{closeSync(fd)}
 }
-function mappedDomain(path,root,system){
+function mappedDomain(path,system,role,head){
  const [top,...rest]=lower(path).split('/')
  if(domains.includes(stem(top)))return stem(top)
  if(top==='changes')return 'changes'
  if(!system)return stem(top)
  const slug=stem(rest.at(-1)||top).replace(/^\d+[-. ]+/,'')
- const head=readFileSync(join(root,path),'utf8').replace(/^\uFEFF/,'').slice(0,8192)
  const front=head.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1]||''
  const explicit=front.match(/^domain:\s*["']?([a-z]+)["']?\s*$/im)?.[1]?.toLowerCase()
  if(domains.includes(explicit))return explicit
  const title=lower(head.match(/^#\s+(.+)$/m)?.[1]?.trim()||'')
- return systemDomain[slug]||systemDomain[title]||(domains.includes(title)?title:'system')
+ return systemDomain[role]||systemDomain[slug]||systemDomain[title]||(domains.includes(title)?title:'system')
 }
 
 // A single walk for audit, render and index. Never follow symlinks into other projects.
@@ -62,41 +49,52 @@ export function discover(root){
     continue
    }
    const path=prefix+entry.name,file=join(dir,entry.name)
-   if(entry.isDirectory()&&(prefix||basename(root)==='.room'||[...domains,'changes','system'].includes(lower(entry.name))))walk(file,path+'/')
+   if(entry.isDirectory()&&(prefix||basename(root)==='.room'||[...domains,'changes','system','foundation','legacy'].includes(lower(entry.name))))walk(file,path+'/')
    if(!entry.isFile()||!(/\.md$/i.test(entry.name)))continue
-   if(!folders.has(prefix))folders.set(prefix,new Set())
-   folders.get(prefix).add(lower(entry.name))
-   rows.push({path,file,root,prefix,name:lower(entry.name)})
+   if(!folders.has(prefix))folders.set(prefix,[])
+   const row={path,file,root,prefix,name:lower(entry.name)}
+   folders.get(prefix).push(row)
+   rows.push(row)
   }
  }
  walk(root)
- const packages=new Map()
- const top=folders.get('')||new Set()
- const kind=classify(top)
+ const packages=[]
+ const top=new Set((folders.get('')||[]).map(r=>r.name))
  const project=top.has('index.md')||domains.some(d=>top.has(d+'.md')||folders.has(d+'/'))
- const order=new Map((kind||[]).map((x,i)=>[x,i]))
+ let standalone=false
  for(const [prefix,files] of folders){
-  if(prefix&&!/^(?:system\/|changes\/[^/]+\/)$/i.test(prefix))continue
-  const template=classify(files)
-  if(!template)continue
-  if(template===plans||template===briefs||template===impactBriefs)packages.set(prefix,template)
-  const missing=template.filter(x=>!files.has(x))
-  if(missing.length)warnings.push('Package '+(prefix||basename(root))+' · expected names not found: '+missing.join(', ')+'. Available documents retained.')
- }
- for(const row of rows){
-  const {prefix,name,path}=row
-  const system=lower(prefix).startsWith('system/')||(!prefix&&[foundation,legacyFoundation].includes(kind)&&/^\d+[. -]/.test(name))
-  row.domain=mappedDomain(path,root,system)
-  const template=packages.get(prefix)
-  if(template)row.packageRole=template.includes(name)?'change':'reference'
-  if(!prefix&&(kind===briefs||kind===impactBriefs))row.label=labels.get(name)
-  // Keep the historical package order and domain order. Other files follow.
-  const d=domains.indexOf(row.domain)
-  row.rank=!prefix&&order.has(name)?order.get(name):!prefix&&name==='index.md'?20:
-   d>=0&&!system?30+d*3+(!prefix?0:name==='readme.md'?1:2):60
+  const eligible=!prefix||/^(?:(?:system|foundation|legacy)\/|changes\/[^/]+\/)$/i.test(prefix)
+  const heads=new Map()
+  const head=r=>{
+   if(!heads.has(r))heads.set(r,peek(r.file))
+   return heads.get(r)
+  }
+  // Domain owners and indexes are not legacy slots, even if a heading
+  // mentions a matching topic. Never use them to complete another package.
+  const candidates=files.filter(r=>!['index.md','readme.md'].includes(r.name)&&(prefix||!domains.includes(stem(r.name))))
+  const pack=eligible&&mapPackage(prefix,candidates,head)
+  const change=pack&&pack.format.startsWith('change')
+  if(pack){
+   packages.push(pack)
+   if(!prefix&&change&&!project)standalone=true
+   const label='Package '+(prefix||basename(root))
+   if(pack.missing.length)warnings.push(label+' · expected names not found: '+pack.missing.join(', ')+'. Available documents retained.')
+   for(const choice of pack.ambiguous)warnings.push(label+' · ambiguous document for '+choice.expected+': '+choice.paths.join(', ')+'. Review required.')
+  }
+  for(const row of files){
+   const {name,path,mapping}=row
+   const expected=mapping?.expected
+   const system=/^(?:system|foundation|legacy)\//i.test(prefix)||(!prefix&&pack&&!change&&(expected||/^\d+[. -]/.test(name)))
+   row.domain=mappedDomain(path,system,mapping?.role,system?head(row):'')
+   if(change)row.packageRole=expected?'change':'reference'
+   if(!prefix&&pack?.format==='change-7')row.label=labels.get(name)||labels.get(expected)
+   const d=domains.indexOf(row.domain)
+   row.rank=!prefix&&expected?Number(expected.slice(0,2))-1:!prefix&&name==='index.md'?20:
+    d>=0&&!system?30+d*3+(!prefix?0:name==='readme.md'?1:2):60
+  }
  }
  rows.sort((x,y)=>x.rank-y.rank)
- return {rows,warnings,standalone:!!kind&&![foundation,legacyFoundation].includes(kind)&&!project}
+ return {rows,warnings,standalone,packages}
 }
 
 export function documentId(path,text){

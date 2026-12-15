@@ -1,4 +1,4 @@
-import {RelationshipReview} from './relationship-review.jsx'
+import {ImportPanel} from './import-panel.jsx'
 import {RuntimePanel} from './runtime-panel.jsx'
 import {PrivacySummary} from './privacy-summary.jsx'
 import {useResultWindow,windowGroups} from './result-window.jsx'
@@ -204,15 +204,7 @@ export function Health({m}){
  return <section ref={root} className="home health" onClickCapture={remember} onKeyDown={dismiss}>
   <Summary {...{index,state,m}}/>
   <SourceScope m={m}/>
-  {m.content?.importChecks&&<details className="hc-meta">
-   <summary>Import checks · {m.content.importChecks.gaps.length} areas to review</summary>
-   <p>Recorded scope only. Check current links with <code>content accept</code>. Add <code>--code</code> to compare a checkout.</p>
-   {m.content.importChecks.levels&&<ul>{Object.entries(m.content.importChecks.levels).map(([name,level])=>
-    <li key={name}>{name[0].toUpperCase()+name.slice(1)} · {level.status}{name==='execution'&&' · '+level.runs+' runs'}</li>)}</ul>}
-   {m.content.importChecks.gaps.map(({label,ids})=><p key={label}>{label} ({ids.length}) · {ids.slice(0,4).join(' · ')}{ids.length>4?' …':''}</p>)}
-   <RelationshipReview m={m}/>
-   {m.content.importChecks.notes.map(note=><p key={note}>{note}</p>)}
-  </details>}
+  {m.content?.importChecks&&<ImportPanel key={JSON.stringify([m.id,m.content.revision])} m={m}/>}
   {m.schemaVersion===1&&m.content?.integrity?.state==='Not created'&&<p className="hc-meta">No saved index yet. The first comparison needs a baseline. Unchecked items are separate from confirmed issues.</p>}
   <RuntimePanel health={m.runtimeHealth} area="health"/>
   <PrivacySummary sharing={m.sharing} area="health"/>

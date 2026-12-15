@@ -5,6 +5,9 @@ import {documentIndex} from './document-index.mjs'
 import {readFileSync,writeFileSync,realpathSync,existsSync} from 'node:fs'
 import {join,relative,dirname,isAbsolute,resolve,basename} from 'node:path'
 import {build} from 'esbuild'
+import {recordedImportGate} from './import-readiness.mjs'
+import {releaseSummary} from './overview-readiness.mjs'
+import {reviewStats,initialReview} from './review-state.mjs'
 import {projectDocuments} from './project-documents.mjs'
 import {publishGuides} from './guide.mjs'
 import {compareView,phase,stages,screenEvidence} from './design-review.mjs'
@@ -78,6 +81,11 @@ export async function studio(file,out,docs,dir,review,usage,m,source,context){
  for(const x of m.components||[])x.image=picture(x.image)
  m.content.screenEvidence=screenEvidence(m)
  projectDocuments(m,docs,source,context)
+ if(m.content.importChecks&&context?.inv&&Array.isArray(review?.groups)){
+  const state=initialReview(review,new Set(review.groups.flat()),{browser:false})
+  const release=releaseSummary(m,reviewStats(review,state))
+  m.content.importChecks=recordedImportGate(m,context.inv,m.content.referenceWarnings||[],undefined,release)
+ }
  // Both arrays follow the build document order, including external references.
  for(const [i,doc] of m.docs.entries())if(usage?.sources?.[i])usage.sources[i].docId=doc.id
  const catalog=documentIndex(m,docs)
