@@ -57,12 +57,27 @@ Contoh lokasi kode ini mengandaikan repositori yang memiliki berkas tersebut. Pa
 {
   "bindings":[{"id":"BIND-001","screenId":"SCR-001","actionId":"ACT-001","source":"src/features/catalog/catalog.tsx","handler":"borrow"}],
   "services":[{"id":"SVC-001","name":"Layanan pinjaman"}],
-  "entities":[{"id":"DB-001","name":"loans"}],
+  "entities":[
+    {"id":"DB-001","name":"loans","columns":[{"name":"id","type":"integer"},{"name":"book_id","type":"integer","nullable":false,"references":"DB-002.id"}],"primaryKey":["id"]},
+    {"id":"DB-002","name":"books","columns":[{"name":"id","type":"integer"}],"primaryKey":["id"]}
+  ],
   "endpoints":[{
     "id":"API-001","name":"Buat pinjaman","kind":"api","method":"POST","path":"/loans",
     "featureIds":["FEAT-001"],"criterionIds":["AC-001"],"actionIds":["ACT-001"],
     "serviceId":"SVC-001","entityIds":["DB-001"],"contract":"bookId → loanId",
-    "access":"Anggota aktif","errors":"409 saat buku sudah dipinjam"
+    "access":"Anggota aktif","errors":"409 saat buku sudah dipinjam",
+    "executionPath":[
+      {"kind":"request","label":"Receive book ID"},
+      {"kind":"middleware","label":"Check membership"},
+      {"kind":"handler","label":"Validate request"},
+      {"kind":"service","label":"Create loan","serviceId":"SVC-001"},
+      {"kind":"transaction","label":"Reserve a copy","action":"begin"},
+      {"kind":"query","label":"Check availability","action":"read","entityId":"DB-002"},
+      {"kind":"transform","label":"Map book ID","from":"request.bookId","to":"loans.book_id"},
+      {"kind":"query","label":"Save loan","action":"create","entityId":"DB-001"},
+      {"kind":"transaction","label":"Save changes","action":"commit"},
+      {"kind":"response","label":"Return loan ID"}
+    ]
   }]
 }
 ~~~

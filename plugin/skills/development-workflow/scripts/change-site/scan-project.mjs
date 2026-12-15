@@ -9,6 +9,8 @@ import {scanScope} from './scan-scope.mjs'
 import {sourceParity} from './source-parity.mjs'
 import {operationLinks,routeKey as key} from './scan-operations.mjs'
 import {scopeSummary} from './scope-audit.mjs'
+import {discoverDatabase} from './db-discovery.mjs'
+import {backendPaths} from './backend-paths.mjs'
 import {entityInventory} from './import-inventory.mjs'
 import {scanProfile} from './scan-profile.mjs'
 import {featureCandidates,routeGroup} from './feature-candidates.mjs'
@@ -28,7 +30,7 @@ function index(rows,field){
 
 // When a room already describes a feature slice, a wider checkout provides
 // context only. It must not silently expand the scope to the entire product.
-export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,decisions,deep,previous,compareOperation,observe,scopeManifest,missingCode}={}){
+export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,decisions,deep,previous,compareOperation,observe,scopeManifest,missingCode,session}={}){
  const inventory=[],callbacks=new Map()
  let selected
  const scope=()=>selected??=scanScope(inventory,model,products,root)
@@ -38,6 +40,7 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
   include:path=>scope().include(path),product:path=>scope().owner(path)
  }):{routeEvidence:[],candidates:[],endpoints:[],redirects:[],limits:[]}
  const {files,priority,resolve,owner,report}=scope()
+ session?.begin(files,inventory)
  const product=row=>owner(resolve(row.source).path||'')
  const identity=(owner,id)=>owner==='.'?id:owner+'\0'+id
  const pages=routes.routeEvidence.map(({route,source,outputSource})=>{
@@ -139,8 +142,9 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
  connectDestinations(routes,(source,path)=>byRoute.get(identity(owner(source),key(path)))||[])
  const features=[...mapped.values()]
  for(const f of features){f.routes=unique(f.routes);f.sources=unique(f.sources)}
- const resolver=createResolver(root,inventory,scopeManifest?{...selected,scopeManifest}:selected)
- const trace=root?traceProject(root,selected,resolver,model,features,inferred,relationships,declarations,{deep,pages,endpoints:routes.endpoints,callbacks}):undefined
+ const baseResolver=createResolver(root,inventory,scopeManifest?{...selected,scopeManifest}:selected)
+ const resolver=session?session.wrap(baseResolver):baseResolver
+ const trace=root?traceProject(root,selected,resolver,model,features,inferred,relationships,declarations,{deep,pages,endpoints:routes.endpoints,callbacks,session}):undefined
  const workerEntries=new Set(routes.endpoints.flatMap(e=>e.registration?[e.registration.entry]:[]))
  const profile=scanProfile(root||'.',files,features,{workerEntries,model:root?model:undefined,caseInfo,priority,resolvePath:resolve,resolver,trace,observe})
  const parity=sourceParity(root,files,model)
@@ -167,6 +171,10 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
    for(const {id,path} of missingCode.values())if(selected.include(path))found.push(id)
    if(found.length)scan.discoveryScope.checkoutReferences=found.sort()
   }
+  const database=()=>discoverDatabase(root,files,owner)
+  scan.database=session?session.database(database):database()
+  scan.backend=backendPaths(scan)
+  for(const limit of [...scan.database.limits,...scan.backend.limits])if(!scan.limits.includes(limit))scan.limits.push(limit)
   scan.entityInventory=entityInventory({scan,model,consumers:trace.consumers,rendered:trace.rendered,owner,resolve,stableId})
   for(const limit of scan.entityInventory.limits)if(!scan.limits.includes(limit))scan.limits.push(limit)
  }
@@ -193,5 +201,6 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
   else if(m.confirmedFiles)m.status='confirmed'
  }
  if(previous)scan.comparison=compareScans(previous,scan,{compareOperation})
+ if(session)scan.incremental=session.finish(scan)
  return scan
 }

@@ -56,7 +56,13 @@ function neighbours(rows){
  for(const i of rows.implementations){
   for(const id of [i.featureId,i.platformId,...i.screenIds||[],...i.endpointIds||[],...i.serviceIds||[]])link(i.id,id)
  }
+ for(const entity of rows.entities)for(const column of entity.columns||[])
+  if(typeof column.references==='string')link(entity.id,column.references.split('.')[0])
  for(const e of rows.endpoints){
+  for(const step of Array.isArray(e.executionPath)?e.executionPath:[]){
+   if(!step)continue
+   for(const id of [step.entityId,step.serviceId,step.operationId])link(e.id,id)
+  }
   for(const id of [e.serviceId,...e.entityIds||[],...e.featureIds||[]])link(e.id,id)
   for(const id of e.actionIds||[]){
    link(e.id,owners.get(id))
@@ -119,6 +125,7 @@ export function engineeringModel(m,{feature='',target='',kind='',status='',q='',
   }
   for(const op of collect(ids).endpoints){
    ids.add(op.serviceId)
+   for(const ref of links.get(op.id)||[])if(['entities','services'].includes(index.get(ref)?.key))ids.add(ref)
    if(key!=='features')for(const f of op.featureIds||[])ids.add(f)
    for(const entity of op.entityIds||[])ids.add(entity)
   }

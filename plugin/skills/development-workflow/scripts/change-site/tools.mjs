@@ -8,34 +8,51 @@ import {scanProject} from './scan-project.mjs'
 import {inspectPrototype,hybrid} from './prototype-model.mjs'
 import {captureViews,validatePlatformViews} from './platform-views.mjs'
 import {schema} from './validate.mjs'
-import {init,editable,project,baselineHashes} from './project.mjs'
+import {initialize,projectCommand} from './project-workflow.mjs'
+import {editable,project,baselineHashes} from './project.mjs'
 import {hash,local} from './studio.mjs'
 const [cmd,path,...args]=process.argv.slice(2)
 const read=f=>readFileSync(f,'utf8').replace(/^\uFEFF/,'')
 const write=(f,obj)=>writeFileSync(f,JSON.stringify(obj,null,2)+'\n',{flag:'wx'})
-if(cmd==='init'){
+if(cmd==='project'){
+ const report=projectCommand([path,...args])
+ console.log(path==='handoff'?JSON.stringify(report):JSON.stringify(report,null,2))
+ if(report.quality&&report.quality.status!=='ready')process.exitCode=1
+}
+else if(cmd==='init'){
  const i=args.indexOf('--capabilities')
  if(i>=0&&!args[i+1])throw Error('Profil diperlukan')
  if(!path)throw Error('Provide a new .room folder. Run node open.mjs init --help.')
- init(path,i===0?undefined:args[0],i<0?[]:args[i+1].split(',').map(x=>x.trim()))
+ initialize(path,i===0?undefined:args[0],i<0?[]:args[i+1].split(',').map(x=>x.trim()))
  console.error(nextSteps(realpathSync(path)))
 }
 else if(cmd==='scan'){
  const root=realpathSync(path)
- const {values,positionals}=parseArgs({args,allowPositionals:true,options:{...traceOptions,product:{type:'string',multiple:true},decisions:{type:'string'},apply:{type:'string'}}})
+ const {values,positionals}=parseArgs({args,allowPositionals:true,options:{...traceOptions,incremental:{type:'boolean'},'forget-cache':{type:'boolean'},product:{type:'string',multiple:true},decisions:{type:'string'},apply:{type:'string'}}})
+ if(values['forget-cache']){
+  if(positionals.length||values.apply||values.incremental)throw Error('Use --forget-cache without output or --apply.')
+  const {forgetScan}=await import('./scan-incremental.mjs')
+  console.log(JSON.stringify({cleared:forgetScan(root,{products:values.product,...traceInput(values)})}))
+  process.exit(0)
+ }
  if(positionals.length!==(values.apply?0:1))throw Error('Choose a new report file or --apply <source>.')
- if(values.apply&&(values.deep||values.compare!==undefined))throw Error('Use a report file to review deep or compared results before applying screens.')
+ if(values.apply&&(values.incremental||values.deep||values.compare!==undefined))throw Error('Use a report file to review deep or compared results before applying screens.')
  const input=values.apply?editable(values.apply):null
  const prefix=input&&input.model.schemaVersion!==1?'r':'SCR-'
  const decisions=values.decisions!==undefined?(await import('./scan-review.mjs')).readDecisions(values.decisions):undefined
- const report=scanProject(root,{prefix,products:values.product,decisions,...traceInput(values)})
+ const opts={prefix,products:values.product,decisions,deferCache:true,...traceInput(values)}
+ if(values.incremental)opts.session=(await import('./scan-incremental.mjs')).scanSession(root,opts)
+ const report=scanProject(root,opts)
  const {screens}=report
  if(input){
   if(input.model.screens.length)throw Error('Scan hanya dapat mengisi kanvas kosong')
   if(input.model.targets?.length)throw Error('Periksa kandidat rute lalu tetapkan platform dan ID layar sebelum mengisi kanvas')
   input.model.screens=input.model.standardsVersion?screens.map(s=>({...s,status:'Planned'})):screens
   input.saveScreens()
- }else write(positionals[0],report)
+ }else{
+  write(positionals[0],report)
+  if(opts.session&&!opts.session.commit())console.error('Report saved without a reusable baseline.')
+ }
 }else if(cmd==='baseline'){
  const root=realpathSync(path)
  const flags=args.filter(x=>x.startsWith('--'))

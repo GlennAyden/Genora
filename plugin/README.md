@@ -51,6 +51,12 @@ node open.mjs "<docs>" --read-only --port 0
 
 Open the printed URL. Use **Features** to find an owner, **Engineering → Integration** to inspect a contract, and **Health → Import checks** to review the recorded scope. Stop the preview with **Ctrl+C**.
 
+## Start and resume a project
+
+Use `node open.mjs project detect "<repo>"` before choosing a workflow. On an empty project, authorized `project start "<repo>"` or `init "<repo>/.room"` creates domain records and adds managed instructions in `AGENTS.md`. On existing code, `project start` returns a read-only preview. Install project instructions separately with `project guide` when authorized. Agents must read the instructions and maintain the records. See the [activation guide](skills/development-workflow/references/Studio.md#aktivasi-proyek).
+
+Use [project handoff](skills/development-workflow/references/Context.md#serah-terima-lintas-sesi) to pass a bounded summary between sessions. Review [documented paths](standards/08-api-database/standard.md#penelusuran-operasi) in Integration, check the [target matrix](skills/studio-content/references/Platforms.md#matriks-pemeriksaan) and run `project check` on the affected feature before refreshing the index. [Incremental scans](skills/studio-content/references/Update.md#pemeriksaan-inkremental) can reuse parsed module facts in a local cache. Keep private reports and caches out of version control.
+
 ## Bring an existing project into Studio
 
 - **Only source code is available.** Run `node open.mjs scan "<repo>" "<outside>/scan.json"` with a new report path outside the repository. Review the inventory before creating project records.

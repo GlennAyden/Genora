@@ -47,6 +47,7 @@ export function Contracts({m,model,state}){
     <Related state={state} tab="handoff" items={r.screens} label="Linked screens"/>
     <Related state={state} tab="data" items={r.services} label="Service"/>
     <Related state={state} tab="data" items={r.entities} label="Data entity"/>
+    <Related state={state} tab="contracts" items={r.endpoints} label="Linked operation"/>
     {!!x.serviceId&&!r.services.length&&<p>Service reference · {x.serviceId}</p>}
     <a href={integrationLink(state,{tab:'architecture',id:x.id})}>Show on map →</a>
     <Trace m={m} ids={[x.id]} target={state.target}/>

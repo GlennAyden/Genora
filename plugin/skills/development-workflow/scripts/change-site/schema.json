@@ -18,8 +18,14 @@
       "type": "string",
       "pattern": "\\S"
     },
-    "projectVersion": {"type": "string", "minLength": 1},
-    "updatedAt": {"type": "string", "minLength": 1},
+    "projectVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updatedAt": {
+      "type": "string",
+      "minLength": 1
+    },
     "stage": {
       "type": "string",
       "pattern": "\\S"
@@ -277,7 +283,9 @@
               "license": {
                 "$ref": "#/$defs/non"
               },
-              "preview": {"type": "boolean"},
+              "preview": {
+                "type": "boolean"
+              },
               "usedBy": {
                 "$ref": "#/$defs/ids"
               }
@@ -1119,6 +1127,69 @@
         },
         "dependencies": {
           "$ref": "#/$defs/non"
+        },
+        "executionPath": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "label"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "request",
+                  "middleware",
+                  "handler",
+                  "service",
+                  "query",
+                  "transform",
+                  "transaction",
+                  "event",
+                  "response",
+                  "error"
+                ]
+              },
+              "label": {
+                "$ref": "#/$defs/non"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "read",
+                  "update",
+                  "delete",
+                  "begin",
+                  "commit",
+                  "rollback",
+                  "publish",
+                  "consume"
+                ]
+              },
+              "entityId": {
+                "$ref": "#/$defs/id"
+              },
+              "serviceId": {
+                "$ref": "#/$defs/id"
+              },
+              "operationId": {
+                "$ref": "#/$defs/id"
+              },
+              "source": {
+                "$ref": "#/$defs/non"
+              },
+              "from": {
+                "$ref": "#/$defs/non"
+              },
+              "to": {
+                "$ref": "#/$defs/non"
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": true

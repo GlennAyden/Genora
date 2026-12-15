@@ -5,7 +5,10 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 
 async function openChecks(page,open){
  await open('Health')
- const panel=page.locator('details.hc-import')
+ const quality=page.locator('.hc-quality')
+ await quality.locator('summary').press('Enter')
+ assert.match(await quality.innerText(),/working-tree changes/)
+ const panel=page.locator('details.hc-import:not(.hc-quality)')
  const summary=panel.locator(':scope > summary')
  await summary.press('Enter')
  assert.match(await summary.innerText(),/Recorded scope/)

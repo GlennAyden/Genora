@@ -48,6 +48,27 @@ function results(rows,refs,id){
   {list.map(r=><CheckRow key={r.key} r={r} refs={refs} selected={id===r.key}/>)}
  </React.Fragment>)
 }
+import {platformMatrix} from './platform-matrix.mjs'
+import {integrationLink} from './engineering-route.mjs'
+function Matrix({m}){
+ const matrix=useMemo(()=>platformMatrix(m),[m])
+ if(!matrix.targets.length)return null
+ return <details className="te-matrix">
+  <summary>Platform matrix · {matrix.targets.length} targets · {matrix.unresolved.length} need runtime review</summary>
+  <p>{matrix.scope}</p>
+  <div>{matrix.targets.map(row=><section key={row.id} data-target-row={row.id}>
+   <h3><a href={integrationLink({tab:row.features.length?'implementations':'architecture',target:row.id})}>{row.name} →</a></h3>
+   <p>{row.platform} · {row.technology}</p>
+   <strong>{row.state}</strong>
+   <p>{row.passed} of {row.total} required results passed · {row.evidence.length} distribution records</p>
+   <p>{row.architecture?row.architecture.checked+' files checked · '+row.architecture.skipped+' skipped · '+row.architecture.missing+' missing':'Architecture not assessed'}</p>
+   <p>{row.features.length} features · {row.screens.length} screens · {row.permissions} permissions</p>
+   {!!row.tests.length&&<details><summary>Test environments</summary>
+    <ul>{row.tests.map((test,i)=><li key={i}>{[test.id,test.device,test.environment,test.result,'Runtime '+test.runtime].filter(Boolean).join(' · ')}</li>)}</ul>
+   </details>}
+  </section>)}</div>
+ </details>
+}
 export function Technical({m}){
  const [p,set]=useState(()=>new URLSearchParams(location.search))
  const groups=useMemo(()=>technicalGroups(m),[m])
@@ -91,6 +112,7 @@ export function Technical({m}){
  return <section ref={root} className="home technical">
   <div className="te-title"><h1 tabIndex={-1}>Technical &amp; Operations</h1>
    <small title={m.content?.revision}>Revision {String(m.content?.revision||'').slice(0,10)||'unknown'}</small></div>
+  {(!point||Number(point)===32)&&<Matrix m={m}/>}
   <nav aria-label="Technical sections">{[{name:'All checks'},...groups].map(g=><a key={g.name} href={url(g.point)} aria-current={(point||'')===String(g.point||'')?'page':undefined}>{g.name}</a>)}</nav>
   <select className="te-picker" aria-label="Technical topic" value={point||''} onChange={e=>location.assign(url(e.target.value))}>
    <option value="">All checks</option>{groups.map(g=><option key={g.point} value={g.point}>{g.name}</option>)}

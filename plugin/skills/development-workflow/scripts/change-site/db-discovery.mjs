@@ -1,0 +1,277 @@
+import {discoveryReader,discoveryPath,testCandidate} from './test-sources.mjs'
+import {sourceAllowed} from './source-policy.mjs'
+
+// Static candidates only. Never execute schema code, reconstruct literal values,
+// or assume a migration has been applied to a database.
+const identifier=/^[A-Za-z_][A-Za-z0-9_$]{0,95}$/
+const ascii=s=>identifier.test(s||'')
+const key=(product,name)=>JSON.stringify([product,name.toLowerCase()])
+const actions={INSERT:'create',UPDATE:'update',DELETE:'delete',SELECT:'read'}
+const maxColumns=8192,maxTables=1024,maxQueries=4096
+const bounded='Database discovery reached a scan limit.'
+const partial='Unsupported or partial database declarations require review.'
+const ambiguous='Multiple or inconsistent declarations require schema review.'
+
+// Strip comments, dollar-quoted procedure bodies and strings while retaining
+// the original line of each token. No captured literal or SQL body leaves here.
+function lex(body,prisma,limits){
+ const tokens=[],push=(text,line,quoted=false)=>tokens.push({text,line,word:quoted?'':text.toUpperCase()})
+ const pattern=/\s+|--[^\n]*|\/\/[^\n]*|#[^\n]*|\/\*|\$(?:[A-Za-z_]\w*)?\$|[A-Za-z_][\w$]*|\d+|./gy
+ let line=1,pos=0
+ while(pos<body.length){
+  if(tokens.length>=65536){limits.add(bounded);return []}
+  pattern.lastIndex=pos
+  const s=pattern.exec(body)[0],start=line
+  let end=pattern.lastIndex
+  if(s==='/*'){
+   let depth=1
+   while(depth&&end<body.length){
+    if(body.startsWith('/*',end)){depth++;end+=2}
+    else if(body.startsWith('*/',end)){depth--;end+=2}
+    else end++
+   }
+   if(depth){limits.add(partial);return []}
+  }else if(s.length>=2&&s.startsWith('$')){
+   const close=body.indexOf(s,end)
+   if(close<0){limits.add(partial);return []}
+   end=close+s.length
+   push('?',start,true)
+  }else if(/^['"\x60\[]$/.test(s)&&!(prisma&&s==='[')){
+   const stop=s==='['?']':s
+   let closed=false
+   while(end<body.length){
+    if(body[end]==='\\'){end+=2;continue}
+    if(body[end++]!==stop)continue
+    if(body[end]===stop){end++;continue}
+    closed=true;break
+   }
+   if(!closed){limits.add(partial);return []}
+   const value=body.slice(pos+1,end-1)
+   push(!prisma&&s!=="'"&&ascii(value)?value:'?',start,true)
+  }else if(!/^(?:\s|--|\/\/|#)/.test(s))push(s,start)
+  for(;pos<end;pos++)if(body[pos]==='\n')line++
+ }
+ return tokens
+}
+function qualified(t,i){
+ if(!ascii(t[i]?.text))return
+ let name=t[i++].text
+ if(t[i]?.text==='.'){
+  if(!ascii(t[i+1]?.text)||t[i+2]?.text==='.')return
+  name+='.'+t[i+1].text
+  i+=2
+ }
+ return {name,i}
+}
+function members(t,i){
+ if(t[i]?.text!=='('&&t[i]?.text!=='[')return []
+ const end=t[i++].text==='('?')':']'
+ const cols=[]
+ while(ascii(t[i]?.text)){
+  cols.push(t[i++].text)
+  if(t[i]?.text===end)return cols
+  if(t[i++]?.text!==',')break
+ }
+ return []
+}
+function groups(t,i,limits,closing){
+ const out=[]
+ let from=i,depth=0
+ for(;i<t.length;i++){
+  const {text}=t[i]
+  if(!depth&&(text===','||text===')')){
+   out.push(t.slice(from,i))
+   from=i+1
+   if(text===')')return out
+  }
+  if(text==='(')depth++
+  if(text===')')depth--
+ }
+ if(depth||closing){limits.add(partial);return []}
+ if(from<t.length)out.push(t.slice(from))
+ return out
+}
+function definition(row,part,limits){
+ if(part[0]?.word==='CONSTRAINT')part=part.slice(2)
+ const field=part[0],type=part[1]
+ if(!field||!type||!ascii(field.text)){limits.add(partial);return}
+ if(['CHECK','UNIQUE','INDEX','KEY','EXCLUDE'].includes(field.word))return
+ const pk=field.word==='PRIMARY',fk=field.word==='FOREIGN'
+ const names=pk||fk?members(part,2):[field.text]
+ if(!names.length){limits.add(partial);return}
+ if(!pk&&!fk){
+  if(!ascii(type.text)||['AS','GENERATED'].includes(type.word)){limits.add(partial);return}
+  const col={name:field.text,type:type.text}
+  if(part.some((x,i)=>x.word==='NOT'&&part[i+1]?.word==='NULL'))col.nullable=false
+  row.columns.push(col)
+ }
+ if(pk||part.some((x,i)=>x.word==='PRIMARY'&&part[i+1]?.word==='KEY'))row.primaryKey.push(...names)
+ const ref=part.findIndex(x=>x.word==='REFERENCES')
+ if(ref<0)return
+ const target=qualified(part,ref+1),cols=target&&members(part,target.i)
+ if(cols?.length!==names.length){limits.add(partial);return}
+ names.forEach((name,i)=>row.refs.push([name,target.name+'.'+cols[i]]))
+}
+
+function sql(t,ctx){
+ if(!t.length)return
+ const {limits,declare,statement}=ctx
+ const head=t[0].word
+ if(head==='COPY')return false
+ if(head==='ALTER'||head==='CREATE'){
+  let at=1
+  if(t[at]?.word!=='TABLE')return
+  at++
+  if(t[at]?.word==='IF')at+=t[at+1]?.word==='NOT'?3:2
+  const table=qualified(t,at)
+  if(!table){limits.add(partial);return}
+  const row=declare(table.name,head==='ALTER'?'alter table':'create table',t[0].line)
+  if(!row)return
+  if(head==='CREATE'&&t[table.i]?.text!=='('){limits.add(partial);row.invalid=true;return}
+  for(let part of groups(t,table.i+Number(head==='CREATE'),limits,head==='CREATE')){
+   if(head==='ALTER'){
+    if(part[0]?.word!=='ADD'){limits.add(partial);row.invalid=true;continue}
+    part=part.slice(part[1]?.word==='COLUMN'?2:1)
+    if(part[0]?.word==='IF'&&part[1]?.word==='NOT'&&part[2]?.word==='EXISTS')part=part.slice(3)
+   }
+   definition(row,part,limits)
+  }
+  return
+ }
+ if(head==='DROP'&&t[1]?.word==='TABLE'){
+  limits.add(partial)
+  const table=qualified(t,t[2]?.word==='IF'?4:2)
+  if(table)ctx.reject(table.name)
+  return
+ }
+ if(!Object.hasOwn(actions,head)){
+  if(['WITH','MERGE','EXECUTE','REPLACE','TRUNCATE'].includes(head))limits.add(partial)
+  return
+ }
+ const action=actions[head]
+ function emit(index,operation){
+  const target=qualified(t,index)
+  if(!target||t[target.i]?.text==='.'||t[target.i]?.text==='{'||target.name.endsWith('$')||t[index]?.word==='ONLY'||(operation==='read'&&t[target.i]?.text==='(')){
+   limits.add(partial);return
+  }
+  statement(target.name,operation,t[index].line)
+ }
+ if(head==='INSERT'&&t[1]?.word==='INTO'||head==='DELETE'&&t[1]?.word==='FROM')emit(2,action)
+ else if(head==='UPDATE')emit(1,action)
+ else if(head!=='SELECT'){limits.add(partial);return}
+ if(head==='SELECT'||head==='INSERT'){
+  let select=false
+  for(let i=0;i<t.length;i++){
+   if(t[i].word==='SELECT')select=true
+   if(select&&['FROM','JOIN'].includes(t[i].word))emit(i+1,'read')
+  }
+ }
+}
+
+function prisma(tokens,ctx){
+ const {limits}=ctx
+ for(let i=0;i<tokens.length;i++){
+  if(tokens[i].text!=='model'||!ascii(tokens[i+1]?.text)||tokens[i+2]?.text!=='{')continue
+  const row=ctx.declare(tokens[i+1].text,'Prisma model',tokens[i].line)
+  if(!row)return
+  let depth=0,line=[]
+  function field(){
+   if(line.length<2)return
+   const [name,type]=line
+   const attr=k=>line.findIndex((v,j)=>v.text===k&&line[j-1]?.text==='@')
+   if(attr('map')!==-1)limits.add('Prisma model names may differ from physical tables or columns.')
+   if(name.text==='@'){
+    if(line[2]?.text==='id')row.primaryKey.push(...members(line,4))
+    return
+   }
+   if(!ascii(name.text)||!ascii(type.text)){limits.add(partial);return}
+   const rel=attr('relation')
+   if(rel!==-1){
+    const index=k=>line.findIndex(v=>v.text===k)
+    const local=members(line,index('fields')+2),remote=members(line,index('references')+2)
+    if(local.length&&local.length===remote.length)local.forEach((n,j)=>row.refs.push([n,type.text+'.'+remote[j]]))
+    else limits.add(partial)
+    return
+   }
+   if(line[2]?.text==='[')return
+   if(attr('id')!==-1)row.primaryKey.push(name.text)
+   row.columns.push({name:name.text,type:type.text,nullable:line[2]?.text==='?'})
+  }
+  for(i+=3;i<tokens.length&&tokens[i].text!=='}';i++){
+   const tok=tokens[i]
+   if(!depth&&line.length&&tok.line!==line.at(-1).line){field();line=[]}
+   if(tok.text==='(')depth++
+   if(tok.text===')')depth--
+   line.push(tok)
+  }
+  if(!tokens[i]||depth){row.invalid=true;limits.add(partial)}
+  else field()
+ }
+}
+
+export function discoverDatabase(root,files,owner=()=>'.'){
+ const entities=[],statements=[],limits=new Set(),tables=new Map(),rejected=new Set()
+ const read=discoveryReader(root,{byteLimit:4*1024*1024})
+ let count=0,columns=0
+ const selected=[...new Set(files)].filter(path=>typeof path==='string'&&/\.(sql|prisma)$/i.test(path)&&
+  !testCandidate(path)&&!/(^|\/)(fixtures?|tests?|dumps?|seeds?)(\/|[._-])/i.test(path)&&
+  sourceAllowed(path,'checkpoint')&&discoveryPath(path)).sort()
+ for(const source of selected){
+  if(++count>256||columns>=maxColumns){limits.add(bounded);break}
+  let text
+  try{text=read(source)}catch{limits.add('Some database sources could not be inspected safely.');continue}
+  if(text.includes('\0')){limits.add(partial);continue}
+  const product=owner(source),isModel=/\.prisma$/i.test(source)
+  const tokens=lex(text,isModel,limits)
+  const ctx={limits,reject:name=>rejected.add(key(product,name)),
+   declare(name,basis,line){
+    const id=key(product,name),row=tables.get(id)
+    if(row){
+     if(basis==='alter table'&&row.name===name&&row.basis==='create table'){
+      row.confidence='medium'
+      return row
+     }
+     limits.add(ambiguous);row.invalid=true;return
+    }
+    if(basis==='alter table'){limits.add(partial);return}
+    if(tables.size>=maxTables||columns>=maxColumns){limits.add(bounded);return}
+    const item={name,columns:[],primaryKey:[],refs:[],source,product,line,basis,confidence:'high'}
+    tables.set(id,item)
+    return item
+   },
+   statement(entity,action,line){
+    if(statements.length>=maxQueries){limits.add(bounded);return}
+    statements.push({entity,action,source,line,product})
+   }}
+  if(isModel)prisma(tokens,ctx)
+  else{
+   let offset=0
+   for(let i=0;i<=tokens.length;i++)if(i===tokens.length||tokens[i].text===';'){
+    if(sql(tokens.slice(offset,i),ctx)===false){limits.add('COPY payload and remaining statements skipped.');break}
+    offset=i+1
+   }
+  }
+  columns=0
+  for(const row of tables.values())columns+=row.columns.length
+ }
+ let total=0
+ for(const [id,row]of tables){
+  const {refs,invalid,...item}=row
+  if(invalid||rejected.has(id)||!item.columns.length)continue
+  const map=new Map(item.columns.map(c=>[c.name,c]))
+  if(map.size!==item.columns.length||item.primaryKey.some(k=>!map.has(k))){
+   limits.add(ambiguous);continue
+  }
+  if((total+=map.size)>maxColumns){limits.add(bounded);break}
+  const conflicting=new Set()
+  for(const [name,target] of refs){
+   const col=map.get(name)
+   if(!col){limits.add(partial);continue}
+   if(col.references&&col.references!==target)conflicting.add(name)
+   if(conflicting.has(name)){delete col.references;limits.add(ambiguous)}
+   else col.references=target
+  }
+  entities.push(item)
+ }
+ return {entities,statements,limits:[...limits].sort()}
+}

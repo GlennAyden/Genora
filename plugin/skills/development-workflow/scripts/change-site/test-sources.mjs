@@ -63,6 +63,7 @@ function readText({file,stat},bytes=false){
 }
 // Reuse inventory filters and bounded reads when the route walker already listed files.
 export {candidate as testCandidate, maxFiles as maxTestFiles}
+export const sourceFile=path=>source.test(path)
 export function discoveryPath(path){
  return !!path&&path===pathOf(path)&&!generatedPath(path)&&!path.split('/').some(excluded)
 }

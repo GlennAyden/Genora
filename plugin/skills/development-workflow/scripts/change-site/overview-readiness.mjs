@@ -5,8 +5,8 @@ import {taskStatus} from './delivery-model.mjs'
 import {featureURL} from './feature-model.mjs'
 import {knownTaskStatus} from './product-data.mjs'
 // Use the evaluated gates and technical checks, never the raw count of past runs.
-export function releaseSummary(m,checks){
- const c=m.content||{},features=c.features||[],results=c.environmentResults||[]
+export function targetReadiness(m){
+ const c=m.content||{},results=c.environmentResults||[]
  const byPoint=n=>new Map((c.technical?.find(g=>g.point===n)?.items||[]).map(x=>[x.id,x.level]))
  const runtime=byPoint(32),distribution=byPoint(33)
  const releases=m.releases||[],targets=m.targets||[]
@@ -22,6 +22,11 @@ export function releaseSummary(m,checks){
   const state=failed||blocker?'Blocked':!rows.length?'Not assessed':proven?'Evidence verified':'Needs verification'
   return {id:t.id,name:t.name||t.platform||t.id,passed,total:rows.length,state,evidence}
  })
+ return {platforms,targets,releases,results,failures,distribution,runtime}
+}
+export function releaseSummary(m,checks){
+ const c=m.content||{},features=c.features||[]
+ const {platforms,targets,releases,results,failures,distribution}=targetReadiness(m)
  const gates=[]
  function gate(label,status,href,reason){gates.push({label,status,href,reason})}
  const check=(items,ok)=>!items.length?'Not assessed':items.every(ok)?'Met':'Incomplete'

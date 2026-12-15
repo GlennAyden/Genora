@@ -63,6 +63,10 @@ node open.mjs standard 07 --platform
 
 Topic 05 covers [views and assets](05-responsive-assets/platform-views.md). Topic 07 covers [code boundaries](07-engineering/platform-code.md). A browser capture can demonstrate a web layout. Native behavior needs evidence from the relevant runtime.
 
+## Check the project records
+
+Use [project check](../skills/development-workflow/references/Studio.md#aktivasi-proyek) before refreshing an index. For a cross-stack change follow the [documented operation path](08-api-database/standard.md#penelusuran-operasi) from the caller to data and linked operations. Then check the [platform matrix](../skills/studio-content/references/Platforms.md#matriks-pemeriksaan). The CLI and Studio read these relationships from the owning domain.
+
 ## Compatibility and review
 
 New projects created with `init` declare `schemaVersion`, `standardsVersion`, and `architectureVersion` in `INDEX.md`. Each currently starts at `1`. These values are independent of the product version.

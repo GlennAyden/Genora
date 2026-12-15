@@ -73,7 +73,7 @@ if((src==='example'||src==='init')&&rest[0]&&!rest[0].startsWith('-')){
  const {projectDestination}=await import('./project-destination.mjs')
  projectDestination(rest[0])
 }
-if(!explicit)checkSource(args)
+if(!explicit&&src!=='project')checkSource(args)
 const p=rest.indexOf('--port'),port=p<0?8787:Number(rest.splice(p,2)[1])
 const {version:studioVersion}=JSON.parse(readFileSync(join(dir,'package.json'),'utf8'))
 const base=join(homedir(),'.genora',studioVersion)
@@ -115,7 +115,7 @@ if(src==='architecture')dispatch('content',src,...rest)
 if(src==='context'||src==='content')dispatch(src,...rest)
 if(src==='prototype')dispatch('prototype-cli',...rest)
 if(src==='choose')dispatch('choose',...rest)
-if(['init','scan','baseline','capture'].includes(src))dispatch('tools',src,...rest)
+if(['project','init','scan','baseline','capture'].includes(src))dispatch('tools',src,...rest)
 if(rest.some(x=>/^--(?:plan|export-preview)(?:=|$)/.test(x)))throw Error('Use open.mjs export for static exports')
 const readOnly=rest.includes('--read-only')
 if(readOnly){

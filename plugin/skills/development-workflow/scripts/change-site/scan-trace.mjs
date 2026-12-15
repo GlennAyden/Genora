@@ -13,7 +13,7 @@ const {maxDepth}=bounds
 const maxModules=4000,maxNodes=6000,maxServiceCallers=4
 // Trace reachable calls only. No loading libraries or running project code.
 // Route groups stay hints even when they happen to look like feature names.
-export function traceProject(root,scope,resolver,model,features,operations,relationships,declarations,{deep=[],pages=[],endpoints=[],callbacks=new Map()}={}){
+export function traceProject(root,scope,resolver,model,features,operations,relationships,declarations,{deep=[],pages=[],endpoints=[],callbacks=new Map(),session}={}){
  const {resolve,owner}=scope
  const read=discoveryReader(root,{byteLimit:32*1024*1024})
  const cache=new Map(),limits=new Set(),skips={},nodes=new Map(),entries=[]
@@ -38,7 +38,10 @@ export function traceProject(root,scope,resolver,model,features,operations,relat
   if(cache.has(path))return cache.get(path)
   if(cache.size>=maxModules){limits.add('Module limit reached.');return}
   let mod
-  try{mod=scriptFacts(path,read(path),resolver,callbacks.get(path))}
+  try{
+   const body=read(path),config=callbacks.get(path)
+   mod=session?session.facts(path,body,resolver,config,scriptFacts):scriptFacts(path,body,resolver,config)
+  }
   catch(e){const reason=e.code||'UNPARSED';skips[reason]=(skips[reason]||0)+1}
   cache.set(path,mod)
   return mod

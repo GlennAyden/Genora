@@ -12,6 +12,7 @@ import {architectureStatus,engineeringModel} from './engineering-model.mjs'
 import {readEngineering,engineeringTabs,initialTab,integrationLink} from './engineering-route.mjs'
 import {Contracts,Services,Implementations,Handoff} from './engineering-records.jsx'
 import {SystemMap,Architecture,CheckSummary,languages,operationTitle} from './engineering-map.jsx'
+import {StackMap} from './full-stack.jsx'
 import './engineering.css'
 
 const reset={feature:'',target:'',kind:'',status:'',q:'',screen:'',id:''}
@@ -162,6 +163,7 @@ export function Integration({m}){
    </div>
    {tab==='architecture'&&<>
     {!missing&&<SystemMap {...props} onSelect={id=>update({id})}/>}
+    {!missing&&<StackMap {...props}/>}
     <Architecture m={m} state={state}/>
     {m.engineeringReview&&<article><h2>Engineering decisions</h2><Values data={m.engineeringReview} names={m.content.engineeringLabels}/></article>}
    </>}

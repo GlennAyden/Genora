@@ -83,7 +83,7 @@ Run commands from [`change-site`](plugin/skills/development-workflow/scripts/cha
 
 | Starting point | First action |
 | --- | --- |
-| New project in an existing folder | `node open.mjs init "<repo>/.room" "My project" --capabilities web,api` creates the project records. Adjust or omit the capabilities to match the project. |
+| New project in an existing folder | `node open.mjs init "<repo>/.room" "My project" --capabilities web,api` creates records and a managed project workflow block in `AGENTS.md`. Adjust or omit the capabilities to match the project. |
 | Existing code without Genora records | `node open.mjs scan "<repo>" "<outside>/scan.json"` writes a new inventory outside the repository. Review the candidates before creating documentation. |
 | Existing `.room` or legacy Markdown and `studio.json` | `node open.mjs content audit "<docs>" --compact` inspects the current records in place. |
 | Existing records and a code checkout | `node open.mjs content import "<docs>" --code "<repo>"` previews mappings, missing information, and any proposed conversion. |
@@ -97,6 +97,19 @@ In **Health → Import checks**, inspect each result separately. An accepted imp
 New projects use six domains — **Product**, **Experience**, **Engineering**, **Delivery**, **Validation**, and **Operations**. Keep each fact in its owning domain and reference its ID elsewhere. For each change, update the affected records, add actual test results, and refresh the index. The [12 shared standards](plugin/standards/README.md) guide those decisions.
 
 [First steps](plugin/skills/development-workflow/references/FirstSteps.md) · [Updating a project](plugin/skills/studio-content/references/Update.md) · [Architecture](plugin/standards/07-engineering/architecture.md) · [Regression evidence](plugin/standards/10-evidence/standard.md)
+
+## Continue a feature across sessions
+
+From the generator directory, use `node open.mjs project detect "<repo>"` to identify the current source. On a new, authorized project, `project start` creates the records and instructions. On an existing repository it inspects the allowed code and returns a preview. Project rules apply when the host reads them. A developer or agent still needs to update the owning records.
+
+| Question | Command |
+|---|---|
+| What should I read for this fix? | `node open.mjs project handoff "<repo>" --id FEAT-001 --goal fix` |
+| Which actions and tests use this table? | `node open.mjs project trace "<repo>" --id DB-001` |
+| Did the feature documentation change with the code? | `node open.mjs project check "<repo>" --feature FEAT-001` |
+| Which targets have matching runtime evidence? | `node open.mjs project matrix "<repo>"` |
+
+Replace example IDs with those from your records. In **Engineering → Integration → Architecture**, choose an operation and follow its documented steps, then focus a table to inspect its foreign keys. For repeated scans, see the [local cache and its limits](plugin/skills/studio-content/references/Update.md#pemeriksaan-inkremental).
 
 ## Releases and versioning
 

@@ -52,6 +52,17 @@ class GateTests(unittest.TestCase):
             log.write_bytes(b"changed")
             self.assertIn("regression", review_files(path, tree))
 
+    def test_upgrade_uses_latest_public_base(self):
+        from release_check import matrix_status
+        candidate = dict(snapshot="sample", lock="hash", version="4.2.1")
+        row = dict(**candidate, cold=True, interrupted=True, repair=True, concurrent=2,
+                   example=True, offlineExport=True, platform="win32", arch="x64")
+        host = dict(previous="4.2.0", current="4.2.1", rollback=True, resume=True, uninstall=True, examplePlan=True)
+        records = [dict(row, node="v22.12.0"), dict(row, node="v24.16.0", host=host)]
+        self.assertFalse(matrix_status(records, candidate))
+        host["previous"] = "4.0.1"
+        self.assertTrue(matrix_status(records, candidate))
+
     def test_fail_closed(self):
         candidate = dict(snapshot="a", lock="b", version="4.1.0")
         data = dict(candidate=candidate, runtimeReady=True, supply=dict(total=1, integrity=1,

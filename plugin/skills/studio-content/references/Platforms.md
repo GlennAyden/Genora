@@ -34,4 +34,10 @@ Delivery memuat tugas dan releases per target dengan platformId, build, artifact
 
 Pada run yang relevan, catat `runtime` (device, emulator, simulator, browser atau contract) dan `runtimeName` dengan nama perangkat atau runtime tanpa identitas pribadi. Kaitkan bukti lokal yang sesuai pada revisi yang diuji. Bukti kontrak tetap dibedakan dari eksekusi perangkat. Untuk konfirmasi distribusi, tautkan `revision`, `distribution` dan `evidenceIds` pada rilis Delivery ke bukti deployment atau production dengan ID rilis, revisi, target dan lingkungan yang sama. Operations mencatat kondisi setelah penempatan.
 
-Untuk CLI atau Review, buka [panduan platform sesuai topik](../../../standards/README.md#panduan-platform).
+Untuk CLI atau Review, buka [panduan platform sesuai topik](../../../standards/README.md#platform-guidance).
+
+## Matriks pemeriksaan
+
+Gunakan `node open.mjs project matrix "<root>"` dan lihat **Technical & Operations → Platform matrix**. Cocokkan daftar target, implementasi fitur, rute atau pemicu, deklarasi izin, penyimpanan, pemeriksaan arsitektur, hasil per perangkat dan bukti distribusi. Ringkasan memakai penilaian yang sama dengan Overview. Buka detail sumber untuk perilaku izin ditolak dan lifecycle. Profil backend mengikuti layanan dan jenis operasi yang didokumentasikan. Proyek tanpa targets tetap dapat dibaca tanpa memaksa pembuatan target.
+
+Laporkan pengujian kontrak, pemeriksaan paket dan eksekusi runtime secara terpisah. Keberhasilan browser ponsel hanya berlaku untuk target web. Build, penandatanganan dan eksekusi perangkat memerlukan bukti berbeda. Untuk platform yang tidak tersedia, sebutkan prasyarat dan cakupan yang belum teruji.

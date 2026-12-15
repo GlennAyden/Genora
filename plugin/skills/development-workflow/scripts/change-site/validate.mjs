@@ -49,6 +49,7 @@ function acyclic(items,edges,label){
  }
  for(const {id} of items)visit(id)
 }
+import {indexSteps} from './full-stack.mjs'
 export function validate(m,documents=[]){
  const strict=m.schemaVersion!==undefined,warnings=[]
  if(m.standardsVersion!==undefined&&!strict)fail('INDEX','standardsVersion memerlukan schemaVersion')
@@ -115,6 +116,7 @@ export function validate(m,documents=[]){
    }
   }
   if(strict&&!m.standardsVersion&&['tasks','screens'].includes(type)&&item.status==='Done'&&!item.evidenceIds?.length)fail(id,'Done memerlukan evidenceIds')
+  if(type==='endpoints'&&strict)indexSteps(item,nodes,links,warnings)
   if(type==='entities'&&strict)for(const column of item.columns||[]){
    if(column.references)links.push({from:id,to:column.references.split('.')[0],field:'foreignKey'})
   }

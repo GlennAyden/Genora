@@ -204,6 +204,12 @@ export function Health({m}){
  return <section ref={root} className="home health" onClickCapture={remember} onKeyDown={dismiss}>
   <Summary {...{index,state,m}}/>
   <SourceScope m={m}/>
+  {m.content?.projectQuality&&<details className="hc-import hc-quality">
+   <summary>Documentation check · {m.content.projectQuality.status}</summary>
+   <div className="ip-content"><p>Recorded scope · Run <code>project check</code> for working-tree changes. Release checks are separate.</p>
+    {m.content.projectQuality.issues.map((item,i)=><p key={i}><strong>{item.message}</strong> {item.ids?.slice(0,5).join(', ')} {item.action}</p>)}
+    {m.content.projectQuality.total>12&&<p>See all findings in the CLI.</p>}
+   </div></details>}
   {m.content?.importChecks&&<ImportPanel key={JSON.stringify([m.id,m.content.revision])} m={m}/>}
   {m.schemaVersion===1&&m.content?.integrity?.state==='Not created'&&<p className="hc-meta">No saved index yet. The first comparison needs a baseline. Unchecked items are separate from confirmed issues.</p>}
   <RuntimePanel health={m.runtimeHealth} area="health"/>

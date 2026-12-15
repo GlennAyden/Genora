@@ -20,6 +20,7 @@ function inspect(input){
  const checks=input.importChecks
  const a=checks?.assessment
  const {migration,completion,scan}=input.importPlan
+ const {database,backend}=scan
  const inventory=scan.entityInventory
  const validList=v=>Array.isArray(v)&&v.length<=50000&&v.every(record)
  const validText=v=>typeof v==='string'&&v.length<=8192
@@ -34,7 +35,8 @@ function inspect(input){
     !validList(migration.documents)||migration.sourceRevision!==input.revision||migration.writes!==0)||
    completion!=null&&(!validList(completion.suggestions)||!validList(completion.conflicts))||
    inventory!=null&&(!validList(inventory.components)||!validList(inventory.entities)))throw Error('Invalid import preview.')
- return {checks,migration,completion,inventory}
+ if(database&&(!validList(database.entities)||!validList(database.statements))||backend&&!validList(backend.operations))throw Error('Invalid source observations.')
+ return {checks,migration,completion,inventory,database,backend}
 }
 
 function Findings({assessment}){
@@ -79,7 +81,7 @@ function PreviewList({label,items,render}){
  </div>
 }
 
-function Previews({migration,completion,inventory}){
+function Previews({migration,completion,inventory,database,backend}){
  const identity=x=>[text(x.id),text(x.name),x.recorded===true?'Recorded':'Candidate',text(x.source),
   text(x.basis),sample(x.screenIds||x.endpointIds),sample(x.suggestedIds)].filter(Boolean).join(' · ')
  const metadata=x=>[text(x.id),text(x.field),text(x.disposition),text(x.basis),text(x.confidence),
@@ -97,6 +99,19 @@ function Previews({migration,completion,inventory}){
    <summary>Metadata completion · {completion.suggestions.length} suggestions · {completion.conflicts.length} conflicts</summary>
    <PreviewList label="Conflicts" items={completion.conflicts} render={metadata}/>
    <PreviewList label="Suggestions" items={completion.suggestions} render={metadata}/>
+  </details>}
+  {database&&<details data-import-preview="database">
+   <summary>Database candidates · {database.entities.length} models · {database.statements.length} statements</summary>
+   <p>Static declarations only. Confirm physical tables and migrations before recording them.</p>
+   <PreviewList label="Models" items={database.entities} render={x=>[text(x.name),text(x.source),text(x.basis)].filter(Boolean).join(' · ')}/>
+   <PreviewList label="Data operations" items={database.statements} render={x=>[text(x.action),text(x.entity),text(x.source)].filter(Boolean).join(' · ')}/>
+   {rows(database.limits).slice(0,5).map((v,i)=><p key={i}>{text(v)}</p>)}
+  </details>}
+  {backend&&<details data-import-preview="backend">
+   <summary>Backend observations · {backend.operations.length} operations</summary>
+   <p>Static relationships only. Execution order and outcomes need runtime evidence.</p>
+   <PreviewList label="Paths" items={backend.operations} render={x=><>{text(x.id)} · {rows(x.steps).slice(0,10).map(s=>text(s?.label)).join(' · ')} {sample(x.limits)}</>}/>
+   {rows(backend.limits).slice(0,5).map((v,i)=><p key={i}>{text(v)}</p>)}
   </details>}
   {inventory&&<details data-import-preview="inventory">
    <summary>Entity inventory · {inventory.components.length} components · {inventory.entities.length} entities</summary>

@@ -5,6 +5,7 @@ import {documentIndex} from './document-index.mjs'
 import {readFileSync,writeFileSync,realpathSync,existsSync} from 'node:fs'
 import {join,relative,dirname,isAbsolute,resolve,basename} from 'node:path'
 import {build} from 'esbuild'
+import {projectQuality} from './project-quality.mjs'
 import {recordedImportGate} from './import-readiness.mjs'
 import {releaseSummary} from './overview-readiness.mjs'
 import {reviewStats,initialReview} from './review-state.mjs'
@@ -82,6 +83,8 @@ export async function studio(file,out,docs,dir,review,usage,m,source,context){
  m.content.screenEvidence=screenEvidence(m)
  projectDocuments(m,docs,source,context)
  if(m.content.importChecks&&context?.inv&&Array.isArray(review?.groups)){
+  const quality=projectQuality(m,context.inv,{delta:context.inv.delta,changes:m.content.changes})
+  m.content.projectQuality={status:quality.status,issues:quality.issues.slice(0,12),total:quality.issues.length}
   const state=initialReview(review,new Set(review.groups.flat()),{browser:false})
   const release=releaseSummary(m,reviewStats(review,state))
   m.content.importChecks=recordedImportGate(m,context.inv,m.content.referenceWarnings||[],undefined,release)

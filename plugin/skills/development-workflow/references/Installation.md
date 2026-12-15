@@ -60,3 +60,7 @@ Jalankan `node portability-check.mjs` dari generator pada setiap target. Gunakan
 Untuk memeriksa pembaruan, rollback, pemasangan ulang dan pelepasan, sertakan `--codex "<lokasi executable Codex>" --previous "<folder plugin lama tepercaya>"`. Gunakan checkout lengkap dengan snapshot valid dan rilis lama yang berbeda. Skrip memakai profil Codex sementara. Hasil `host: skipped` berarti siklus Codex belum diuji.
 
 Matriks target mencakup Windows, macOS dan Linux pada x64 dan arm64 dengan Node 22.12 dan versi kerja. Jalankan pada host yang cocok dengan setiap target, termasuk libc Linux yang dipakai. Catat keluaran JSON tiap host secara terpisah. Ketersediaan paket di lockfile tidak membuktikan dukungan runtime.
+
+## Laboratorium pemelihara
+
+Untuk memeriksa satu perjalanan lengkap dari folder generator yang dependensinya telah disiapkan, jalankan `node lab-journey.browser.mjs` pada Node 24 dengan Chrome. Skenario menggunakan proyek buku sementara, pilihan visual sintetis, prototipe, API loopback, SQLite, pemeriksaan dokumentasi dan bukti eksekusi. Proyek uji dibuat dalam direktori temporer terpisah dan dibersihkan setelah proses berakhir. Persetujuan dalam simulasi tidak berlaku untuk produk pengguna. Gunakan `node full-stack.browser.mjs` untuk memeriksa penelusuran balik kontrak, ERD dan navigasi pada dua lebar layar.
