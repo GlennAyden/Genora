@@ -1621,7 +1621,7 @@
       },
       {
         "target": "README.md",
-        "sha256": "71cf4b4c35e9cb3ce1577c2e34e1be68c7dddc0bf5c97be4be663e30c64163cd"
+        "sha256": "7753ed708c971e797c0c74524118fa15f455fec85a2931dcffd848e42e7b8e88"
       },
       {
         "target": "RELEASE.md",
@@ -4545,7 +4545,7 @@
       },
       {
         "target": "standards/README.md",
-        "sha256": "f789c019bc19aaede283398d90d262100e5f7aa1d151c0b6d8c42f3efe8ef3b7"
+        "sha256": "bd6638e9db479659de671ab78db5bd96d430e4b4946408842c19f899dd7671f7"
       }
     ]
   }

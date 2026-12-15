@@ -4,85 +4,105 @@
 
 *Where ideas take form.*
 
-Genora is a Codex plugin for software development and academic writing. Its five skills help you plan a feature, trace it to code and tests, or revise a paper one pass at a time. **Genora Studio** opens your project in a local browser so you can explore Markdown documents, screen flows, and review findings together.
+Genora is an AI-agnostic development framework that enables AI agents to build, understand, document, maintain, and evolve software through a standardized, continuously updated project knowledge system.
 
-The name draws on *genesis*, the beginning of something new, and *aurora*, the first light of dawn.
+[Install the plugin](#install-the-plugin) · [Try Genora Studio](#try-genora-studio) · [Map an existing project](#work-with-your-own-project) · [Browse the standards](plugin/standards/README.md)
 
-[Genora 4.2.0 · Project Intelligence & Traceability](https://github.com/GlennAyden/Genora/releases/tag/v4.2.0) adds read-only code scanning, change impact analysis, and test suggestions with links to their source.
+## What survives a change of agent?
 
-The 4.2.1 working version on `main` also distinguishes client navigation from HTTP redirects, traces registered worker routes, and separates test declarations from their input rows. [Read the working notes](plugin/RELEASE.md).
+Imagine you open a project for the first time. A teammate asks you to change what happens when two readers try to borrow the same book. Which button starts the request? Where does the API handle it? Which test would catch a regression?
 
-## Install the plugin
+Genora keeps those connections in the project. A developer or agent updates Markdown in `.room/` as the software changes. Stable IDs connect requirements, screens, operations, code, and test evidence. **Genora Studio** reads those records and gives the next person a map they can inspect in a local browser.
 
-You need Git and a version of the Codex CLI that supports `codex plugin`.
+Share the project records through version control so another agent can pick up the work. This distribution includes five skills for **Codex**. Other tools can read the Markdown and follow the same standards. Each host supplies its own AI and determines how it loads instructions. In a new session, point the agent to the project records and its workflow.
 
-```sh
-git clone https://github.com/GlennAyden/Genora.git
-cd Genora
-codex plugin marketplace add .
-codex plugin add genora@genora-local
-codex plugin list --marketplace genora-local
-```
-
-Check that the last command lists `genora@genora-local` as installed and enabled. Keep the cloned directory in place. Codex uses it as the local marketplace source. If the skills do not appear, start a new Codex session.
-
-The plugin includes its own guides and templates. You can use the skills without installing Obsidian or running Studio. Some linked guides are in Indonesian.
-
-## Choose a skill
-
-Try one of these prompts in Codex. Replace the example feature or document with your own.
-
-| Skill | Example prompt |
-| --- | --- |
-| [Development Workflow](plugin/skills/development-workflow/SKILL.md) | Use `genora:development-workflow` to map the password reset flow, define acceptance criteria, and plan the work. |
-| [Studio Content](plugin/skills/studio-content/SKILL.md) | Use `genora:studio-content` to trace password reset from its requirements to the screens, API, and test evidence. Flag any missing links. |
-| [Academic Writing Workflow](plugin/skills/academic-writing-workflow/SKILL.md) | Use `genora:academic-writing-workflow` to review the argument in this chapter. Leave the draft unchanged. |
-| [Academic Linguistic](plugin/skills/academic-linguistic/SKILL.md) | Use `genora:academic-linguistic` to find unclear passages, revise them, and check the result. Preserve my voice and citations. |
-| [Academic Formatting](plugin/skills/academic-formatting/SKILL.md) | Use `genora:academic-formatting` to match the headings and table numbering to my university’s template. |
+The name *Genora* draws on *genesis*, a beginning, and *aurora*, the first light of dawn.
 
 ## Try Genora Studio
 
-Studio requires **Node.js 22.12 or later**. The standard setup uses npm and may need internet access the first time. For a machine without network access, see the [offline setup guide](plugin/skills/development-workflow/references/Installation.md).
-
-From the repository root, run the following commands to open the bundled demo in read-only mode.
+You can explore Studio independently of Codex. Install Git, **Node.js 22.12 or later**, and npm. The first setup may need network access. An [offline setup](plugin/skills/development-workflow/references/Installation.md) is also available.
 
 ```sh
-cd plugin/skills/development-workflow/scripts/change-site
+git clone https://github.com/GlennAyden/Genora.git
+cd Genora/plugin/skills/development-workflow/scripts/change-site
 node open.mjs prepare
 node open.mjs doctor --strict
 node open.mjs ./demo --read-only --port 0
 ```
 
-Open the local URL printed in your terminal. In **Experience → Screens**, select a screen to inspect its connections. Press **Ctrl+C** in the terminal to stop the server.
+Open the local URL printed in the terminal. In **Experience → Screens**, select a screen in the bundled legacy demo. Press **Ctrl+C** to stop the server.
 
-### Work with your own project
+### Trace one feature
 
-Run these commands from the same `change-site` directory. Replace the placeholders with absolute paths outside the Genora repository and plugin cache.
+For the [book lending example](plugin/skills/studio-content/references/Examples.md), replace `<parent>` with an absolute path to an existing directory outside Genora. Choose an unused folder name for `book-loans`. Run these commands from the same `change-site` directory.
 
-| Goal | Command |
+```sh
+node open.mjs example "<parent>/book-loans"
+node open.mjs "<parent>/book-loans/.room" --read-only --port 0
+```
+
+Open **Features → FEAT-001** (*Pinjam buku*, or *Borrow a book*). Follow the recorded links in **Engineering → Integration** and **Validation**.
+
+```mermaid
+flowchart LR
+    F["FEAT-001<br/>Borrow a book"] --> A["ACT-001<br/>Borrow button"]
+    A --> O["API-001<br/>POST /loans"]
+    O --> D["DB-001<br/>loans"]
+    T["TC-001<br/>One loan ID"] -. checks .-> O
+```
+
+The contract specifies a `409` response when the book is already on loan. `TC-001` covers a successful loan. **The missing case is the second reader’s request.** You now know which contract to inspect and which test to add. The sample uses simulated data and records no test runs.
+
+## Install the plugin
+
+Use a Codex CLI with plugin support. [Clone this repository](#try-genora-studio) if you have not already, then run these commands from its root. Studio setup is optional for the skills.
+
+```sh
+codex plugin marketplace add .
+codex plugin add genora@genora-local
+codex plugin list --marketplace genora-local
+```
+
+Check that the last command lists Genora as installed and enabled. Keep the clone in place as the marketplace source. Start a new Codex session if the skills do not appear. The skills include their own references and work independently of Studio and Obsidian. Some guides and examples are in Indonesian.
+
+## Choose a skill
+
+| Skill | Example request |
 | --- | --- |
-| Create a sample project in a new folder under an existing directory | `node open.mjs example "<parent-directory>/book-loans"` |
-| Initialize a new project in an existing directory | `node open.mjs init "<project-directory>/.room" "My project"` |
-| Inspect an existing project without migrating it | `node open.mjs content audit "<source-directory>" --compact` |
-| Preview the mappings for an existing repository | `node open.mjs content import "<source-directory>" --code "<repository>"` |
-| Find affected operations and tests for a source file | `node open.mjs content impact "<source-directory>" --code "<repository>" --file "<repo-relative-path>"` |
-| Preview a project without editing it | `node open.mjs "<source-directory>" --read-only --port 0` |
+| [Development Workflow](plugin/skills/development-workflow/SKILL.md) | Plan the concurrent borrowing change. Define the expected behavior and regression tests. |
+| [Studio Content](plugin/skills/studio-content/SKILL.md) | Trace `FEAT-001` to its API and tests. Show me which links still need evidence. |
+| [Academic Writing Workflow](plugin/skills/academic-writing-workflow/SKILL.md) | Review the argument in this chapter and identify unsupported conclusions. |
+| [Academic Linguistic](plugin/skills/academic-linguistic/SKILL.md) | Revise unclear sentences, then check the result against the original claims and citations. |
+| [Academic Formatting](plugin/skills/academic-formatting/SKILL.md) | Apply my institution’s template to headings, tables, and page numbers. |
 
-For an existing project, point `<source-directory>` to its `.room` folder or the legacy folder containing Markdown files and `studio.json`. Skip `init` for existing projects.
+See the [plugin guide](plugin/README.md) for exact skill names, a dashboard example, and the update workflow.
 
-Use the [import guide](plugin/skills/studio-content/references/Import.md) to review proposed links before saving them. Static scans do not run the application or its tests. The impact report keeps recorded cases in `items` and suggested reruns in `codeImpact.testCandidates`.
+## Work with your own project
 
-For the sample above, open `<parent-directory>/book-loans/.room` and look for `FEAT-001` in **Features**. Follow the [first steps guide](plugin/skills/development-workflow/references/FirstSteps.md) or run `node open.mjs --help` for more commands.
+Run commands from [`change-site`](plugin/skills/development-workflow/scripts/change-site/). Replace placeholders with absolute paths. Use the row that matches your starting point.
+
+| Starting point | First action |
+| --- | --- |
+| New project in an existing folder | `node open.mjs init "<repo>/.room" "My project" --capabilities web,api` creates the project records. Adjust or omit the capabilities to match the project. |
+| Existing code without Genora records | `node open.mjs scan "<repo>" "<outside>/scan.json"` writes a new inventory outside the repository. Review the candidates before creating documentation. |
+| Existing `.room` or legacy Markdown and `studio.json` | `node open.mjs content audit "<docs>" --compact` inspects the current records in place. |
+| Existing records and a code checkout | `node open.mjs content import "<docs>" --code "<repo>"` previews mappings, missing information, and any proposed conversion. |
+
+**Scanning is static.** It can find routes, handlers, references to data models, and test declarations within the selected scope. Review those suggestions against the code. A model name alone cannot establish the physical database schema. The scanner does not run the application or its tests.
+
+In **Health → Import checks**, inspect each result separately. An accepted import can still have an unverified build or no runtime evidence. The [import guide](plugin/skills/studio-content/references/Import.md) covers multi-product repositories, partial checkouts, and migration on a separate copy.
 
 ## Project standards
 
-New projects organize information into six domains — Product, Experience, Engineering, Delivery, Validation, and Operations. The [12 shared guidelines](plugin/standards/README.md) are available in **Review → Guidelines** or through `node open.mjs standard list`.
+New projects use six domains — **Product**, **Experience**, **Engineering**, **Delivery**, **Validation**, and **Operations**. Keep each fact in its owning domain and reference its ID elsewhere. For each change, update the affected records, add actual test results, and refresh the index. The [12 shared standards](plugin/standards/README.md) guide those decisions.
+
+[First steps](plugin/skills/development-workflow/references/FirstSteps.md) · [Updating a project](plugin/skills/studio-content/references/Update.md) · [Architecture](plugin/standards/07-engineering/architecture.md) · [Regression evidence](plugin/standards/10-evidence/standard.md)
 
 ## Releases and versioning
 
-See the [release notes](plugin/RELEASE.md) for platform support, upgrade instructions, and rollback steps. The [plugin manifest](plugin/.codex-plugin/plugin.json) identifies the version in your checkout. The [source snapshot](plugin/source-snapshot.json) lists the file hashes used to verify the package.
+The [4.2.1 working version](plugin/RELEASE.md) on `main` adds migration previews, scoped import diagnostics, and clearer handling of historical screen mappings. The latest tagged release is [4.2.0](https://github.com/GlennAyden/Genora/releases/tag/v4.2.0). The clone instructions above follow `main`.
 
-Genora keeps one working version throughout an iteration. Once the owner closes it, the next update determines whether to increment the patch, minor, or major version. Public releases use Git tags in the form `vMAJOR.MINOR.PATCH`. See the [versioning guide](plugin/skills/development-workflow/references/Versioning.md) for details.
+Genora keeps one working version throughout an iteration. The [manifest](plugin/.codex-plugin/plugin.json) gives the checkout version, and the [source snapshot](plugin/source-snapshot.json) records package hashes. See [versioning](plugin/skills/development-workflow/references/Versioning.md) for release decisions and the [installation guide](plugin/skills/development-workflow/references/Installation.md) for upgrades and recovery.
 
 ## License
 
