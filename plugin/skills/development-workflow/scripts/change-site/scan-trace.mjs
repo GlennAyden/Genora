@@ -13,12 +13,17 @@ const {maxDepth}=bounds
 const maxModules=4000,maxNodes=6000,maxServiceCallers=4
 // Trace reachable calls only. No loading libraries or running project code.
 // Route groups stay hints even when they happen to look like feature names.
-export function traceProject(root,scope,resolver,model,features,operations,relationships,declarations,{deep=[],pages=[]}={}){
+export function traceProject(root,scope,resolver,model,features,operations,relationships,declarations,{deep=[],pages=[],endpoints=[],callbacks=new Map()}={}){
  const {resolve,owner}=scope
  const read=discoveryReader(root,{byteLimit:32*1024*1024})
  const cache=new Map(),limits=new Set(),skips={},nodes=new Map(),entries=[]
  const anchors=new Map(),services=new Map(),screens=new Map(),requests=new Map()
  const source=v=>resolve(v).path
+ const delegateKey=(path,verb,url)=>[path,verb,routeKey(url)].join('\0')
+ const delegates=new Map()
+ for(const e of endpoints)if(e.handler&&e.guard&&e.confidence==='convention'){
+  for(const verb of e.methods)delegates.set(delegateKey(e.source,verb,e.route),e)
+ }
  const known=new Map(relationships.filter(r=>r.id).map(r=>[r.id,r]))
  const handlers=new Map(declarations.map(d=>[d.id,d.source]))
  const linkedFunctions=new Set(),sharedSymbols=new Map(),handlerOwners=new Map()
@@ -33,7 +38,7 @@ export function traceProject(root,scope,resolver,model,features,operations,relat
   if(cache.has(path))return cache.get(path)
   if(cache.size>=maxModules){limits.add('Module limit reached.');return}
   let mod
-  try{mod=scriptFacts(path,read(path),resolver)}
+  try{mod=scriptFacts(path,read(path),resolver,callbacks.get(path))}
   catch(e){const reason=e.code||'UNPARSED';skips[reason]=(skips[reason]||0)+1}
   cache.set(path,mod)
   return mod
@@ -149,14 +154,20 @@ export function traceProject(root,scope,resolver,model,features,operations,relat
  const pathsBySymbol=new Map()
  const observed=new Set(),focus=new Map(),byAction=new Map()
  const methodCount=new Map()
- const operationKey=op=>fileFor(op)+'#'+op.method?.toUpperCase()
+ const operationKey=op=>{
+  const path=fileFor(op),method=op.method?.toUpperCase()
+  const def=delegates.get(delegateKey(path,method,op.path))
+  return path+'#'+(def?.registration?def.handler.symbol+'#'+routeKey(op.path):method)
+ }
  for(const op of model.endpoints||[])methodCount.set(operationKey(op),(methodCount.get(operationKey(op))||0)+1)
  function visit(op,path){
   const method=op.method.toUpperCase()
   const sources=new Set()
   sourcesById.set(op.id,sources)
   const page=/(?:^|\/)page\.[jt]sx?$/.test(path)
-  const entry=find(path,method,new Set(),sources)||(page&&method==='GET'?find(path,'default',new Set(),sources):null)
+  const delegate=delegates.get(delegateKey(path,method,op.path))
+  const entry=delegate?find(delegate.handler.path,delegate.handler.symbol,new Set(),sources)
+    :find(path,method,new Set(),sources)||(page&&method==='GET'?find(path,'default',new Set(),sources):null)
   if(!entry){
    const symbols=declaredSymbols(op)
    missing.push({id:op.id,...(symbols.length?{handlers:symbols.map(symbol=>({symbol,status:'incomplete'}))}:{}),reason:!path?'No mapped source':!scope.include(path)?'Outside selection':
@@ -172,6 +183,21 @@ export function traceProject(root,scope,resolver,model,features,operations,relat
     add(handlerOwners,handler.target,known.get(op.id)?.featureIds)
   }
   if(page)row.entryVia='page'
+  if(delegate){
+   row.entryVia=delegate.handler.factory?'handler factory':'default export'
+   row.entrySource=path
+   row.methodGuard=delegate.guard
+   sources.add(path)
+   sources.add(delegate.guard.path)
+   if(delegate.registration){
+    const {registry,entry}=delegate.registration
+    row.entryVia='registered route'
+    row.entrySource=entry
+    row.registration=delegate.registration
+    for(const file of [registry,entry,delegate.guard.path]){sources.add(file);load(file)}
+   }
+   if(delegate.handler.factory)(row.limits??=[]).push('Runtime handler selection requires review.')
+  }
   const action=row.action
   const sites=requestSites.get(httpKey(path,method,op.path))
   if(sites?.size){

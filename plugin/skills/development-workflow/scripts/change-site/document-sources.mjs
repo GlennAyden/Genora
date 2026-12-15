@@ -17,6 +17,7 @@ export const filenames = [
 const numbered=names=>names.split(' ').map((name,i)=>String(i+1).padStart(2,'0')+'-'+name+'.md')
 const plans=numbered('proposal plan review')
 const briefs=filenames.map(([f])=>f)
+const impactBriefs=briefs.map(name=>name==='03-investigation.md'?'03-impact.md':name)
 const foundation=numbered('brief research scope requirements flows architecture access data api ui content validation roadmap operations')
 const legacyFoundation=numbered('brief research scope requirements flows ui content architecture data security api testing')
 export const domains=['product','experience','engineering','delivery','validation','operations']
@@ -26,14 +27,16 @@ const systemDomain={
  architecture:'engineering',access:'engineering',security:'engineering',data:'engineering',api:'engineering',
  validation:'validation',testing:'validation',roadmap:'delivery',backlog:'delivery',operations:'operations'
 }
-const labels=new Map(filenames)
+const labels=new Map([...filenames,['03-impact.md','Analisis dampak']])
 const lower=s=>s.toLowerCase()
 const stem=name=>lower(name).replace(/\.md$/,'')
 function classify(files){
  const hits=names=>names.filter(x=>files.has(x)).length
  if(files.has('05-flows.md')||hits(foundation)>=4)return hits(legacyFoundation)>hits(foundation)?legacyFoundation:foundation
  if(files.has('01-proposal.md')||hits(plans)>=2)return plans
- if(files.has('01-brief.md')||hits(briefs)>=3)return briefs
+ if(files.has('01-brief.md')||hits(briefs)>=3){
+  return files.has('03-impact.md')&&!files.has('03-investigation.md')?impactBriefs:briefs
+ }
 }
 function mappedDomain(path,root,system){
  const [top,...rest]=lower(path).split('/')
@@ -76,7 +79,7 @@ export function discover(root){
   if(prefix&&!/^(?:system\/|changes\/[^/]+\/)$/i.test(prefix))continue
   const template=classify(files)
   if(!template)continue
-  if(template===plans||template===briefs)packages.set(prefix,template)
+  if(template===plans||template===briefs||template===impactBriefs)packages.set(prefix,template)
   const missing=template.filter(x=>!files.has(x))
   if(missing.length)warnings.push('Package '+(prefix||basename(root))+' · expected names not found: '+missing.join(', ')+'. Available documents retained.')
  }
@@ -86,7 +89,7 @@ export function discover(root){
   row.domain=mappedDomain(path,root,system)
   const template=packages.get(prefix)
   if(template)row.packageRole=template.includes(name)?'change':'reference'
-  if(!prefix&&kind===briefs)row.label=labels.get(name)
+  if(!prefix&&(kind===briefs||kind===impactBriefs))row.label=labels.get(name)
   // Keep the historical package order and domain order. Other files follow.
   const d=domains.indexOf(row.domain)
   row.rank=!prefix&&order.has(name)?order.get(name):!prefix&&name==='index.md'?20:

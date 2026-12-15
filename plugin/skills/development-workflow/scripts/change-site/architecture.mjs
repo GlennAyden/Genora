@@ -1,4 +1,6 @@
-import {readFileSync,statSync} from 'node:fs'
+import {readFileSync,statSync,lstatSync,realpathSync} from 'node:fs'
+import {resolve} from 'node:path'
+import {sourceAllowed} from './source-policy.mjs'
 import {languageImports} from './language-imports.mjs'
 import {posix} from 'node:path'
 import {buildSync} from 'esbuild'
@@ -105,7 +107,17 @@ export function inspectArchitecture(m,inv,base,files){
  for(const op of m.endpoints||[])if(op.state==='Verified'&&!op.source&&!inv.nodes.get(op.serviceId)?.item.source&&!files.some(x=>x.targetId===op.id||x.targetId===op.serviceId))
   report('mapping',op.id,'Tautkan implementasi yang sudah diverifikasi')
  if(!m.capabilities.length)report('profile',m.id,'Kemampuan proyek belum ditentukan')
- const scanned=new Set(),skipped=new Set(),unresolved=new Set()
+ const scanned=new Set(),skipped=new Set(),unresolved=new Set(),styles=new Set()
+ // A colocated web stylesheet is a resource. Never exempt modules, absent
+ // files, symlinks, non-web callers or paths owned by another code area.
+ function localStyle(path){
+  if(!/\.css$/i.test(path)||!sourceAllowed(path,'checkpoint')||path.includes(':')||path.includes('\\'))return false
+  try{
+   const file=resolve(realpathSync.native(base),path)
+   const stat=lstatSync(file)
+   return stat.isFile()&&stat.nlink===1&&realpathSync.native(file)===file
+  }catch{return false}
+ }
  const analyzed=new Map(),index=dependencyIndex(files)
  const languages=languageImports(files,base,imports)
  for(const {targetId,path,found,test,platformId} of files){
@@ -154,6 +166,10 @@ export function inspectArchitecture(m,inv,base,files){
    if(!spec.startsWith('.')){unresolved.add(spec);continue}
    const to=posix.normalize(posix.join(posix.dirname(path),spec))
    const dest=locate(to)
+   if(!dest.area&&['web','static'].includes(area)&&localStyle(to)){
+    styles.add(to)
+    continue
+   }
    if(!dest.area){report('boundary',targetId,'Impor di luar profil · '+path+' → '+spec);continue}
    if(!mapping.allows(owners,dest.owners,to))
     report('platform-boundary',targetId,'Gunakan kontrak publik target · '+path+' → '+spec)
@@ -183,5 +199,6 @@ export function inspectArchitecture(m,inv,base,files){
   ...(mapping.profiles.length?{platforms:mapping.summaries()}:{}),
   dependencies:index.dependencies,dependencyGaps:[...index.gaps],
   languages:languages.summary(scanned,entries),
+  ...(styles.size?{localStyles:[...styles].sort()}:{}),
   importsChecked:scanned.size,skipped:[...skipped],nonRelative:unresolved.size}
 }

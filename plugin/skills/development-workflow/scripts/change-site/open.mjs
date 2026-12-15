@@ -3,7 +3,7 @@ import {previewSummary} from './local-privacy.mjs'
 import {runtime,ensure} from './studio-runtime.mjs'
 import {previewPolicy} from './prototype-player.mjs'
 import {show,folder} from './guide.mjs'
-import {livePreview} from './live.mjs'
+import {livePreview,previewInputs} from './live.mjs'
 import {assetPolicy} from './performance-data.mjs'
 import {readFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
@@ -122,9 +122,10 @@ if(readOnly){
  if(rest.includes('--sync'))throw Error('Pilih --read-only atau --sync')
  rest.splice(rest.indexOf('--read-only'),1)
 }
-const preview=await livePreview({base,bin,src,rest,readOnly,health:doctor(dir,base,selected)})
+const inputs=previewInputs(src,rest,dir,base)
+const preview=await livePreview({base,bin,...inputs,readOnly,health:doctor(dir,base,selected)})
 const {selectionEndpoint}=await import(pathToFileURL(join(bin,'selection-http.mjs')))
-const selection=selectionEndpoint(src,rest,preview.editRevision,readOnly,preview.refresh)
+const selection=selectionEndpoint(inputs.src,inputs.rest,preview.editRevision,readOnly,preview.refresh)
 const mime={'.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.otf':'font/otf','.mp4':'video/mp4','.webm':'video/webm','.mp3':'audio/mpeg','.ogg':'audio/ogg','.flac':'audio/flac','.wav':'audio/wav','.m4a':'audio/mp4','.aac':'audio/aac','.txt':'text/plain; charset=utf-8','.json':'application/json; charset=utf-8','.html':'text/html; charset=UTF-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.pdf':'application/pdf','.gif':'image/gif','.avif':'image/avif'}
 const server=createServer(async(req,res)=>{
  try{

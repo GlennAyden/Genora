@@ -1,5 +1,8 @@
-import {testCandidate} from './test-sources.mjs'
+import {discoveryReader,testCandidate} from './test-sources.mjs'
 import {walkSources} from './route-scan-files.mjs'
+import {configPath,viteRoots,mountedPages} from './scan-mounts.mjs'
+import {hostingConfigs} from './scan-hosting.mjs'
+import {htmlNavigation} from './scan-html-navigation.mjs'
 import {buildSync} from 'esbuild'
 
 // Mask comments and quoted snippets. Never import application code or
@@ -79,30 +82,43 @@ function redirectRules(code,source,add,limits){
  if(!found)limits.add('No static local redirects resolved in a redirects function.')
 }
 
-export function scanRoutes(root,{onFile,priority,include,product=()=>'.'}={}){
+import {vercelEndpoints} from './scan-vercel.mjs'
+import {workerScanner} from './scan-worker.mjs'
+import {navigationScanner} from './scan-navigation.mjs'
+
+export function scanRoutes(root,{onFile,priority,include=()=>true,onSharedHosting,product=()=>'.',callbacks=new Map()}={}){
  const identity=(route,source)=>product(source)+'\0'+route
  const routes=new Map(),pages=[],routers=new Set(),candidates=[],limits=new Set()
  const handlers=[],hints=new Map(),redirects=new Map(),declared=new Set()
+ const configBodies=new Map(),html=new Map()
  function room(){
   if(routes.size+candidates.length+pages.length+handlers.length+hints.size+redirects.size<20000)return true
   limits.add('Route inventory reached 20000 candidates.')
   return false
  }
- function add(route,source,confidence){
+ function add(route,source,confidence,metadata){
   route=tidy(route)
   const previous=routes.get(identity(route,source))
   if(previous&&!(previous.confidence==='convention'&&confidence==='literal'&&previous.source.endsWith('.html')))return
-  if(room())routes.set(identity(route,source),{route,source,confidence})
+  if(room())routes.set(identity(route,source),{route,source,confidence,...metadata})
  }
  function hint(route,source){
   route=tidy(route)
   if(!hints.has(identity(route,source))&&room())hints.set(identity(route,source),{route,source,methods:[],confidence:'low'})
  }
+ function observe(route,source,ui){
+  if(api.test(route)||/^\/(?:backend-api|rest)(?:\/|$)/i.test(route))hint(route,source)
+  else if(ui)add(route,source,'literal')
+  else if(room())candidates.push({route:tidy(route),source,confidence:'low'})
+ }
  function redirect(item){
   const key=JSON.stringify([item.source,item.from,item.to])
   if(!redirects.has(key)&&room())redirects.set(key,item)
  }
- const routeBudget=walkSources(root,onFile,(rel,read,budget)=>{
+ const worker=workerScanner({product,limits,callbacks})
+ const navigation=navigationScanner({product,limits})
+ const inventory=[]
+ const routeBudget=walkSources(root,rel=>{inventory.push(rel);onFile?.(rel)}, (rel,read,budget)=>{
   const app=rel.match(/(?:^|\/)(?:app|routes)\/((?:[^/]+\/)*)((?:page|route)\.[jt]sx?|\+page\.svelte)$/)
   const page=/^((?:.*\/)?)pages\/(.+)$/.exec(rel)
   const path=app?'/'+app[1].replace(/\([^/]+\)\//g,''):page?'/'+page[2].replace(/\.[^.]+$/,'').replace(/(^|\/)index$/,''):''
@@ -121,28 +137,65 @@ export function scanRoutes(root,{onFile,priority,include,product=()=>'.'}={}){
    }
    return
   }
-  const code=literals(read())
+  const body=read()
+  if(configPath(rel)){
+   if(configBodies.size<64&&body.length<=65536)configBodies.set(rel,body)
+   else limits.add('Vite configuration budget reached.')
+   return
+  }
+  const code=literals(body)
+  // A config can be visited after its HTML inputs. Retain only route
+  // observations, never a second copy of the document or script text.
+  if(rel.endsWith('.html')){
+   const {paths,custom}=literalPaths(code)
+   html.set(rel,{...htmlNavigation(body),links:[...paths,...custom]})
+   return
+  }
   if(/(?:^|\/)next\.config\.[cm]?[jt]s$/.test(rel)){
    redirectRules(code,rel,redirect,limits)
    return
   }
+  worker.observe(rel,body)
+  navigation.observe(rel,body)
   if(app&&api.test(path))hint(tidy(path),rel)
   else if(app)add(path,rel,'convention')
   else if(page&&room())pages.push({dir:page[1],route:path,source:rel})
-  if(rel.endsWith('.html'))add('/'+rel.replace(/index.html$/,''),rel,'convention')
   const {paths,custom}=literalPaths(code)
   // A cookie path, an observer script or a request comparison is not
   // enough to infer a screen. Keep uncertain literals in the review list.
   const ui=/\.(?:[jt]sx|svelte|vue|html)$/i.test(rel)||/(?:^|\/)(?:[a-z]*app|routes?|router|navigation|links)\.[cm]?[jt]s$/i.test(rel)||
    /\b(?:createBrowserRouter|createRouter|useRoutes|routes\s*[:=])/.test(code)
-  for(const route of [...paths,...custom]){
-   if(api.test(route)||/^\/(?:backend-api|rest)(?:\/|$)/i.test(route))hint(route,rel)
-   else if(ui)add(route,rel,'literal')
-   else if(room())candidates.push({route:tidy(route),source:rel,confidence:'low'})
-  }
+  for(const route of [...paths,...custom])observe(route,rel,ui)
   if(ui&&custom.some(x=>!api.test(x))&&/\.[cm]?[jt]sx?$/.test(rel))
    routers.add(rel.slice(0,rel.lastIndexOf('/')+1).replace(/(?<![^/])(?:routes?|router)\/$/,''))
  },limits,{priority,include})
+ const hosting=hostingConfigs(root,inventory,{include,limits})
+ // An automatically scoped room can point exclusively to child projects.
+ // Read just the root deployment declaration when it owns their output,
+ // without selecting root code, functions, scripts or a sibling application.
+ if(onSharedHosting&&html.size&&inventory.includes('vercel.json')&&!include('vercel.json')){
+  const extra=new Set(),[parent]=hostingConfigs(root,['vercel.json'],{limits:extra})
+  if(parent?.output&&parent.output!=='.'&&[...html.keys()].some(path=>path.startsWith(parent.output+'/'))){
+   hosting.push(parent)
+   onSharedHosting(parent.source)
+   for(const issue of extra)limits.add(issue)
+  }
+ }
+ for(const h of hosting)for(const r of h.redirects)redirect(r)
+ const files=new Set(inventory.filter(include)),readManifest=discoveryReader(root)
+ const configs=viteRoots(files,path=>configPath(path)?configBodies.get(path)||'':readManifest(path),limits)
+ const client=navigation.finish()
+ for(const item of mountedPages(html,configs,files,hosting,product,limits)){
+  const {source,links,conditional,route}=item
+  const meta={}
+  if(item.outputSource)meta.outputSource=item.outputSource
+  if(item.config)meta.config=item.config
+  if(item.hosting)meta.hosting=item.hosting
+  if(item.redirect){redirect({...item.redirect,...meta});continue}
+  add(route,source,'convention',meta)
+  if(conditional)(client.navigationRedirects??=[]).push({source,from:tidy(route),to:conditional,kind:'conditional'})
+  for(const link of links)observe(link,source,true)
+ }
  // A component next to a custom router is a hint only. Keep independent
  // file-based apps in the same tree.
  const deferred=pages.splice(0)
@@ -150,7 +203,15 @@ export function scanRoutes(root,{onFile,priority,include,product=()=>'.'}={}){
   if(!routers.has(dir))add(route,source,'convention')
   else if(!routes.has(identity(route,source)))candidates.push({route,source,confidence:'low'})
  }
+ for(const item of vercelEndpoints(root,inventory,{include,product,limits,hosting})){
+  const id=identity(item.route,item.source)
+  if(room()&&!declared.has(id)){handlers.push(item);declared.add(id)}
+ }
+ for(const item of worker.finish()){
+  const id=identity(item.route,item.source)
+  if(room()){handlers.push(item);declared.add(id)}
+ }
  const endpoints=handlers.concat([...hints.values()].filter(item=>!declared.has(identity(item.route,item.source))))
  routeBudget.partial=limits.size>0
- return {routeEvidence:[...routes.values()],candidates:candidates.filter(c=>!routes.has(identity(c.route,c.source))&&!declared.has(identity(c.route,c.source))),endpoints,redirects:[...redirects.values()],limits:[...limits],routeBudget}
+ return {...client,routeEvidence:[...routes.values()],candidates:candidates.filter(c=>!routes.has(identity(c.route,c.source))&&!declared.has(identity(c.route,c.source))),endpoints,redirects:[...redirects.values()],limits:[...limits],routeBudget}
 }

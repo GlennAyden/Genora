@@ -1,6 +1,8 @@
 import {posix} from 'node:path'
 import {strictJSON} from './strict-json.mjs'
 import {testCandidate} from './test-sources.mjs'
+import {htmlPage} from './scan-vite.mjs'
+import {viteRoots,pageConfig} from './scan-mounts.mjs'
 
 const sorted=set=>[...set].sort()
 function add(map,key,id){
@@ -10,12 +12,16 @@ function add(map,key,id){
 
 // Observe conventions only. Do not infer a complete layout from framework defaults.
 const packages={next:'Next.js',react:'React','react-native':'React Native',vue:'Vue',svelte:'Svelte',
+ vite:'Vite','@supabase/supabase-js':'Supabase',
  '@angular/core':'Angular',electron:'Electron','@tauri-apps/api':'Tauri',express:'Express','@nestjs/core':'NestJS'}
 const directories={web:'web',frontend:'web',mobile:'mobile',api:'api',backend:'api',jobs:'job',cli:'cli',
  database:'database',prisma:'database',migrations:'database',shared:'shared',config:'config'}
-export function architectureProfile(files,read,limits){
+export function architectureProfile(files,read,limits,workerEntries=new Set()){
+ const httpRoots=new Set([...workerEntries].map(path=>path.match(/^((?:.*\/)?(?:workers?|[^/]+-worker))\//i)?.[1]))
  const kinds=new Set()
  const roots=new Map(),technologies=new Set(),entryPoints=[]
+ const configs=viteRoots(files,read,limits),viteInputs=new Set(),inventory=new Set(files)
+ const manifestsAt=new Set(files.filter(f=>posix.basename(f)==='package.json').map(f=>posix.dirname(f)))
  let manifests=0
  for(const path of files){
   if(/(?:^|\/)(?:fixtures?|mocks?|testdata)\//i.test(path))continue
@@ -51,6 +57,18 @@ export function architectureProfile(files,read,limits){
   if(/\.csproj$/.test(path))technologies.add('.NET')
   if(/\.dart$/.test(path))technologies.add('Dart')
   if(/\.prisma$/.test(path))technologies.add('Prisma')
+  if(configs.size&&path.endsWith('.html')){
+   const cfg=pageConfig(path,configs,inventory)
+   if(cfg){
+    const dir=cfg.dir.replace(/\/$/,'')||'.'
+    if(!htmlPage(path,cfg))continue
+    if(cfg.entries.has(path.slice(cfg.dir.length))){
+     add(roots,'web',dir)
+     viteInputs.add(path)
+     continue
+    }
+   }
+  }
   if(!/\.(?:[cm]?[jt]sx?|py|rb|php|vue|svelte|html|kt|java|cs|swift|dart|go|rs|prisma|sql)$/.test(path))continue
   const api=/^((?:.*\/)?(?:app|pages)\/api)\//.exec(path)
   const page=/^((?:.*\/)?pages)\/|^((?:.*\/)?(?:app|routes))\/(?:.*\/)?(?:page\.[jt]sx?|\+page\.svelte)$/.exec(path)
@@ -64,7 +82,7 @@ export function architectureProfile(files,read,limits){
   const library=/^((?:packages\/(?:common|core|ui|utils|shared|contracts|types)|shared|contracts|common))\//i.exec(path)
   if(extension){kinds.add('extension');add(roots,'web',extension[1])}
   if(cron){kinds.add('scheduled job');add(roots,'job',cron[1])}
-  if(worker){kinds.add('worker');add(roots,'job',worker[1])}
+  if(worker){kinds.add('worker');add(roots,httpRoots.has(worker[1])?'api':'job',worker[1])}
   if(script&&!api&&!page){kinds.add('tool');add(roots,'cli',script[1])}
   if(library&&!api&&!page){kinds.add('shared library');add(roots,'library',library[1])}
   if(api)add(roots,'api',api[1])
@@ -73,6 +91,10 @@ export function architectureProfile(files,read,limits){
   else if(module&&!library&&!(module[2]==='api'&&/(?:^|\/)(?:lib|types|utils|clients?|sdk|generated)\/api\//i.test(path)))add(roots,directories[module[2]],module[1])
   else if(/^(?:.*\/)?(?:App|main)\.(?:jsx|tsx|vue|svelte)$/.test(path))entryPoints.push(posix.dirname(path))
   else if(/\.html$/.test(path))add(roots,'static',posix.dirname(path))
+ }
+ // A React app's nested page components do not constitute extra web roots.
+ for(const path of entryPoints)if(path!=='.'&&technologies.has('Vite')&&!technologies.has('Next.js')){
+  for(const dir of roots.get('web')||[])if(dir.startsWith(path+'/')&&dir.endsWith('/pages')&&!manifestsAt.has(dir))roots.get('web').delete(dir)
  }
  for(const path of entryPoints){
   if(technologies.has('React Native')&&technologies.has('Next.js'))continue
@@ -93,6 +115,7 @@ export function architectureProfile(files,read,limits){
  }
  const observed=Object.fromEntries(roles.map(role=>[role,sorted(roots.get(role))]))
  const result={status:roles.length||technologies.size?'candidate':'unknown',capabilities,technologies:sorted(technologies),roots:observed}
+ if(viteInputs.size)result.viteInputs=sorted(viteInputs)
  if(kinds.size)result.roles=sorted(kinds)
  if(Object.keys(layout).length)result.codeLayout={roots:layout,reason:'Observed repository paths. Confirm ownership before adopting.'}
  return result

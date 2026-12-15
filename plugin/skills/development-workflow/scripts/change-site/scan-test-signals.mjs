@@ -44,10 +44,14 @@ export function analyze(source){
  const runners=new Set(['test','it','specify'])
  for(const {spec,name,original} of bindings)
   if(/^(?:node:test|vitest|@jest\/globals|@playwright\/test)$/.test(spec)&&/^(?:test|it|specify)$/.test(original))runners.add(name)
- const calls=code.matchAll(/(?:^|[;{}])[ \t]*(?:await\s+)?([\w$]+)(?:\.(?:skip|only|todo|concurrent|sequential))*(\.each\b)?(?:<[^;\r\n]{1,128}>)?\s*(?=[(\x60])/gm)
- let line=1,cursor=0
+ const loops=loopTables(code,pairs),scopes=[]
+ const calls=code.matchAll(/(?:^|[;{}]|(?<=\)))[ \t]*(?:await\s+)?([\w$]+)(?:\.(?:skip|only|todo|concurrent|sequential))*(\.each\b)?(?:<[^;\r\n]{1,128}>)?\s*(?=[(\x60])/gm)
+ let line=1,cursor=0,loopDepth=0
  for(const match of calls){
   if(!runners.has(match[1]))continue
+  const boundary=/^[;{}]/.test(match[0])
+  const single=!boundary&&loops.get(match.index+match[0].search(/\S/))
+  if(!boundary&&code[match.index-1]===')'&&!single)continue
   let open=match.index+match[0].length,rows
   if(match[2]){
    if(code[open]==='('){
@@ -65,8 +69,15 @@ export function analyze(source){
   if(code[open]!=='('||!pairs.has(open))continue
   let start=open+1
   while(/\s/.test(code[start]))start++
-  for(;cursor<start;cursor++)if(code[cursor]==='\n')line++
-  const title=literals.get(start)?.trim()
+  for(;cursor<start;cursor++){
+   if(code[cursor]==='\n')line++
+   if(code[cursor]==='{'){
+    scopes.push(cursor)
+    if(loops.has(cursor))loopDepth++
+   }
+   if(code[cursor]==='}'&&loops.has(scopes.pop()))loopDepth--
+  }
+  let title=literals.get(start)?.trim()
   let after=start+1
   if(title)after=code.indexOf(code[start],after)+1
   while(/\s/.test(code[after]))after++
@@ -76,10 +87,54 @@ export function analyze(source){
    const args=code.slice(start,pairs.get(open))
    if(!/=>|\bfunction\b/.test(args)||tests.at(-1)?.end>open)continue
   }
-  tests.push({start,line,rows,end:pairs.get(open),skip:/\.(?:skip|todo)\b/.test(match[0]),
+  // Only a declaration directly inside a loop is repeated. A loop in
+  // the assertion callback does not parameterize the surrounding test.
+  const loop=single||loops.get(scopes.at(-1))
+  if(loop)rows=rows!==undefined||loopDepth>(single?0:1)?null:loop.rows
+  // Only the exact, simple template may identify the declaration. Do not
+  // evaluate expressions, enumerate titles, or expose any data row.
+  let boundTemplate=false
+  if(loop&&rows>0&&!title&&code[start]==='\x60'){
+   const end=code.indexOf('\x60',start+1)
+   if(end>start&&end-start<=512&&/^\s*,/.test(code.slice(end+1,end+65))){
+    const raw=source.slice(start+1,end).trim()
+    const refs=[...raw.matchAll(/\$\{([A-Za-z_$][\w$]*)\}/g)]
+    if(refs.length&&refs.every(m=>loop.names.includes(m[1]))&&
+       !/[\\\x60\r\n{}]/.test(raw.replace(/\$\{[\w$]+\}/g,''))){
+     title=raw
+     after=end+1
+     while(/\s/.test(code[after]))after++
+     boundTemplate=true
+    }
+   }
+  }
+  tests.push({start,line,rows,...(boundTemplate?{boundTemplate}:{}),end:pairs.get(open),skip:/\.(?:skip|todo)\b/.test(match[0]),
    name:title&&[',',')'].includes(code[after])?title:undefined})
  }
  return {code,pairs,literals,tests,bindings}
+}
+
+// Match a declaration binding and the boundary of its iterable without
+// evaluating names, array members, template titles or user code.
+function loopTables(code,pairs){
+ const loops=new Map()
+ const skip=i=>{while(/\s/.test(code[i]))i++;return i}
+ for(const match of code.matchAll(/\bfor\s*\(\s*(?:const|let|var)\b\s*/g)){
+  const end=pairs.get(code.indexOf('(',match.index))
+  if(!end)continue
+  let i=match.index+match[0].length
+  const binding=i
+  if(code[i]==='['||code[i]==='{')i=(pairs.get(i)??end)+1
+  else while(/[\w$]/.test(code[i]||''))i++
+  i=skip(i)
+  if(i>=end||!code.startsWith('of',i)||/[\w$]/.test(code[i+2]))continue
+  const block=skip(end+1)
+  const rows=tableRows(code,pairs,i+1,end)
+  const pattern=code.slice(binding,i).trim()
+  const names=/^(?:[\w$]+|\[\s*[\w$]+(?:\s*,\s*[\w$]+)*\s*\])$/.test(pattern)?pattern.match(/[\w$]+/g):[]
+  loops.set(block,{rows,names})
+ }
+ return loops
 }
 
 // Report literal array cardinality, not the number of runs. A spread or
@@ -109,9 +164,9 @@ function tableRows(code,pairs,open,end){
 
 export function testDeclarations(source,templates=new Map()){
  const positions=new Map()
- for(const {name,start,line,rows} of analyze(source).tests){
+ for(const {name,start,line,rows,boundTemplate} of analyze(source).tests){
   if(!name)continue
-  const target=rows===undefined?positions:templates
+  const target=rows===undefined||boundTemplate?positions:templates
   if(!target.has(name))target.set(name,[])
   target.get(name).push(rows===undefined?{line,start}:{line,start,rows})
  }

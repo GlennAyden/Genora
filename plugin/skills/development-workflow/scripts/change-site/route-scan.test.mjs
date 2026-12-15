@@ -31,6 +31,73 @@ test('custom router literals take priority over colocated component names',t=>{
  assert.deepEqual(candidates.map(x=>x.route).sort(),['/Dashboard','/Detail','/SignIn'])
  assert.ok(candidates.every(x=>x.confidence==='low'))
 })
+
+test('Vite maps explicit HTML inputs and public redirects without counting template fragments',t=>{
+ const cfg=[
+  "import { defineConfig } from 'vite'",
+  "import { fileURLToPath } from 'node:url'",
+  "throw Error('the scanner must never execute this module')",
+  'export default defineConfig(({ mode }) => {',
+  ' const ignored = loadEnv(mode, root, "");',
+  ' return { base: "./", build: { rolldownOptions: {',
+  '  input: Object.fromEntries(["index", "reader", "desk", "demo/index"].map(entry => [',
+  '    entry, fileURLToPath(new URL("./" + entry + ".html", import.meta.url)),',
+  '  ])),',
+  ' } }, plugins: [example({ input: "bad.html" })] }',
+  '})'
+ ].join('\n')
+ const result=scan(t,{
+  'vite.config.js':cfg,'index.html':'','reader.html':'','desk.html':'','demo/index.html':'',
+  'src/panel.html':'<span path="/not-a-route"></span>','bad.html':'',
+  'public/guide.html':'<h1>Guide</h1>',
+  'public/open.html':'<html><head><script>location.replace("./reader.html" + location.search + location.hash);</script></head></html>'
+ })
+ assert.deepEqual(result.routeEvidence.map(r=>r.route).sort(),['/','/demo','/desk.html','/guide.html','/reader.html'])
+ assert.deepEqual(result.redirects,[{from:'/open.html',to:'/reader.html',source:'public/open.html',
+  confidence:'literal',preserveQuery:true,preserveHash:true}])
+ assert.deepEqual(result.limits,[])
+})
+
+test('Vite input selection is bounded by product, retains legacy HTML and flags unavailable declarations',t=>{
+ const result=scan(t,{
+  'site/vite.config.ts':"export default {build:{rollupOptions:{input:{one:'index.html',two:'./billing.html',three:'missing.html'}}}}",
+  'site/index.html':'','site/billing.html':'','site/fragment.html':'','site/mini/embedded.html':'',
+  'widget/vite.config.mts':"export default defineConfig({ publicDir:false, build:{rollupOptions:{input:['index.html']}} })",
+  'widget/public/export.html':'','widget/index.html':'','independent/index.html':''
+ },{product:p=>p.startsWith('site/mini/')?'mini':p.split('/')[0]})
+ assert.deepEqual(result.routeEvidence.map(r=>r.source).sort(),[
+  'independent/index.html','site/billing.html','site/index.html','site/mini/embedded.html','widget/index.html'
+ ])
+ assert.ok(result.limits.some(l=>l.includes('Vite HTML entries')))
+ assert.equal(result.routeBudget.partial,true)
+})
+
+test('unsupported or conflicting Vite inputs cannot hide pages or leak literals into the review',t=>{
+ for(const expr of ["['home.html',computed]","['home.html','../PRIVATE.html']","['home.html', ...more]",
+  "Object.fromEntries(['home'].map(k=>[k,fileURLToPath(new URL('./'+other+'.html',import.meta.url))]))"]){
+  const result=scan(t,{
+   'vite.config.ts':'export default defineConfig({build:{rollupOptions:{input:'+expr+'}}})',
+   'more.html':'','home.html':''
+  })
+  assert.deepEqual(result.routeEvidence.map(r=>r.route).sort(),['/home.html','/more.html'])
+  assert.ok(result.limits.some(l=>l.includes('Vite')))
+  assert.doesNotMatch(JSON.stringify(result),/PRIVATE/)
+ }
+})
+
+test('a conditional, external, hidden or mixed redirect is never promoted to a local redirect',t=>{
+ const result=scan(t,{
+  'a.html':'<script>if(ok)location.replace("./x.html")</script>',
+  'b.html':'<script>location.replace("//other.example/x.html");</script>',
+  'c.html':'<script>location.replace("./x.html?secret=PRIVATE");</script>',
+  'd.html':'<!-- <script>location.replace("./x.html");</script> -->',
+  'e.html':'<script>location.replace("./x.html")</script><script src="./more.js"></script>',
+  'f.html':'<script>location.replace("./f.html");</script>'
+ })
+ assert.equal(result.routeEvidence.length,6)
+ assert.deepEqual(result.redirects,[])
+ assert.doesNotMatch(JSON.stringify(result),/PRIVATE/)
+})
 test('guards, comments, embedded examples, expressions and dependencies are not route declarations',t=>{
  const {routeEvidence}=scan(t,{
   'src/App.tsx':[
@@ -237,4 +304,15 @@ test('sensitive paths stay outside the inventory with a bounded, anonymous diagn
  assert.equal(scanResult.routeBudget.protectedEntries,2)
  assert.equal(scanResult.routeBudget.partial,true)
  assert.doesNotMatch(JSON.stringify(scanResult),/credentials-check|signing-secret|customContent/)
+})
+
+test('a note before a legacy redirect preserves the query and fragment without creating a second screen',t=>{
+ const result=scan(t,{
+  'public/entry.html':'<html><head><!-- Previous address, keep deep links --><script>location.replace("./reader.html" + location.search + location.hash);</script></head><body><a href="./reader.html">Continue</a></body></html>',
+  'public/hidden.html':'<!-- <script>location.replace("./reader.html");</script> -->',
+  'public/nested.html':'<!-- outer <!-- inner --><script>location.replace("./reader.html");</script> -->',
+  'public/reader.html':'<main>Text</main>'
+ })
+ assert.deepEqual(result.redirects.map(r=>[r.from,r.to,r.preserveQuery,r.preserveHash]),[['/public/entry.html','/public/reader.html',true,true]])
+ assert.ok(!result.routeEvidence.some(r=>r.source==='public/entry.html'))
 })

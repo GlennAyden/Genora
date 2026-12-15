@@ -1,9 +1,30 @@
 import {pathToFileURL} from 'node:url'
 import {registerPreview} from './local-privacy.mjs'
 import {watch,readFileSync,mkdtempSync,rmSync,realpathSync} from 'node:fs'
-import {join,dirname,basename,resolve} from 'node:path'
+import {join,dirname,basename,resolve,relative,isAbsolute} from 'node:path'
 import {spawn} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
+
+const watchedOptions=new Set(['--change','--model','--reference','--advisories'])
+// Windows keeps a directory handle for the lifetime of the current working
+// directory. Preserve caller-relative inputs before leaving the plugin tree.
+// This is only used for a long-running preview, never a one-shot command.
+export function previewInputs(src,rest,dir,base,host=process){
+ const tail=relative(resolve(dir,'../../../..'),host.cwd())
+ if(host.platform!=='win32'||isAbsolute(tail)||tail.split(/[\\/]/)[0]==='..')return {src,rest}
+ const cwd=host.cwd(),source=resolve(cwd,src),args=rest.slice()
+ for(let i=0;i<args.length;i++){
+  const [opt,arg]=args[i].split(/=(.*)/s)
+  if(!watchedOptions.has(opt)&&opt!=='--previous')continue
+  const value=arg??args[i+1]
+  if(!value||value.startsWith('--'))throw Error('Expected a path for '+opt)
+  const absolute=resolve(cwd,value)
+  if(arg===undefined)args[++i]=absolute
+  else args[i]=opt+'='+absolute
+ }
+ host.chdir(base)
+ return {src:source,rest:args}
+}
 
 // A failed or superseded build must never replace a working preview.
 export async function livePreview({base,bin,src,rest,readOnly,health}){
@@ -74,7 +95,7 @@ export async function livePreview({base,bin,src,rest,readOnly,health}){
  const roots=new Set([realpathSync(src)]),individual=new Set()
  for(let i=0;i<rest.length;i++){
   const [opt,arg]=rest[i].split(/=(.*)/s)
-  if(!['--change','--model','--reference','--advisories'].includes(opt))continue
+  if(!watchedOptions.has(opt))continue
   const target=resolve(arg??rest[++i])
   if(opt==='--change')roots.add(realpathSync(target))
   else individual.add(target)

@@ -169,3 +169,12 @@ test('Markdown without a feature inventory cannot claim recorded relationships',
   routeBudget:{},testBudget:{},relationships:[],architecture:{},limits:[]
  }).levels.relationships.status,'incomplete')
 })
+
+test('a package warning shared by content and link validation appears once and unrelated broken links remain',()=>{
+ const notice='Package system/ lacks an expected document'
+ const checked=importChecks({content:{}},{warnings:[notice]})
+ const report=importGate(checked,[notice,'Missing reference','Missing reference'])
+ assert.deepEqual(report.gaps.filter(row=>['Source warnings','Document references'].includes(row.label)),[
+  {label:'Source warnings',ids:[notice]},{label:'Document references',ids:['Missing reference']}])
+ assert.equal(report.status,'blocked')
+})

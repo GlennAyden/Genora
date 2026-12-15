@@ -36,12 +36,15 @@ export function codeImpact(root,input,caseInfo,paths,ids=[]){
  for(const entry of graph.entries){
   const hits=entry.reachable.filter(key=>files.has(fileOf(key)))
   const callers=(entry.callers||[]).filter(c=>files.has(c.path))
-  if(!hits.length&&!callers.length&&!selected.has(entry.id))continue
+  const routeFile=entry.entrySource&&files.has(entry.entrySource)
+  const guard=entry.methodGuard&&files.has(entry.methodGuard.path)||entry.registration&&files.has(entry.registration.registry)
+  if(!hits.length&&!callers.length&&!routeFile&&!guard&&!selected.has(entry.id))continue
   const op=operations.get(entry.id)
   for(const id of scan.relationships.find(r=>r.kind==='endpoint'&&r.id===entry.id)?.featureIds||[])features.add(id)
   targets.add(entry.entry)
   for(const key of hits)targets.add(key)
-  impacted.push({id:entry.id,entry:entry.entry,method:op?.method,route:op?.path,via:hits,callers:entry.callers,limits:entry.limits})
+  impacted.push({id:entry.id,entry:entry.entry,method:op?.method,route:op?.path,via:hits,
+   ...(entry.entrySource?{entrySource:entry.entrySource,methodGuard:entry.methodGuard,...(entry.registration?{registration:entry.registration}:{})}:{}),callers:entry.callers,limits:entry.limits})
  }
  for(const fn of graph.functions)if(files.has(fn.path)||targets.has(keyOf(fn))){
   targets.add(keyOf(fn))

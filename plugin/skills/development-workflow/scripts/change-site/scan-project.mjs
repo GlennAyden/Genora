@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto'
 import {compareScans} from './scan-regression.mjs'
+import {connectDestinations} from './scan-mounts.mjs'
 import {scanRoutes} from './route-scan.mjs'
 import {traceProject} from './scan-trace.mjs'
 import {createResolver} from './scan-dependencies.mjs'
@@ -26,19 +27,20 @@ function index(rows,field){
 // When a room already describes a feature slice, a wider checkout provides
 // context only. It must not silently expand the scope to the entire product.
 export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,decisions,deep,previous,compareOperation,observe}={}){
- const inventory=[]
+ const inventory=[],callbacks=new Map()
  let selected
- const scope=()=>selected??=scanScope(inventory,model,products)
+ const scope=()=>selected??=scanScope(inventory,model,products,root)
  const routes=root?scanRoutes(root,{
-  onFile:path=>inventory.push(path),priority:()=>scope().priority,
+  callbacks,onFile:path=>inventory.push(path),priority:()=>scope().priority,
+  onSharedHosting:products.length?undefined:path=>{scope().report.sharedConfiguration=[path]},
   include:path=>scope().include(path),product:path=>scope().owner(path)
  }):{routeEvidence:[],candidates:[],endpoints:[],redirects:[],limits:[]}
  const {files,priority,resolve,owner,report}=scope()
  const product=row=>owner(resolve(row.source).path||'')
  const identity=(owner,id)=>owner==='.'?id:owner+'\0'+id
- const pages=routes.routeEvidence.map(({route,source})=>{
+ const pages=routes.routeEvidence.map(({route,source,outputSource})=>{
   const id=identity(owner(source),route)
-  return {id:stableId(prefix,id),name:route,route,source,status:'Kandidat',actions:[],views:[]}
+  return {id:stableId(prefix,id),name:route,route,source,...(outputSource?{outputSource}:{}),status:'Kandidat',actions:[],views:[]}
  })
  const existing=model.features||[],ops=model.endpoints||[]
  const scoped=!!(model.screens?.length||existing.length||ops.length||model.targets?.length)
@@ -75,15 +77,19 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
  for(const [boundary,rows] of groupedScreens)for(const group of featureCandidates({...model,screens:rows,requirements:boundary==='.'?model.requirements:[]},{includeRoot:true})){
   const direct=unique(group.requirements.map(r=>req.get(r)?.featureId))
   const label=group.key.startsWith('/')||group.key==='Authentication'?null:req.get(group.key)?.name||byId.get(group.screens[0])?.name
-  const id=direct.length===1?direct[0]:!direct.length&&!existing.length?propose(identity(boundary,group.key),label|| (boundary!=='.'?boundary+' · '+group.key:undefined)):null
+  const landing=group.key==='/'&&rows.some(s=>key(s.route).toLowerCase()==='/home')
+  const hint=landing?'Landing (/)':group.key==='/admin/auth'?'Admin authentication':null
+  const named=boundary!=='.'?boundary+' · '+(hint||group.key):hint
+  const id=direct.length===1?direct[0]:!direct.length&&!existing.length?propose(identity(boundary,group.key),label||named):null
   if(id)for(const sid of group.screens)suggestions.set(sid,id)
  }
- const pageIndex=index(pages,p=>identity(owner(p.source),key(p.route)))
+ const pageIndex=index(pages.flatMap(p=>p.outputSource?[p,{...p,source:p.outputSource,outputSource:p.source}]:[p]),
+  p=>identity(owner(p.source),key(p.route)))
  const calls=operationLinks(ops,product)
  for(const s of screens){
   const ids=s.featureIds?.length?s.featureIds:[suggestions.get(s.id)]
   link(s,'screenIds',ids)
-  for(const page of s.route?pageIndex.get(identity(product(s),key(s.route)))||[]:[])for(const id of owners.get(s.id))mapped.get(id).sources.push(page.source)
+  for(const page of s.route?pageIndex.get(identity(product(s),key(s.route)))||[]:[])for(const id of owners.get(s.id))mapped.get(id).sources.push(page.source,...(page.outputSource?[page.outputSource]:[]))
   calls.observe(s,owners.get(s.id))
  }
  const byGroup=index(screens,s=>identity(product(s),routeGroup(s.route)))
@@ -128,15 +134,16 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
   relationships.push({id:e.id,kind:'endpoint',...match,featureIds:owners.get(e.id)})
  }
  for(const s of screens)relationships.push({id:s.id,kind:'screen',featureIds:owners.get(s.id),basis:s.featureIds?.length?'recorded':'candidate'})
- for(const r of routes.redirects)r.screenIds=(byRoute.get(identity(owner(r.source),key(r.to)))||[]).map(s=>s.id)
+ connectDestinations(routes,(source,path)=>byRoute.get(identity(owner(source),key(path)))||[])
  const features=[...mapped.values()]
  for(const f of features){f.routes=unique(f.routes);f.sources=unique(f.sources)}
  const resolver=createResolver(root,inventory,selected)
- const trace=root?traceProject(root,selected,resolver,model,features,inferred,relationships,declarations,{deep,pages}):undefined
- const profile=scanProfile(root||'.',files,features,{model:root?model:undefined,caseInfo,priority,resolvePath:resolve,resolver,trace,observe})
+ const trace=root?traceProject(root,selected,resolver,model,features,inferred,relationships,declarations,{deep,pages,endpoints:routes.endpoints,callbacks}):undefined
+ const workerEntries=new Set(routes.endpoints.flatMap(e=>e.registration?[e.registration.entry]:[]))
+ const profile=scanProfile(root||'.',files,features,{workerEntries,model:root?model:undefined,caseInfo,priority,resolvePath:resolve,resolver,trace,observe})
  const parity=sourceParity(root,files,model)
  const limits=new Set([...routes.limits,...profile.limits,...parity.limits])
- selected.describe(root,profile.architecture,limits)
+ selected.describe(root,profile.architecture,limits,workerEntries)
  for(const test of profile.tests){
   const {path,featureIds,caseIds,basis,reason,candidateIds,proposals,evidenceHash}=test
   relationships.push({path,kind:'test',featureIds,caseIds,basis,reason,

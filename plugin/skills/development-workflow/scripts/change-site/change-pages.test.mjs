@@ -117,3 +117,19 @@ test('explicit sections override document role, research and goals are not test 
  assert.deepEqual(plan.parts.map(p=>p.section),['plan','validation','implementation'])
  assert.equal(plan.parts[2].planned,true)
 })
+
+test('a legacy impact document fills the third slot while an unrelated extra file cannot hide a real gap',async t=>{
+ const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs')
+ const {tmpdir}=await import('node:os')
+ const {discover}=await import('./document-sources.mjs')
+ const root=mkdtempSync(join(tmpdir(),'impact-package-'))
+ t.after(()=>rmSync(root,{recursive:true,force:true}))
+ const names=['01-brief.md','02-requirements.md','03-impact.md','04-design.md','05-plan.md','06-validation.md','07-summary.md']
+ for(const name of names)writeFileSync(join(root,name),'# Notes')
+ assert.deepEqual(discover(root).warnings,[])
+ assert.equal(discover(root).rows[2].packageRole,'change')
+ assert.equal(compile(names).items[0].parts[2].section,'impact')
+ rmSync(join(root,names[2]))
+ writeFileSync(join(root,'03-unrelated.md'),'# Notes')
+ assert.match(discover(root).warnings[0],/03-investigation/)
+})

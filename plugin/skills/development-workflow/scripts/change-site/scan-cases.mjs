@@ -75,14 +75,16 @@ export function reconcileDeclarations(path,body,records){
    result.status='ambiguous'
    result.reason='Multiple declarations match the same case'
   }else{
-   const [{line,start}]=hits
+   const [{line,start,rows}]=hits
    result.line=line
+   if(rows!==undefined)result.parameterRows=rows
    if(!claimed.has(start))claimed.set(start,[])
    claimed.get(start).push(result)
   }
  }
  for(const group of claimed.values())for(const result of group){
   result.status=group.length===1?'matched':'ambiguous'
-  result.reason=group.length===1?'Recorded case and static title':'Multiple cases share one declaration'
+  result.reason=group.length!==1?'Multiple cases share one declaration':
+   result.parameterRows!==undefined?'Recorded declaration template only. Individual inputs and runs not verified.':'Recorded case and static title'
  }
 }

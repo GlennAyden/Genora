@@ -123,9 +123,9 @@ if(mode==='impact'){
  if(mode==='audit'||mode==='accept'){
   const {projectSummary}=await import('./project-summary.mjs')
   const {sourceScope,referenceWarnings,coverage,projectReadiness,warnings}=projectSummary(input,model,inv,'audit',id,delta,{...audit,referenceIssues})
-  const {importGate}=await import('./import-readiness.mjs')
+  const {recordedImportGate}=await import('./import-readiness.mjs')
   const scan=accepting&&options.code?(await import('./scan-project.mjs')).scanProject(options.code,{model:input.render(),...scanOptions}):undefined
-  result.importReadiness=importGate(content.importChecks,referenceWarnings,scan)
+  result.importReadiness=recordedImportGate(model,inv,referenceWarnings,scan)
   if(mode==='accept'){
    inv.verifySource()
    if(result.importReadiness.status!=='accepted')process.exitCode=1
@@ -137,11 +137,11 @@ if(mode==='impact'){
  if(importing){
   const {importPlan}=await import('./import-plan.mjs')
   const plan=importPlan(input,inv,options.code,scanOptions)
-  const {importGate}=await import('./import-readiness.mjs')
+  const {recordedImportGate}=await import('./import-readiness.mjs')
   // Review the recorded input, never the prospective staged changes.
   const {reviewDocuments}=await import('./project-summary.mjs')
   const {referenceWarnings}=reviewDocuments(input,model,inv,{referenceIssues})
-  const importChecks=importGate(content.importChecks,referenceWarnings,options.code?plan.preview.scan:undefined)
+  const importChecks=recordedImportGate(model,inv,referenceWarnings,options.code?plan.preview.scan:undefined)
   Object.assign(result,{entries:inv.entries,links:inv.links,importPlan:plan.preview,importChecks})
   if(options.stage){
    const {stageImport}=await import('./import-stage.mjs')

@@ -1,6 +1,6 @@
 // The import gate concerns traceability of the recorded scope only.
 // No relationship, file count or import status proves a passing test.
-export function importChecks(m,inv){
+export function importChecks(m,inv,scan){
  const gaps=[],notes=[],features=m.features||[],docs=new Set((inv.docs||[]).map(x=>x.id))
  const check=(label,rows)=>{if(rows.length)gaps.push({label,ids:rows.map(x=>x.id??x)})}
  if(!m.schemaVersion)check('Legacy structure',['No structured import'])
@@ -30,8 +30,9 @@ export function importChecks(m,inv){
  check('Stale evidence',m.content.staleEvidence||[])
  const files=inv.sources?.files||[]
  check('Missing test files',files.filter(t=>t.caseIds.length&&!t.found).map(t=>t.path))
- const unassigned=files.filter(t=>t.found&&!t.caseIds.length).length
- if(unassigned)notes.push(unassigned+' discovered test files have no recorded case.')
+ const support=new Set(scan?.testSupport?.map(t=>t.path))
+ const unassigned=files.filter(t=>t.found&&!t.caseIds.length&&!support.has(t.path)).length
+ if(unassigned)notes.push(unassigned+(unassigned===1?' test file candidate has':' test file candidates have')+' no recorded case. Confirm whether each file defines tests.')
  if(!m.cases?.length)notes.push('No test cases recorded. Execution and coverage unknown.')
  if(!m.architectureVersion)notes.push('Architecture profile not confirmed.')
  const warnings=(inv.warnings||[]).filter(x=>!x.includes(' · awalan yang disarankan '))
@@ -60,11 +61,20 @@ const totals=rows=>{
  for(const r of rows)counts[r.status]=(counts[r.status]||0)+1
  return counts
 }
+// Filename-only discovery may include helpers. Only exclude helpers proven
+// by the current scan, never discard unmatched cases or hide missing files.
+export function recordedImportGate(model,inv,referenceWarnings,scan){
+ const checks=scan?.testSupport?.length?importChecks(model,inv,scan):model.content.importChecks
+ return importGate(checks,referenceWarnings,scan)
+}
+
 // Supplying a checkout requests additional static checks. No matching
 // relationship, file or test declaration constitutes execution evidence.
 export function importGate(checks,referenceWarnings=[],scan){
  const gaps=[...checks.gaps],notes=[...checks.notes],levels=structuredClone(checks.levels)
- if(referenceWarnings.length)gaps.push({label:'Document references',ids:referenceWarnings})
+ const reported=new Set(gaps.filter(g=>g.label==='Source warnings').flatMap(g=>g.ids))
+ const references=[...new Set(referenceWarnings)].filter(w=>!reported.has(w))
+ if(references.length)gaps.push({label:'Document references',ids:references})
  levels.recorded.status=gaps.length?'blocked':'accepted'
  const review=[]
  if(scan){

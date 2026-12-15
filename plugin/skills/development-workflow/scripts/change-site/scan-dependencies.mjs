@@ -1,7 +1,7 @@
 import {posix} from 'node:path'
 import {createHash} from 'node:crypto'
 import {dependencyIndex} from './architecture.mjs'
-import {discoveryPath,discoveryReader} from './test-sources.mjs'
+import {discoveryPath,discoveryReader,testCandidate} from './test-sources.mjs'
 import {strictJSON} from './strict-json.mjs'
 
 // Resolve names against the inventory only. A boundary can be identified
@@ -90,7 +90,17 @@ export function createResolver(root,inventory,scope){
    if(hit.path)paths.add(hit.path)
   }
   if(paths.size>1)return ambiguous('Multiple local alias targets match')
-  if(!paths.size&&filtered)return unsupported('Outside the permitted inventory','filtered-path')
+  if(!paths.size&&filtered){
+   // Classify a test's explicit artifact path, never open it or claim it exists.
+   // Keep arbitrary aliases, traversal and otherwise protected paths filtered.
+   if(local(specifier)&&testCandidate(from)){
+    const key=candidates[0]
+    const safe=key.replace(/(^|\/)(?:dist|build|out)\//i,'$1artifact/')
+    if(safe!==key&&/\.[cm]?js$/i.test(key)&&discoveryPath(safe))
+     return unsupported('Test references a build output. Artifact not inspected.','build-output')
+   }
+   return unsupported('Outside the permitted inventory','filtered-path')
+  }
   if(!paths.size)return {status:'missing',reason:'No target in the inventory',reasonCode:'not-in-inventory'}
   const path=paths.values().next().value,toProduct=owner(path)
   const picked=included(path)
@@ -119,7 +129,8 @@ export function createResolver(root,inventory,scope){
   counts[result.status]++
   const crosses=result.toProduct!==undefined&&result.toProduct!==fromProduct
   if(crosses)crossProduct++
-  if(result.status==='unsupported'&&result.reasonCode!=='external')
+  if(result.reasonCode==='build-output')limits.add('Tests referencing build outputs require artifact verification.')
+  else if(result.status==='unsupported'&&result.reasonCode!=='external')
    limits.add('Some internal imports use a filtered path or an unconfigured alias.')
   if(crosses||result.status!=='resolved'&&result.reasonCode!=='external'){
    if(diagnostics.length<maxDetails){

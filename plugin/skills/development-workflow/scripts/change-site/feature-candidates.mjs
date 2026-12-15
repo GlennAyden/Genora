@@ -1,7 +1,7 @@
 // Suggestions are projections only. They never enter the entity graph or coverage totals.
 export function routeGroup(path){
  const route=String(path||'').split(/[?#]/)[0].split('/').filter(Boolean)
- if(/(^|\/)(sign-?in|login|auth)(\/|$)/i.test(route.join('/')))return 'Authentication'
+ if(/(^|\/)(sign-?in|login|auth)(\/|$)/i.test(route.join('/')))return /^admin$/i.test(route[0])?'/admin/auth':'Authentication'
  const segment=route.slice(0,route[0]==='admin'?2:1).join('/')
  return segment?'/'+segment:''
 }

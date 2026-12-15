@@ -20,6 +20,15 @@ function candidate(path){
   /^(?:test_|spec_)/i.test(name)||/(?:Tests?|Spec|TestCase)\.[^.]+$/.test(name)||
   /(?:^|\/)(?:__tests__|tests?|spec|androidTest|integration_test|e2e)\/[^/]+$/i.test(path)
 }
+// Only a directory-based candidate can be a helper. A runner-specific
+// file name, explicit case or a visible suite registration takes priority.
+export function supportCandidate(path,body,signals,{requireExport=false}={}){
+ if(signals.declarations||candidate(basename(path))||
+   !/(?:^|[._-])(?:helpers?|clients?|fixtures?|setup|utils?|support)\./i.test(basename(path)))return false
+ const code=scriptCode(body,/^['"](?:node:test|vitest|@jest\/globals|@playwright\/test)['"]$/)
+ if(requireExport&&!/\b(?:export\s+|(?:module\.)?exports[.\s=])/.test(code))return false
+ return !/\b(?:describe|suite|test|it|specify|testWidgets|registerTests?)\b|['"](?:node:test|vitest|@jest\/globals|@playwright\/test)['"]/.test(code)
+}
 const text=value=>typeof value==='string'?value.trim():''
 function pathOf(raw){
  const path=text(raw).replaceAll('\\','/').replace(/^\.\//,'')
@@ -204,8 +213,8 @@ export function testSources(root,m,watched=new Set(),{discoverTests=false}={}){
     bytesLeft-=ref.stat.size
     const body=readText(ref),result=nodeTestCalls(body)
     // A helper under tests/ is not a suite merely because of its parent directory.
-    if(!result.hasTest&&!candidate(basename(path))&&/(?:^|[._-])(?:helpers?|clients?|fixtures?|setup|utils?|support)\./i.test(basename(path)))return
     const signals=testSignals(path,body)
+    if(!result.hasTest&&supportCandidate(path,body,signals))return
     scriptTests.inspected++
     for(const key of ['declarations','parameterized','staticRows','dynamicTables'])scriptTests[key]+=signals[key]
     watched.add(ref.file)

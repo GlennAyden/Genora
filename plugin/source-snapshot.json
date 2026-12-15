@@ -1,5 +1,5 @@
 {
-  "version": "4.2.0",
+  "version": "4.2.1",
   "files": [
     {
       "source": "development/00 - Indeks Dokumentasi Development Web.md",
@@ -1613,11 +1613,23 @@
     "packaged_files": [
       {
         "target": ".codex-plugin/plugin.json",
-        "sha256": "cf1951221757a79a75e0f122b407596ae5945c498ef56b958649e8f4c4122c31"
+        "sha256": "c426de36e01c455813aea2c950079329db9861e20a7f8bc971a1c7cea2defb0c"
+      },
+      {
+        "target": "LICENSE",
+        "sha256": "7fbf97fc30fcb1da89d2bb96b1c5b93e1b16b72e713c5cc56c259adf4aa8fd01"
       },
       {
         "target": "README.md",
         "sha256": "71cf4b4c35e9cb3ce1577c2e34e1be68c7dddc0bf5c97be4be663e30c64163cd"
+      },
+      {
+        "target": "RELEASE.md",
+        "sha256": "ab1172c778918be82528219f094cfe92065201ad2f3d63cb44614b498f92fe68"
+      },
+      {
+        "target": "THIRD-PARTY.md",
+        "sha256": "d872b1d13490f091c8c19da6413bf40bdffad3ec6a477933521b598734ad2c71"
       },
       {
         "target": "assets/logo.png",
@@ -1705,7 +1717,7 @@
       },
       {
         "target": "skills/development-workflow/SKILL.md",
-        "sha256": "63c6e1d6762602c3935aaf670854d2c12fc6716d15fb5a6ea46027e49fe52da3"
+        "sha256": "c488c37ebc363402f1ea09196d39baa075f22150e966ffa30112c2e6bbb2d33e"
       },
       {
         "target": "skills/development-workflow/agents/openai.yaml",
@@ -1864,6 +1876,10 @@
         "sha256": "25d5454205a477563b8275bb125d29dc2d435f559535ec8b95296e2b0478d781"
       },
       {
+        "target": "skills/development-workflow/references/FirstSteps.md",
+        "sha256": "a59ad814d697c63ba3bcf42fdcd6e877e767581ea4c0cb6a11e2b68a35800dcd"
+      },
+      {
         "target": "skills/development-workflow/references/Guidelines.md",
         "sha256": "4a49c341a8973470a7c02a4c25676c61fb5f012953957a310ffecc278572fc7a"
       },
@@ -1914,6 +1930,10 @@
       {
         "target": "skills/development-workflow/references/Handoff.md",
         "sha256": "08525fca6391dfb2e9119e39116ea5720f8be0fc4c11488da2e9358f963eb7e0"
+      },
+      {
+        "target": "skills/development-workflow/references/Installation.md",
+        "sha256": "632ee37d8b14446b3f396944c150935eb9a45c3d9cb75352e72d57e03e07a19f"
       },
       {
         "target": "skills/development-workflow/references/Migrasi/01 - Peta ID Dokumentasi Awal.md",
@@ -1984,20 +2004,56 @@
         "sha256": "89ebeb0fd01a470ebc77dcbba5734fd1856306fa876786f7b2ec6d46affa005d"
       },
       {
+        "target": "skills/development-workflow/references/Sharing.md",
+        "sha256": "2b38cf1dfe79c849e597033320eaed89d43b71bb5302d41a513c8a0b1f788532"
+      },
+      {
         "target": "skills/development-workflow/references/Studio.md",
-        "sha256": "02c5990f71de3202cc11b41cfc4c1a158b2c37251497282c17883c95707b96ac"
+        "sha256": "6dd16e972ef8db73e9e3beb62c69af1ad22191d045945c88c6751ddc149e527a"
       },
       {
         "target": "skills/development-workflow/references/Versioning.md",
         "sha256": "6079177f4c6ee100ff408e9b3a61ff42e4406884662f53544ddfb611058a37bb"
       },
       {
+        "target": "skills/development-workflow/references/templates/changes/01-proposal.md",
+        "sha256": "42f7a8db1a013e33ad7213e3f2a6392966b8084dc6ce424adf37ef2cbd618445"
+      },
+      {
+        "target": "skills/development-workflow/references/templates/changes/02-plan.md",
+        "sha256": "e9dc4b445c68439fe4f417611681e2f71cb4d1bc510961ed0a2f1a533e9dc032"
+      },
+      {
+        "target": "skills/development-workflow/references/templates/changes/03-review.md",
+        "sha256": "3e7de84194345d0cae02acc6cb94e0177f58e92c90d9c38f3d5ab3bd8e7b4043"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/accessibility.browser.mjs",
+        "sha256": "172472ffd766f2a256d6e4ed7072f9f83fc64e97be10c8c141f1068382495833"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/adaptive-scanning.test.mjs",
+        "sha256": "a5ab931234e8a6a006572248b5667d0e8cda1bd9fc96ece223b2884fcf06c8f4"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/alignment-check.mjs",
+        "sha256": "d3dd638760f41422e1ea41ad498b6a929f82d9dc9911cbd1ed691461cfe2a3df"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/alignment.browser.mjs",
+        "sha256": "d57943fb2f6ddf77ace531ea7d722d5f31c4dec069916a464ab7278fd0174e18"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/alignment.test.mjs",
+        "sha256": "d87a8a2241bc7e6ef09849e57de72790d940d0d8c0e0baf3f70a5cba491ae220"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/architecture.mjs",
-        "sha256": "3b0a2b94df6efb9cd9b1b3c7a431c86a4dc12bb2e3277f5def3e9277a3eda6a8"
+        "sha256": "858f2f4873abb526bb89691facd225cde5cd640f2dfd82911a31c38db37dc138"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/architecture.test.mjs",
-        "sha256": "799a56d1adbb7e228511cde80826ec161b6352e56243738d0d6f684f243ead3c"
+        "sha256": "7d3eae6b4e2bc451d37c68edd0ed2eeaf2405e6dd08d0353994f268099b3fc01"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/asset-detail.jsx",
@@ -2024,12 +2080,40 @@
         "sha256": "aaa0e84e1d420cc25c7d0533a4143dc13ff34626d2f58184aa6e1c9af7e0d1ca"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/book-example.mjs",
+        "sha256": "880379301379047d41f8f0e5d6951be3f3bb200f62dfff638b963053813360e3"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/browser-suite.mjs",
+        "sha256": "3aaeda584fa91622eaa628567f250d6d5f38d5caf9e6aff3a5d97ec262c8c9be"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/build.mjs",
         "sha256": "b70fa67a1c7bb4b10651d9e0a514089e9547b98f3c763fcfedcc379aa2a1d09e"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/canvas-edges.jsx",
+        "sha256": "6b85ebb099d6e9bc805f6795a3454a2b18492c58ff071b588f6bb3674ec6587a"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/canvas-model.mjs",
         "sha256": "b2dd1af5eb0de49be140ff87afca91e377e1ace687c9e3eabb1463b3b8602008"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/canvas-ranks.mjs",
+        "sha256": "be3b96135626f67f1ef62a822930e0f51cb9edd90aa366bfdeef450a282cc5e1"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/canvas-routing.mjs",
+        "sha256": "ac391492b19d5d2e63c597f6c9cbbb7b2d5843275e395b46f8a974b08d62826c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/canvas-routing.test.mjs",
+        "sha256": "58e6ef01685ce3fd8d8d0168107a81b702f40869f0b75d0ba6acaeeb520ac73c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/canvas-tracks.test.mjs",
+        "sha256": "cae702118ca82937d776edce67bd96a9da1694ab831ee1734f1efefe35bd6ff4"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/canvas-view.jsx",
@@ -2056,6 +2140,10 @@
         "sha256": "194ec7ecaac29a3495d905ee427df89637838668cd45f222046a0dab52dcee76"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/change-impact-graph.jsx",
+        "sha256": "79a8a76346c8ca530f18e4141da34148b0bd889bc345d4883e04e7cf90ea905a"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/change-impact.jsx",
         "sha256": "b86d89c929fec3f3dff114768e62366ea728c83a342b1553613191055cdc1dd1"
       },
@@ -2073,11 +2161,11 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/change-pages.mjs",
-        "sha256": "60d427c36926b355088344c3ac2f2dc3289ca94b07195357e316feaf37fbe376"
+        "sha256": "28d297eacc0c13df913fc04261995c3252e4880e1961dd74c719afa9f1ef05c9"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/change-pages.test.mjs",
-        "sha256": "052c3137bf5ab1d31a9f1f843f34b4591dc60710d0d04c094c32aed8e3b6517c"
+        "sha256": "a5d566c5126f1b9626f76d735ae0b6ce86b1147629b60dec16077706b9d32f88"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/change-scope.mjs",
@@ -2100,8 +2188,60 @@
         "sha256": "60b4d9ed2fd44a1b36cefc2088ad0f5b7983179fda7584751b84d363155147b0"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/checkpoint-cli.mjs",
+        "sha256": "79dbcd0e6c8e10bbf5980743f60b2da70a6f66f61df57e454398c9b99564e4b3"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/checkpoint.test.mjs",
+        "sha256": "151f0547af7ee2f37c2c5be0c24133eb532dedc273f895099b871fe4f396247b"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/checkpoints.mjs",
+        "sha256": "0e9a6da4f0edcd611d1f9bb3ce939c66f8447f08cd63fb3173a04a0ee3d876bf"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/choose.mjs",
         "sha256": "d51d1bed5106b80b894b2b12f005c390f5dc7a4130cac4f07ef5aa233d8a0be3"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/cli-errors.mjs",
+        "sha256": "53e042549fd9ef7e5d340c8f4eaff4aa891aa1339818b3add7e70dead931ce45"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/cli-help.mjs",
+        "sha256": "60ff6cf0bad28a8c47477fc88a3258aa9dba14e389bcfb4bf9d0f79a5e70f13e"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/cli-help.test.mjs",
+        "sha256": "eeabf363345cd68ec64b692d065dedb56c840c0c902f2fa7f06a4b2c7ec430ba"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/compact-content.mjs",
+        "sha256": "4645089c7a89854b7bf387efcc47e7be20edc4c66076faef8d6f51811ad9fb17"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/compact-content.test.mjs",
+        "sha256": "3d90c94f99608899da3d8b2e4430ebcc2228b98eec3e142640276cae62e49535"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/compact-context.mjs",
+        "sha256": "3a7df98f824ae1189a427c59cd8a6e2b616b9262170d5cb1b32ded3c4f66324f"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/compact-context.test.mjs",
+        "sha256": "b04894fae3839abc624df592dd31fa84fd8ea6f1cf5d15d84c717c7eb1f5289c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/compact-warnings.mjs",
+        "sha256": "e4f81bed293776ad518525bf4f0173c239c5761ae8ceb4614d7ca2eb82375f91"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/compatibility.browser.mjs",
+        "sha256": "15ddef8fed8e7b4693d0e28109d935e2547d383a23c5a020dc20a96d09045756"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/compatibility.test.mjs",
+        "sha256": "0fa03a47faa013a6cee63a88209a1217f514133bfd244190bf96be01f9359552"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/consumer-graph.mjs",
@@ -2112,20 +2252,60 @@
         "sha256": "5c92e3c13fc36d8e992ebae64d26546a83876333b82b6e60c5c90a100d4094a5"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/content-language.mjs",
+        "sha256": "dbfbf68235ff6fc7c4411e6dfe1d8e84de396daa5ca1de90b7633bae7d0f420c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/content-language.test.mjs",
+        "sha256": "33138c3c04a7a3040655a7c613aebe7dbabe271f9c4be355f022927c291c57f2"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/content.mjs",
-        "sha256": "4683fb790c18cb08169ec496ef85a5cb9a844b81e881e93987436e65c2d6f97a"
+        "sha256": "2c4e09f17828074325d98946a9ac2c490e558b7f8a52f98e615d9b6c0313cf40"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/content.test.mjs",
         "sha256": "437801236d2402bce225b3017688735a3401477f0c7cd2555d44437ef93552f6"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/context-delta.mjs",
+        "sha256": "356364583a394b8f6e7cca56e4aaad0f40282379a81e73ceb5d05dc53d3c206c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/context-delta.test.mjs",
+        "sha256": "a824ebcb5ffc897e03a2f8f723ce5a5213ca47fb120bbf84738fd95e257a8ade"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/context-history.mjs",
+        "sha256": "dc5689ca61843bd71d7ea93030aac6549bb5b4cb423d55acf0d481e99b296d0f"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/context-history.test.mjs",
+        "sha256": "58a90e3911021b60fd48c0a67bdf2483c317f83e9687eb9dbf39fa2114f01abf"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/context-lib.mjs",
         "sha256": "ca29b9c67496bcd5309b6f5c14b234a3aaaae0551953eb28298002b6e9f17535"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/context-route.mjs",
+        "sha256": "382b0b9420f5855828817b05c96a2a0c35a0bb99870e08ac35dcb087e38bcde1"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/context-route.test.mjs",
+        "sha256": "9020aa47c604e0a4e9e948229ea3998ee089d8c4dfc3d64df1223853b3ddc569"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/context-targets.mjs",
+        "sha256": "bc6816afc583c62c7de63ab3b6b11f26c73e5a8fc48e6fb67de78d33d23c8291"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/context.mjs",
         "sha256": "c282840e5497802037566b60cdbe4e55769193a26786fa1c3ef964d13e13ca49"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/delivery-home.jsx",
+        "sha256": "614310348b8eec5fae34439d4eaf629eccce6e20c0bf55101a23e3ad06718b03"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/delivery-model.mjs",
@@ -2588,12 +2768,32 @@
         "sha256": "d0e7c4e3b12b8d5292e65ec9f4a4f89839dfeb58216db9689ea3766cf4870e28"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/diagram-text.mjs",
+        "sha256": "ea4acf29aa544dcbdb8858a0fe45a2327211f3806054f8ba6f31896a04130885"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/diagram-text.test.mjs",
+        "sha256": "7cbe74fe2b236cb39d65c0f5a326eea92846427b98a1cbd2695617ba014ff9ce"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/directory.mjs",
         "sha256": "8d56509aa7cb4a94d3f01f73200a3690ff8c57dd89291e5dce379e7a17605950"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/document-index.jsx",
+        "sha256": "95c3b1428f0ea2d4d656d8fb89c470b0dd2eeedb600f01d5b920504ee7c9481c"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/document-index.mjs",
         "sha256": "f840b5ce33fc463ee22297db325a2d47ecd7f7f4e7384f17dd66faf586c7b112"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/document-pages.mjs",
+        "sha256": "e76f413bd984407e7114c6935529b0ad1d25aaf4172d8948d61f91f2f0cadfc7"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/document-routes.mjs",
+        "sha256": "147c43c95ef959681d415325457133d02170cef3bf6966a85ca0a9ae53a7a1df"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/document-search.mjs",
@@ -2604,12 +2804,36 @@
         "sha256": "1835dfad912842e09688cfafc3e6bffa61fb8b4d2969e314df2cdd42496bef95"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/document-selection.mjs",
+        "sha256": "340ba8d3b8eca1ebb79f798626a507c09e933579e58b930ad7c590cab0597654"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/document-sources.mjs",
+        "sha256": "19e045aea1028b8a524e8332c2a2f5b7332965fba1f499293c30d0e28ac399f8"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/documents.css",
         "sha256": "24fc6027364ead089aab988cf3d5f0c115f216ba8a02abe78b7aa0a5f5897a0a"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/documents.jsx",
         "sha256": "caa61bf677ec36fcd2439e241053223b1e84353319adb438293fa0f4cca68d19"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/domain-guidance.mjs",
+        "sha256": "615fb8432f48ff49383f57a327bf80c6b22181c4cf35b2e615708cc5fe186163"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/domain-guidance.test.mjs",
+        "sha256": "4db5691e90c3ea51322adcd26a29f752aa5efe109032b0cd0b5ca9f3352ae558"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/domain-help.css",
+        "sha256": "0d42c2ac103a1c1f98e26dbcbb32c01f74663e72332c57f5e6a7708acb3c28f6"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/domain-help.jsx",
+        "sha256": "fea839e1f94357b0f70c6da50f0a35c2a393b46dd9c12dc2085a7836df8818c5"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/engineering-map.jsx",
@@ -2660,6 +2884,14 @@
         "sha256": "c1a8aacf14e20c0c0aa595f29aaf9a1aa16a1eea5aa1d834a35aa38bb0eb47f8"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/execution-benchmark.test.mjs",
+        "sha256": "861916cf5ee26a22d99020569d69851680c6ec080211f0874a823cf427e903ba"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/execution-precision.test.mjs",
+        "sha256": "7fd5903439da7e8a97099f973d675b701ecd567128080b8f2d13fbc86c37bd17"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/experience-catalog.css",
         "sha256": "1517228f2ea8c921bf627e94ee8e7571ccb5870816c47832517616b963001ac0"
       },
@@ -2696,6 +2928,10 @@
         "sha256": "52cd1a741e4b20b6c08aff8c66525ee543a7d72047ed5ec3bdf58444df6061f3"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/experience-route.mjs",
+        "sha256": "c3d6b6c31971e4ad32dd70fa1dc19d7f240e1a4d112ba6ae436c801ab843afd9"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/experience.css",
         "sha256": "18fef6e131e8d0b753f4dde97c5d5928463dc5c4b2b9d26ff3a8fb27a54d30af"
       },
@@ -2704,8 +2940,44 @@
         "sha256": "e53b849d0c082c2e022ed225524b908f361793cbd7782994accf269f0e4974fb"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/explore-model.mjs",
+        "sha256": "efd54df3de74e1cc2a7c78b4ad71f5d180951c53ab8096c9b98fba880e8d6699"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/explore-model.test.mjs",
+        "sha256": "b8e58b221f3ff2603ded106d094f36cb5a16271ab9f9e0b174cb29e153615596"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/export-model.mjs",
+        "sha256": "5a2e6eeb769fb0880842d55d1b58e86d5c615c8fd0a4418d44134f16604d8ee6"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/export-model.test.mjs",
+        "sha256": "b57e12b3dc7b6bad92f75dd095a11d240ef97d19594b7431b8fdc7202333c753"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/export-panel.css",
+        "sha256": "024585305be671f6b395dcb0b5a0d28ad2a31da68ec4309f8f57922e932f58b9"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/export-panel.jsx",
+        "sha256": "f7ddd6fb83064b13ae3d01ef6c5e2df1d2c994105df9acaa8ebe942ee90deefa"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/feature-action.mjs",
         "sha256": "ae5291db1f5bf7d615587892045d8a669330ef4c9537e30592c0d7654ba68892"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/feature-candidates.jsx",
+        "sha256": "e1bd54bdaaf7fd92753e45603e92bea256958db59871191e325ef9630a45cb1d"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/feature-candidates.mjs",
+        "sha256": "f70778df86212b180453ba9deb5030ab898f84dcd08d802335324fecc30497af"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/feature-context.jsx",
+        "sha256": "6d994da39e853c393f03a2493e9693cf6854e89acdd754c5c7725e50733f91f0"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/feature-details.jsx",
@@ -2748,6 +3020,18 @@
         "sha256": "2e3c0b7330c87228bcca5591d0b6a07618700f68d8927815beaf0a60fb1474de"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/first-steps.mjs",
+        "sha256": "385dcdbc445f507e38d201ea7954bbe4e5b92200041f0cce4b5a35cdee87d115"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/first-steps.test.mjs",
+        "sha256": "cfe250ebe5a61c1bead7931a23386e2f9c507638383b56f59ddb2c31bdf467dc"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/first-use.browser.mjs",
+        "sha256": "d84e787ac7ecde7194ca61b10fae88b0f03b4d1c0c0c3b068aa00eb25cb863f2"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/full-screen.jsx",
         "sha256": "7d5989116c8731431a71691795fa89b3a6a2a58ad34e6293905238744b08d104"
       },
@@ -2762,6 +3046,10 @@
       {
         "target": "skills/development-workflow/scripts/change-site/graph-focus.test.mjs",
         "sha256": "a9eca1f1511844e82b817acb0bbd79973a34889152b04989551bf35ae22d8f56"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/graph-layout.mjs",
+        "sha256": "b5667088c031507812827f0ddf3ba31ba2c8218235e3ab83cf819c2b870e58af"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/graph.jsx",
@@ -2820,6 +3108,42 @@
         "sha256": "48001ee78f22fa6129d8518833cf45fc9740734319be15749df42cb4327cb6e0"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/identity-preview.mjs",
+        "sha256": "cd29faa37c469fae9041df6a1e7360cd9a4bf024415da5f1eba7e655ae40591d"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/import-plan.mjs",
+        "sha256": "654fe5aacce94e34a0cd800c2b76b17a62ba6c4a9cce6116d37a966b3ff901c3"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/import-project.test.mjs",
+        "sha256": "fb5642b556ff1c476c84ca78c70e6008bb1879d87ced8bda09ea1513f10553d3"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/import-readiness.mjs",
+        "sha256": "d5f2cff7d0805b7fe1931fccdb1e2f8d085302170a86dfd896d30ef9e750ed4e"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/import-stage.mjs",
+        "sha256": "827db6b85c7e0789467601348c13bb5236b5c49520dacbb39cf932f424fd4422"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/integrity.browser.mjs",
+        "sha256": "b9fbb27e02f64995d287b50a82518d737f624a23132ec1ea3e8f8ee6cf8b9cc5"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/integrity.test.mjs",
+        "sha256": "364a1cd7167af40a161e0b23a6bb4be2dc2a069f0762cd6ef2a2ca7dfc487c07"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/interaction.browser.mjs",
+        "sha256": "7809b13055a11a6e2968b9db806477f6a78631d5beb3b6c048d75b88e0a6572d"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/interaction.test.mjs",
+        "sha256": "ed4e9e0fa8ee7558deae20d95f635ff606152ec65e935610d8b64156bcd2bd35"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/inventory.mjs",
         "sha256": "98cbf4de148902fa5a404322111094316bd9a8103817f4ecf6d0fa1f30bf7bf3"
       },
@@ -2832,12 +3156,56 @@
         "sha256": "35e4196806335d9b1b60cbf2a3cf791a6adddf9327ef27ba1e065041182f0de8"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/lazy-graph.jsx",
+        "sha256": "d1a01ae6ab8849a93e89ea130360e5263bc8a0d7226b4cedc15716bc365c99b2"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/lifecycle.mjs",
+        "sha256": "8f244efd616088a4ff9dcb3162a40da139cdf5dc854413e3f728f3e16c639bd7"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/lifecycle.test.mjs",
+        "sha256": "66e6786fad84dee4e692b83d83671e589a98efde168710bddd0101535a45322d"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/live-client.js",
         "sha256": "a00db217b47730f3c230bbc620fa5c5bedaa7530624ac407a1144f290b5c5943"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/live-preview.test.mjs",
+        "sha256": "e09fe5705c65847221e9a35cdb76765c55bc06f8e78c9dec26892693182df06e"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/live.mjs",
-        "sha256": "74141f529aa82deeddf66060242163adf3e329b1bbde8a1ee5aa413a79c5353c"
+        "sha256": "3b8db3d8e4c96433c5efd326db270f5e2b58f20c32b8c37e09dc30534a9fa6e8"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/local-privacy.mjs",
+        "sha256": "45c42fac3e8589f65ae26767948a2bbf3d9dd0e6319450e5a4cf174bb0e16aaf"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/local-privacy.test.mjs",
+        "sha256": "338d5fae82b06bf9ca5bcb074aa619865bcea364c3d6dd02079487c96d2f3c83"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/local-request.mjs",
+        "sha256": "c18c599a3cc9a9d447b744b09d5c22e10cd8b54318c833e343418bf47c132cc5"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/local-retention.mjs",
+        "sha256": "e0292d1c37cd9c735554a9ecc5298d7ad176c943ba5cae4583fac2df02e4ee8d"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/local-retention.test.mjs",
+        "sha256": "dee0aef7405720ce7a1ed1a45370f22d96d64ace67ccb490a3d27f1b9f964234"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/memory-model.mjs",
+        "sha256": "91eaf9498c81023820f12764d6bfb0cf336bfcd774038a8dff9d77d8c9be3735"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/memory-model.test.mjs",
+        "sha256": "8bebc7750ae573c0604bec52cb6aae4f67922fa56938640d019ee6588047615e"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/memory.css",
@@ -2854,6 +3222,14 @@
       {
         "target": "skills/development-workflow/scripts/change-site/memory.test.mjs",
         "sha256": "014378f1d44d7623bde7901f2b0aa770f610f90936e52c06db5db472f18bbfc4"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/mobile.browser.mjs",
+        "sha256": "a30a0c4f383c5eb8f9634d1ed93ffe2b51cc41054d109b761033c2515975bd26"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/navigation.browser.mjs",
+        "sha256": "5258922445903a80e2f88883de9072afe235393bebe0951d0e672802576a7d87"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/navigation.css",
@@ -2873,7 +3249,23 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/open.mjs",
-        "sha256": "c4c0024c5f215cd1c3e58938b75505504a65df206e354c153cd1af8a33d879a3"
+        "sha256": "efbb099ca3009e10a1b592877f49e8ba2c439e5b08912e312bbd0c37ca21c611"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/operations-model.mjs",
+        "sha256": "7062661f7a2c9d5afe74c0e7b9cf99d5c2895be0d7c4a487c5c2cebc6332e37e"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/operations-model.test.mjs",
+        "sha256": "42478c67bad3d64b93e65683aa6e74f97e996f5e215c1bc74eaaf558079d4125"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/operations.css",
+        "sha256": "b419936e5ae536beffee8170267bc166adb950a86dd4b6b153ec27b830feb518"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/operations.jsx",
+        "sha256": "d59d7670e9369b75ea7fed840f8d7cf6f63e314bc7e0e41626dd0e7fb94c4918"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/overview-attention.mjs",
@@ -2900,12 +3292,20 @@
         "sha256": "84dd2745638cb4d2cefa8b513c7b0615fd63b06c4ea4ad04f712e8cc35ec5e1d"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/package-alias.mjs",
+        "sha256": "ea241b6fa485726c3639dbcfe7b4d1da8ce398d53e1a101648befebf3812b459"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/package-alias.test.mjs",
+        "sha256": "c238e451df9a82c75b65915a6ec9d915a4bc4341e6d4eca7d97396a4850e4230"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/package-lock.json",
-        "sha256": "b75b66f33f00730743b4a24e7e3a4fe0919f746b41eca5af6d42f4554428e2b4"
+        "sha256": "ef4bb7b4f7628d5d9a0ebbca15f810f62f2fcc8f9929d194610856dd16771e01"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/package.json",
-        "sha256": "acc95453b1dae9d6d788064e8b77babc181f3e463e2eaec7f50f97cfcf8bd381"
+        "sha256": "2c1d40be73e483a833372f052a614491bf50c7c3c029f5ca15a7fff081cce728"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/passport.css",
@@ -2922,6 +3322,26 @@
       {
         "target": "skills/development-workflow/scripts/change-site/passport.test.mjs",
         "sha256": "ff50cc43bd0837c8765c006936ab18292d13a4973b9fb1bcb749c96bbf9e243e"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/performance-budget.mjs",
+        "sha256": "550481a815c38ab40e62e522a108bdb0c99d2ba71841cd18ec802b2c0395a399"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/performance-data.mjs",
+        "sha256": "001642ad304ae8f941ba09c1713d8cefeb0ae584b81bbcb1ce15051f53c4f810"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/performance.browser.mjs",
+        "sha256": "524adecb446243ee3671257020ff44519a382e05ebd06683d8bb2bfee5326d78"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/performance.test.mjs",
+        "sha256": "f63c6c66fbadf1a78d2628bd0741ad25b6916d485c3b57aea3041353b8b2b6d7"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/pixel-cache.mjs",
+        "sha256": "d0fb3e19e426a2d084b9f727f5f75138b28728c5af15e8da2781989c55092e00"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/platform-code.test.mjs",
@@ -2942,6 +3362,26 @@
       {
         "target": "skills/development-workflow/scripts/change-site/platform-views.test.mjs",
         "sha256": "9db24a54ca3ccff8f306d541658f5107eca6a186d1ddc755ec13138f3c3ef8d4"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/portability-check.mjs",
+        "sha256": "f425acf57039a00bee96ecb79fca63ddb4300bddaee469e9425b4b2336312439"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/privacy-summary.jsx",
+        "sha256": "0f57fe14733a798a89a2c5d04936e30d40efeeffaae244aa6dfd20680025f133"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/privacy-text.mjs",
+        "sha256": "903a56c45fca7145349130e2f6c43899e8fbb302141504361e99c23278a1b5b9"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/privacy-text.test.mjs",
+        "sha256": "850b94ef9dfec790c18d1779e9eed7431f0c1a762e794a8fbe2c30055f03493d"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/privacy.browser.mjs",
+        "sha256": "588b820bb9574e65dd331abbe7f8c55850d4647888f2e5183239c83f08407694"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/product-block.jsx",
@@ -2992,8 +3432,36 @@
         "sha256": "a03b1e85eafa4cc5fea4807abbaf427becad4fa3b168024560d90522dd1fc93a"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/profiles.mjs",
+        "sha256": "39a3865ab120437fc60da1074e56704bcdc2869da306c12854eb587818096624"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/profiles.test.mjs",
+        "sha256": "0ba01b874be9fd5b96ba71328c6e2a1a548ceb472b2319c5259b35ddc2e85db3"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/project-destination.mjs",
+        "sha256": "06547d6e52b3a3a6dddbcacf5f47209d9bec527d50edd5cb3ccc345f1616cbfe"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/project-destination.test.mjs",
+        "sha256": "b2311eec415e438084cc577bee11e56b463c870bc6332b845b98bcd5cd2c8803"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/project-documents.mjs",
+        "sha256": "c76738fbb3e2471001f6b9711d11f705abc8bedf906bccad9c323d105fc7a367"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/project-panels.jsx",
         "sha256": "61448970d737b285222c4e44dd0e5b8427b22467784ec08aa39385765fda3bdf"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/project-scope.mjs",
+        "sha256": "091f0326a9bd0046fba67e29d65f0dad2184a75fb711af53d1eb95a2f8be304c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/project-summary.mjs",
+        "sha256": "8b25e1c997377a1de1bb923c9c4d82d5c534185ad88b5f1b7d698128aa2375b7"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/project.mjs",
@@ -3040,6 +3508,30 @@
         "sha256": "da7bdc98ae05b9bdb625d00caf9587e5ea662c30115156d78ec9a76c69cecf0e"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/public-export.mjs",
+        "sha256": "29db0d728a5d6d7d15539f1075702eb4784a08418a0c75c24966e2faff24e758"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/public-export.test.mjs",
+        "sha256": "80e66ae5a2a8ecfb653b9d08f3e0000c72d123e18c24bcd77a5a5d424bc19f4f"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/public-gate.mjs",
+        "sha256": "7c8157d725f25897c4a610e77a86da3c3f2ee94f5a1598519689782940c2a96e"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/public-gate.test.mjs",
+        "sha256": "ac8f0d581580848062e7456b42f2cb8cde60dbacfc091e6dfc08bbcb54fb537f"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/public-media.mjs",
+        "sha256": "38c7cc2377fe9003a911a88aa3b58526a3096f4c43ff239cdf5ebeb5304467f8"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/public-media.test.mjs",
+        "sha256": "d4947c26a7f9ecf510d79edc9412c95df41b64d11ef56703cacf2dfaba2fc53c"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/reader.css",
         "sha256": "243eb9f5abfcac3324861f09a87bd5ddbfa6ba7641719228a0c740d483f2747f"
       },
@@ -3052,12 +3544,40 @@
         "sha256": "6e76c20e337ef2e1edb89f7218ff09b423d5270313355fd3a200948981bae68a"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/real-project.test.mjs",
+        "sha256": "b7ade4227577cde8d2d0fbfa38121f69ae88c6abcd10eb2accb3a91b38409f97"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/record-links.mjs",
         "sha256": "eec415608585f3d4652d49b379bdd4f34ae177379c61dde22406cff3164aaab0"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/record-links.test.mjs",
         "sha256": "e2566f2ebb7d1b609e840a866d5c42f6cb19e61a5aff0eea9e12374475ef1185"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/recovery.mjs",
+        "sha256": "02b4ab8b73ed606e2d9234222fed5d9b186fcf4e83ba8d41a6762852566c9c44"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/registry-graph.jsx",
+        "sha256": "a8a1597a9c6fb6b4c807675b2a5830ce823b8e98550c36bbc7d6b7a86d89b911"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/registry-model.mjs",
+        "sha256": "77d467dec260b3b28238aa2c8b9f4cc12e13e7d29c2ecf5fee5e84c89c7de72f"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/registry-model.test.mjs",
+        "sha256": "c893ad079d64112bace266c125a7bcfb8ecfd0ba20911a106f45bd50e9d762bf"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/registry-network.jsx",
+        "sha256": "13f70a897e2c504f17a869d8acbcb008bb1f4bedfaeac3867f8d3fc01ebca044"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/registry-reports.jsx",
+        "sha256": "1f7a8a287b1675a72b86565022866f62776351d20d289400908201595f7268ed"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/registry-tools.mjs",
@@ -3088,6 +3608,34 @@
         "sha256": "458059122ec121f6f9721b49aafc5ee7e0748ed3493bc009cce702a9b373ead0"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/relationship-ledger.mjs",
+        "sha256": "27b65c9cf081d4e177416b3425a811d5f12c708700c6e15270a1f58b6972a967"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/relationship-review.jsx",
+        "sha256": "6cb842e54045ed48d9cb070acb46b4b58515986d6c6e99f95448a958fdf9ce4c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/release-audit.mjs",
+        "sha256": "0ce2d7cdfd3ba9d484bc2b7547aebef860cf867d5822b40a15c122b6e256bf66"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/release-audit.test.mjs",
+        "sha256": "bb8309c4414e2395da3bd9190483608890a3b1230cbe67e524d3c1a857265ad2"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/releases.jsx",
+        "sha256": "27fdcdac14ff131f7bb81672d3b4e01352d407b639e35f0169b8932dab0429f5"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/repo-revision.mjs",
+        "sha256": "813cdf1572e0e9af4eec793bb207fea8113fb0a9164d13337d15880741c1cdb2"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/repo-revision.test.mjs",
+        "sha256": "dc2af871f47ac696c1e3fa0c06eff43ba1903ff54403c6cd652b4f36d0cea3ea"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/requirements-model.mjs",
         "sha256": "02131fab43e3c8159ea9e54d5c1eb3f060fbd6a744db56c746695945b917fa3e"
       },
@@ -3112,6 +3660,22 @@
         "sha256": "1dd72ae6e4b4b0c3a413b77d4ee2f4c2b7de3f71f8c6ab5503cf219b4587fab1"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/result-window.css",
+        "sha256": "ee9a1e0ceef8615e5db05a4b32b1e5acabf46f05a79d06d442f34bd8b38a2fb5"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/result-window.jsx",
+        "sha256": "d3b35b040ab82e3835bf9cb87f80c844b00520c289cab3cf4157cd3a929fba64"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/review-draft.mjs",
+        "sha256": "c03dbd11a61dfc90f6a5ce750307450428d671607eea49bc3f3fb3e68ed58b47"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/review-draft.test.mjs",
+        "sha256": "2f12c180c4e1198b817baba2c442efa552446f617191688f37eae3bd5eb99363"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/review-filters.mjs",
         "sha256": "a2c3ec2f386cb63c5ee4acb1c6af9a22e715195c770f31d768206c867f857d94"
       },
@@ -3122,6 +3686,10 @@
       {
         "target": "skills/development-workflow/scripts/change-site/review-labels.mjs",
         "sha256": "1119c5be108c96b023ba78e95839b8c9a032a4b422698c6eecaa40bb785bc9a8"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/review-panels.jsx",
+        "sha256": "8d08c6c68713cda7809e6ff184457bde6e64e5c9cbd9c07f4bb769153adb6d1d"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/review-state.mjs",
@@ -3140,6 +3708,18 @@
         "sha256": "908be0b0426045f34f9b735a00ea54b88bbd2055089bbd2a4210c33e27a36170"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/route-scan-files.mjs",
+        "sha256": "e485aa3fa535b6b1ad521a80a107b5fd24e5d605b7c04e709be0cf218209c565"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/route-scan.mjs",
+        "sha256": "2a60b710fe2ac9b0f1ca81e35c38b58ae7893c236fae3deea804210b6ae6fc44"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/route-scan.test.mjs",
+        "sha256": "fd29a46a16e69460865f0e9468e6aa59386fd5edfcf3eb59b279011c11717faf"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/route-scope.css",
         "sha256": "0999dca2b8061516c78ea08ae5ff4a68fe8128eedfbc3f2c97b73f8746c617bb"
       },
@@ -3156,12 +3736,256 @@
         "sha256": "974e145fbeacc1977d1345136eb20a3aeaeb46dfae12fb7bdcd08804ee13db91"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/runtime-check.mjs",
+        "sha256": "5fe146d058bb8059fa0e97580dba5a82c18254e2df7d5aebf28a26d6914905ff"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/runtime-check.test.mjs",
+        "sha256": "61e4d0632bc4d7959fe7e9c3a5adbd1dac5aa2e2275fadd137436846818a171a"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/runtime-kit.mjs",
+        "sha256": "e0b929cb2859b9de49772c29c9edf65f5b31ca6826e60005119d5eec7aa167f1"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/runtime-kit.test.mjs",
+        "sha256": "76f1146c223fc9c4e82b05cfd27d0bde10f05e74a5636035a42ccd042f9a2eb6"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/runtime-panel.css",
+        "sha256": "338a38b85bef8e5f1332b9cc71bc07a1f9a7956f80685e94211933133df3a6d3"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/runtime-panel.jsx",
+        "sha256": "13f1838bda4c4bff85efe70c028bacead2c2dd39bd605606d5d77d2c72ccdbb4"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/runtime-proof.mjs",
         "sha256": "e8558e26c247d6d2791afe2d2512ce228de9de427fde4b8512b297206b715cf7"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/runtime-proof.test.mjs",
         "sha256": "00771d7e1a3c960641ecfe9b11b6b01dbc0dba2ad1fa4eb4c3b670275c7632b5"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/runtime-recovery.test.mjs",
+        "sha256": "bd67c9d64a039ab6e070c83d4f26e76662757d341268a0bb2e58d88e42d56b90"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-architecture.mjs",
+        "sha256": "b0a508299257cb7a063fc64954704a1120e0380baf5dbfc18c544949f6a1d9c1"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-browser-response.mjs",
+        "sha256": "8ac94abfa4a72637b537131f8b54180fb3a641fc0e86a8d749903f411da542b2"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-browser-response.test.mjs",
+        "sha256": "91b4ca6e89397a9fe8d1c8b8e9671e343f9115edbfa5f2b6bea8642f4ad8c535"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-callbacks.mjs",
+        "sha256": "fd2f0a034e32fd5e2fbad0e0d6e6da65a32e0ec45c068e74cdc92f00965d4c5b"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-cases.mjs",
+        "sha256": "461c295f92db598987f5d49943f9a92cc42d343d7eed6ab0324817dc7eedbff6"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-conditions.mjs",
+        "sha256": "00e5eca28ddbfd2ab4b989ef431b7f6d75bbfc8f28d292b9fbc81ab68e1f5c5e"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-context.test.mjs",
+        "sha256": "6a2599444af03903735afced825332a63d679829e5d6028e18046932cd80b0f7"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-dependencies.mjs",
+        "sha256": "99e6162ce04146f7a6c2b2e040926d7aacb6438a70debc266376d38288e6ec51"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-dependencies.test.mjs",
+        "sha256": "41dc3ca21d393268e7f0cd94e6ee8fda084c97c22e3b4a1d76b61d49237604d6"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-evidence.mjs",
+        "sha256": "af7701443b82b0c3bcda67f1c82eacb149223e664b8f384c687d5c36167b0d71"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-guard-context.test.mjs",
+        "sha256": "4689833669d7885895354e0e8d2d4c9bdae7355921c983dad29410d2326739b4"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-hosting.mjs",
+        "sha256": "197789a651ce90e6699a42f42faccd18cdeb536fe14ceb16ac2fefca6cf50450"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-hosting.test.mjs",
+        "sha256": "122c3e5cbf1b194b62d71cc237b57d38b1b2ea6a2aa5278e4cc98ac8cfb45727"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-html-navigation.mjs",
+        "sha256": "df1418c41b4386392308274e05317b772307acbe7cbedea16412fd39b8e84ea7"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-impact.mjs",
+        "sha256": "98ac7e0dbae9c103f8b8da30f2587ece25fc5197ba66229c486712ac54b9ccd9"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-impact.test.mjs",
+        "sha256": "61b5a0202a8f3087e516f32e017ed483a16902d30ee3c465b1ec7f03fdeca423"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-local-bindings.mjs",
+        "sha256": "a3e78240718acf5f7fb904acee25111d767de851e2f549880e1eace017b97dde"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-mounts.mjs",
+        "sha256": "fe9c1b59f064639003358defb40e4a6de09061cb325eb84cb10d3c3c269f615c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-mounts.test.mjs",
+        "sha256": "2435ea8696e7cfbc1819eca7186f915b40df4ce63de39a19b0f7641bf4433ab6"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-navigation.mjs",
+        "sha256": "1db1b0048569e68f58c7cf129b40ccd1850dee0ce6b538c234f54f8e9eb88ce2"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-navigation.test.mjs",
+        "sha256": "4b3f53610225649e8abce36ddd8a8957068a90f43b73a3394db98f091c7bcb14"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-nested-writes.mjs",
+        "sha256": "2753dae54c33ea6df7f65b814d268ca795f750fa59fc6ae06de57e7f1e82f3ab"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-operations.mjs",
+        "sha256": "1b744552a0be1d91c3811ef104d38d3cc56e3203022ee62ec0a27ca55ee408c0"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-profile.mjs",
+        "sha256": "829ea38da94c7880d944f2335fd063b7abda1d6348c39ab3025a6d0894043341"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-profile.test.mjs",
+        "sha256": "4e894b92a39fccada0d24a6e344d54f694cbbd68f72f3de9e8ae86dd51a3c9e9"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-project.mjs",
+        "sha256": "1f302d6ab00ed9fa0a711f5c86e293918410a0c3aadea2d272e9e58e616de5a4"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-regression.mjs",
+        "sha256": "5913f6f6bdb79f33778c235e17065c08ee1da5167ddf116cdd7d8a0aa3dedb7e"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-regression.test.mjs",
+        "sha256": "f060ec3b954a1363e52d7048dbf1409ceff9137f1b1bc9b03fea27a8e4229eda"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-relevance.test.mjs",
+        "sha256": "68a5a3bd0b80689f51c2e8618f97a3475f105704a281fd4701e692b6939844a4"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-request-path.mjs",
+        "sha256": "750f49e8b65870147b35c4e3aed5115b42993d3d80d31593d69750be1f146110"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-request.mjs",
+        "sha256": "c3ac6b77d485300c09fd6d93ed78ceb6aec8b8f5a75607ddb74e2aae7be02ec4"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-review.mjs",
+        "sha256": "a3777b3c0a3a2ab58eb2d837abe5651d8bf4883427fec2e942155755acc48391"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-review.test.mjs",
+        "sha256": "a728778a3e7f8f082dad810cf7526f198a1b5dfcddb0678c71086d36ca67a238"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-scope.mjs",
+        "sha256": "d83c92be39c36d077dd32f5010c33872776bb82926746f00d9f6afc72bcf4325"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-script.mjs",
+        "sha256": "71efceec1f6e6ff7d3aa9752e59d4115f2c84e6f04cc0cb72dd6e1e2f42f9cc1"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-script.test.mjs",
+        "sha256": "584013dd897b920ed416a70b6b8b4e55175b2c053b3db1f25ce1b8603612c57b"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-selector-schema.mjs",
+        "sha256": "da61a2ccccd8df78583eedf0481b96f706db56ad85656381edef1bd7b6116caa"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-source-checks.mjs",
+        "sha256": "d24c43ccfd570e1fb6d86fcdf95a96ea27d42e3f6f45ad9934b497474633c661"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-source-checks.test.mjs",
+        "sha256": "aca2fb8240369aacdb9f5c0e33208bea1d1ccfeda060b0c7b5643d587df2856e"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-test-context.mjs",
+        "sha256": "5d3d74edf51cc6b041edc138bed09c4db7a8852ef67ae722f7fe15e8740bcb85"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-test-context.test.mjs",
+        "sha256": "bfcb264028bf77248318695f1a970285e2ace4f1a93bc024da1080c5c4d06958"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-test-inventory.test.mjs",
+        "sha256": "6f3e76434e36fab492f682249e4de61fd9912fab136af8b401a38b07fbf67cbc"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-test-signals.mjs",
+        "sha256": "fa2aa9c99104da363c8cf5291226bbbd7d5a2716ae75bfec834871e0acb574cf"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-test-signals.test.mjs",
+        "sha256": "fd74444e400a868930ed1d1c69530dd7073017255c4d2dca7306bc66c3ba4b94"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-tooling.test.mjs",
+        "sha256": "bded42d5114f4f56ce9bcf1ddb21201b4a1eb32752fed015402e989101276cc3"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-trace.mjs",
+        "sha256": "1d756d59032e0db7e40e84e75d0231723adde1bf971f08f00cbd7f5852556169"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-vercel.mjs",
+        "sha256": "bcbceb86c7fd22842fc67bfcecc659e94ded7f30712a052783da1b1f14a5ef88"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-vercel.test.mjs",
+        "sha256": "857f655942dc767eca6c991ee1dfe2c5eb99b468b01a79fb6f9cf99bb3c47077"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-vite-mount.test.mjs",
+        "sha256": "3b86e06e051fa490576f0558c792bfe23cc959c9caed2cee7cec9459459af75c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-vite.mjs",
+        "sha256": "5b2f984b76de90b725125d3a9f783dee54710a4955c79ac044c1f74fdce10031"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-walk.mjs",
+        "sha256": "f4b12a18c76854bc0e5fa179c7667b3288d99aa4c966f2331cd01dca227a11e9"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-worker.mjs",
+        "sha256": "de4fb538d313388bde9e0d5c7e8554068f4379dcf7c06fc08d366a9a291ac938"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scan-worker.test.mjs",
+        "sha256": "2316bad4ca2a444f058ef971b7a11ba3987d53ef5648b8c2f26899818f532731"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/scanning-accuracy.test.mjs",
+        "sha256": "425223708fbaa1bfc1f27a670add62a140e11187a15aea8a8cd82c9fa3b56dbf"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/schema.json",
@@ -3200,6 +4024,34 @@
         "sha256": "af97c0854298d1a3599c8c47f184278601174b7f0a01bff611ef9978273ade4e"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/semantic-scan.test.mjs",
+        "sha256": "d0f961685868961b3dba72d08db33255820e7e2f51b9bf23680612c744bf55f9"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/sharing.mjs",
+        "sha256": "ce1b13cc992dca35bc76849c66e72db47db512c734af86f3d97c6f519b16d482"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/sharing.test.mjs",
+        "sha256": "ab115ee18797404e653bb28fcabde65f0d62ad891c96c32f740981dcce6eb138"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/simulation-contract.mjs",
+        "sha256": "cff19c2e0f34304e517ac4cf6c1233584bc33bfd16c436f553d784d03a0cf036"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/simulation-results.jsx",
+        "sha256": "3abb019e7de29758fa78292acf0f6ebe158eb9ac8ba23568e4899aa69ea9a631"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/simulation-route.mjs",
+        "sha256": "21cab39c3604f91f1e102f40547c8fa0f217dccc73dbfe4bb7fbff1352b8d291"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/simulation-scenarios.test.mjs",
+        "sha256": "ef2df078928eac8f86db87f4ec12a2272479026fb60156387b1b48a13241574c"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/simulation.css",
         "sha256": "5cb9b919dd15c89d0a56a25625ca3353b377457de521f2bc27977a4f97789015"
       },
@@ -3222,6 +4074,38 @@
       {
         "target": "skills/development-workflow/scripts/change-site/site.js",
         "sha256": "0bad997a78f461d315c097be709ed05ce3249cdbbe354e891559012fd53f0c4a"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/snapshot-index.mjs",
+        "sha256": "e18c298d93bf26ab84c0db0496df105317530bbaf7a49507f94cea227f1b1705"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/source-choice.mjs",
+        "sha256": "45881361bdd0f54b09b865c0b03e2ecafa65eb3b6b6dbaba12ee005f25dd5a17"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/source-choice.test.mjs",
+        "sha256": "b59548578ec254112335be80af957f20ee6f80dfe99f50232555f8275ec46c4a"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/source-guard.test.mjs",
+        "sha256": "55ef6a5e022e59cb83241190df614a1aff37fe31ef18a86e40d6134e7df38f33"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/source-parity.mjs",
+        "sha256": "dbbf060b3afca6b94b6f595a19fc23271d375ae80ee41a543e63b1636dde6634"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/source-parity.test.mjs",
+        "sha256": "10b294e43c2ac4f5ca5cf7db0930ed56efe313e43f8e3b719fee8af2bdf58032"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/source-policy.mjs",
+        "sha256": "382c7c94169ac296d361e24f7e6eb8df5e3ac6169bbd9bcc01088f837a950772"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/source-scope.jsx",
+        "sha256": "0e5d3e6f0104031a643064c6454758632ed3e805d599b6c53c0d7152a2cb00cb"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/standard-engineering.mjs",
@@ -3248,8 +4132,40 @@
         "sha256": "3c0aea2f7f6539d9c311ff55cee2cd92f0f2c13e7240a684a3d1ad6c9adecb76"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/storage-panel.jsx",
+        "sha256": "19f620143cc68742294e81061ec48efffa5be06078ea364497adb02cbc40d9c4"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/storage-portability.mjs",
+        "sha256": "ffc7b1b324734ecb73ed2d9f15662896874711bddd1c89a12a7872882b91f2ef"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/storage-portability.test.mjs",
+        "sha256": "5c147aaf9386b65205d83e9d9f467a2cc0cb8c9f29939eac3bf816da34be8266"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/strict-json.mjs",
+        "sha256": "6d204c411964d79cae99c5c42f531327b8dd2b060a56d96eb346b4de11c2ab41"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/studio-icon.jsx",
+        "sha256": "2caa4e301e3284d9cc950210aa11e1ae8704fdb0549f8e7ae8141da6d4f5c8b4"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/studio-model.jsx",
+        "sha256": "71e0dde76f4a8ae19cc428745cd0a47c3a7dda47e273b272b49a1aed955f3879"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/studio-runtime.mjs",
+        "sha256": "263fc52b419904075d153e495580954010390e607a106f5e8fc5db5511aba88b"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/studio-time.jsx",
         "sha256": "f2d57ada84d50645afe9f41f1fb6991380c8005a02f67a36ccc1e5e6b7b88038"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/studio-ui.jsx",
+        "sha256": "5be83bead3e2b0695e37150c6048bde01f6a899e8a6f3ae08b8ce74b3b599c73"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/studio.css",
@@ -3264,6 +4180,18 @@
         "sha256": "c424582cfa5d2a60acbe266eb1175e3a84102434efbe940ecf897223c1046f98"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/supply-check.mjs",
+        "sha256": "aae11b91856073768567ebe22337e94d71c1b666c9377d7440b9e7d215bc56c5"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/supply-check.test.mjs",
+        "sha256": "48f1a5430b33cf7ac1276a109b7988096f17725aeb3ba97b68e0527820fea8a8"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/supply-panel.jsx",
+        "sha256": "33e8c83f820724fe3ecaab00f25bde1a38aa5cd151761b8a7b60a869da06558c"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/target-evidence.mjs",
         "sha256": "893388d75d76dbedc6db739bbb94b1d7c4e6351cfc34f72bd1e2adacdea4290d"
       },
@@ -3274,6 +4202,22 @@
       {
         "target": "skills/development-workflow/scripts/change-site/task-steps.jsx",
         "sha256": "be8f18f5be8e76ff86c7494c48faea6eabdfc28c129e3f6c681d60bce790cc48"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/task-views.jsx",
+        "sha256": "7cd0c26b1e7afe4e80c3110b7a1a77a9700389dc88dcf0daafb9318ba7d71eb7"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/technical-model.mjs",
+        "sha256": "f5de1dac14c326da97a0ab8c36c921b47736b1343a9e0c4b3817bb8bfeb3bb2d"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/technical-model.test.mjs",
+        "sha256": "853128479afc2f69bb5175a2f1e5525423beb4f4ca5d3ad5189382c224c4ee0e"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/technical-records.jsx",
+        "sha256": "05dc7113afb47c732e82615025aa4b165519487dc02e139f836f9c2941897cdf"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/technical.css",
@@ -3301,7 +4245,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/test-sources.mjs",
-        "sha256": "d73f4251288c81af13cfb0d78196f210341161332751f4a6ee3a6d7310593248"
+        "sha256": "4a3f6ae3c8d5042311d39d68252b949d8c38ed5ae86034ff3a87a80bf17079d7"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/test-sources.test.mjs",
@@ -3344,6 +4288,14 @@
         "sha256": "aac1fbd48056206143aeb74dd275d5a54b4fc3390c84be4435884b6170cb011c"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/third-party.mjs",
+        "sha256": "2d078306e7f154bac66b401db4c362289683fb1b8b6fd75f69396fce551e5226"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/third-party.test.mjs",
+        "sha256": "29c2fc401e6b40052006b9b338fc8f752be57e3b24cb02d3b3cb8e17291f73bc"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/tools.mjs",
         "sha256": "ced636db95ae5654de1b6661092677e3a46a397a3e4b94b8087172e24579690b"
       },
@@ -3364,6 +4316,22 @@
         "sha256": "26d42ec815be1ba158b48cdb829892a950d0b72e793fe798c2ba5cbe2f28ee2a"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/usage-history.browser.mjs",
+        "sha256": "4800e874deb1c0ab0273a0653e28ddae221e30c7681a061dcf4dbe26cfd45059"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/usage-model.mjs",
+        "sha256": "b6be6cf6cb8105632b19b01c5c24a781b2dce500749d689239ddea7fe204d4b7"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/usage-model.test.mjs",
+        "sha256": "0cf8b1844dbc9bb90fbe34878b2acebab963823c7d144e41143c111f3eb109b4"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/usage-tasks.jsx",
+        "sha256": "5d51b8339f3a3a424d3c48957b2c8c210e090aef155e5798fa5c22979178423c"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/usage.css",
         "sha256": "1d6b19b25dd40107b521f1cd515761f0dd2672c6d1e224b24350748f5bcac858"
       },
@@ -3374,6 +4342,18 @@
       {
         "target": "skills/development-workflow/scripts/change-site/validate.mjs",
         "sha256": "80263ab701c5729669d05fe603b5f77bf6ee071fb2c1b5745517587465e8d081"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/validation-home.css",
+        "sha256": "8ec188872c1d316e265cecdb3d3b33da8d3f32b3ea5370edcca55026d973004c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/validation-home.jsx",
+        "sha256": "51628ed4e28c3821b03df546ac0bef97e8edce5f3f895fee7be4048ba761b845"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/validation-model.mjs",
+        "sha256": "ff9d94d8f29451051481e9639bf60d2329e41d1899a9ee32ca4724e8b5c5977c"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/validation-nav.css",
@@ -3388,8 +4368,28 @@
         "sha256": "eda9d2f18cd110374123e50bd5d4a65025aed7d5f4f5baf6b2c527db11964900"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/viewport.browser.mjs",
+        "sha256": "5bf797d15c5f5dd34f900e4a4e0489a27091fa3cac2fd32ee3291157a19958f2"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/workflow.test.mjs",
+        "sha256": "f78a5cb847ced612480934640764d562569406304c4bb827dc2eb7a2e98826f7"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/workspace-history.jsx",
         "sha256": "0d149a9cc7c3623c0fd314d99995776a60a0ca2f04aabd5acef0a61eb4f98c6c"
+      },
+      {
+        "target": "skills/development-workflow/scripts/release_check.py",
+        "sha256": "16a2232fe8103ce96cb1b93cc554e1355cb5142b2d717c907752a0a5831abe3b"
+      },
+      {
+        "target": "skills/development-workflow/scripts/release_package.py",
+        "sha256": "126903ac930995c96ff9decdc2c354a7202e97c900fd9e4e074d765d581462f6"
+      },
+      {
+        "target": "skills/development-workflow/scripts/release_test.py",
+        "sha256": "16a5052571636e8cab661144e84a02718dbc49bcf1a5b358b501472e6fb51732"
       },
       {
         "target": "skills/studio-content/SKILL.md",
@@ -3402,6 +4402,10 @@
       {
         "target": "skills/studio-content/references/Examples.md",
         "sha256": "6066ca83eecf663011d48c773f2c84c4d310dd3a70c8d7007d707d0c72d9cc66"
+      },
+      {
+        "target": "skills/studio-content/references/Import.md",
+        "sha256": "702cad43c75b04b3ee3d476bd3c396a456338638a0cb2f98ed712e55677a319b"
       },
       {
         "target": "skills/studio-content/references/Model.md",
@@ -3482,942 +4486,6 @@
       {
         "target": "standards/README.md",
         "sha256": "f789c019bc19aaede283398d90d262100e5f7aa1d151c0b6d8c42f3efe8ef3b7"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/delivery-home.jsx",
-        "sha256": "614310348b8eec5fae34439d4eaf629eccce6e20c0bf55101a23e3ad06718b03"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/releases.jsx",
-        "sha256": "27fdcdac14ff131f7bb81672d3b4e01352d407b639e35f0169b8932dab0429f5"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/task-views.jsx",
-        "sha256": "7cd0c26b1e7afe4e80c3110b7a1a77a9700389dc88dcf0daafb9318ba7d71eb7"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/validation-home.css",
-        "sha256": "8ec188872c1d316e265cecdb3d3b33da8d3f32b3ea5370edcca55026d973004c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/validation-home.jsx",
-        "sha256": "51628ed4e28c3821b03df546ac0bef97e8edce5f3f895fee7be4048ba761b845"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/validation-model.mjs",
-        "sha256": "ff9d94d8f29451051481e9639bf60d2329e41d1899a9ee32ca4724e8b5c5977c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/operations-model.mjs",
-        "sha256": "7062661f7a2c9d5afe74c0e7b9cf99d5c2895be0d7c4a487c5c2cebc6332e37e"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/operations-model.test.mjs",
-        "sha256": "42478c67bad3d64b93e65683aa6e74f97e996f5e215c1bc74eaaf558079d4125"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/operations.css",
-        "sha256": "b419936e5ae536beffee8170267bc166adb950a86dd4b6b153ec27b830feb518"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/operations.jsx",
-        "sha256": "d59d7670e9369b75ea7fed840f8d7cf6f63e314bc7e0e41626dd0e7fb94c4918"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/review-draft.mjs",
-        "sha256": "c03dbd11a61dfc90f6a5ce750307450428d671607eea49bc3f3fb3e68ed58b47"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/review-draft.test.mjs",
-        "sha256": "2f12c180c4e1198b817baba2c442efa552446f617191688f37eae3bd5eb99363"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/review-panels.jsx",
-        "sha256": "8d08c6c68713cda7809e6ff184457bde6e64e5c9cbd9c07f4bb769153adb6d1d"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/explore-model.mjs",
-        "sha256": "efd54df3de74e1cc2a7c78b4ad71f5d180951c53ab8096c9b98fba880e8d6699"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/explore-model.test.mjs",
-        "sha256": "b8e58b221f3ff2603ded106d094f36cb5a16271ab9f9e0b174cb29e153615596"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/studio-icon.jsx",
-        "sha256": "2caa4e301e3284d9cc950210aa11e1ae8704fdb0549f8e7ae8141da6d4f5c8b4"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/registry-model.mjs",
-        "sha256": "77d467dec260b3b28238aa2c8b9f4cc12e13e7d29c2ecf5fee5e84c89c7de72f"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/registry-model.test.mjs",
-        "sha256": "c893ad079d64112bace266c125a7bcfb8ecfd0ba20911a106f45bd50e9d762bf"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/registry-network.jsx",
-        "sha256": "13f70a897e2c504f17a869d8acbcb008bb1f4bedfaeac3867f8d3fc01ebca044"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/registry-reports.jsx",
-        "sha256": "1f7a8a287b1675a72b86565022866f62776351d20d289400908201595f7268ed"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/experience-route.mjs",
-        "sha256": "c3d6b6c31971e4ad32dd70fa1dc19d7f240e1a4d112ba6ae436c801ab843afd9"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/feature-context.jsx",
-        "sha256": "6d994da39e853c393f03a2493e9693cf6854e89acdd754c5c7725e50733f91f0"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/memory-model.mjs",
-        "sha256": "91eaf9498c81023820f12764d6bfb0cf336bfcd774038a8dff9d77d8c9be3735"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/memory-model.test.mjs",
-        "sha256": "8bebc7750ae573c0604bec52cb6aae4f67922fa56938640d019ee6588047615e"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/simulation-contract.mjs",
-        "sha256": "cff19c2e0f34304e517ac4cf6c1233584bc33bfd16c436f553d784d03a0cf036"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/simulation-results.jsx",
-        "sha256": "3abb019e7de29758fa78292acf0f6ebe158eb9ac8ba23568e4899aa69ea9a631"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/simulation-route.mjs",
-        "sha256": "21cab39c3604f91f1e102f40547c8fa0f217dccc73dbfe4bb7fbff1352b8d291"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/simulation-scenarios.test.mjs",
-        "sha256": "ef2df078928eac8f86db87f4ec12a2272479026fb60156387b1b48a13241574c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/technical-model.mjs",
-        "sha256": "f5de1dac14c326da97a0ab8c36c921b47736b1343a9e0c4b3817bb8bfeb3bb2d"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/technical-model.test.mjs",
-        "sha256": "853128479afc2f69bb5175a2f1e5525423beb4f4ca5d3ad5189382c224c4ee0e"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/technical-records.jsx",
-        "sha256": "05dc7113afb47c732e82615025aa4b165519487dc02e139f836f9c2941897cdf"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/usage-model.mjs",
-        "sha256": "b6be6cf6cb8105632b19b01c5c24a781b2dce500749d689239ddea7fe204d4b7"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/usage-model.test.mjs",
-        "sha256": "0cf8b1844dbc9bb90fbe34878b2acebab963823c7d144e41143c111f3eb109b4"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/usage-tasks.jsx",
-        "sha256": "5d51b8339f3a3a424d3c48957b2c8c210e090aef155e5798fa5c22979178423c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/studio-ui.jsx",
-        "sha256": "5be83bead3e2b0695e37150c6048bde01f6a899e8a6f3ae08b8ce74b3b599c73"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/navigation.browser.mjs",
-        "sha256": "5258922445903a80e2f88883de9072afe235393bebe0951d0e672802576a7d87"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/browser-suite.mjs",
-        "sha256": "3aaeda584fa91622eaa628567f250d6d5f38d5caf9e6aff3a5d97ec262c8c9be"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/document-index.jsx",
-        "sha256": "95c3b1428f0ea2d4d656d8fb89c470b0dd2eeedb600f01d5b920504ee7c9481c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/interaction.browser.mjs",
-        "sha256": "7809b13055a11a6e2968b9db806477f6a78631d5beb3b6c048d75b88e0a6572d"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/interaction.test.mjs",
-        "sha256": "ed4e9e0fa8ee7558deae20d95f635ff606152ec65e935610d8b64156bcd2bd35"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/mobile.browser.mjs",
-        "sha256": "a30a0c4f383c5eb8f9634d1ed93ffe2b51cc41054d109b761033c2515975bd26"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/viewport.browser.mjs",
-        "sha256": "5bf797d15c5f5dd34f900e4a4e0489a27091fa3cac2fd32ee3291157a19958f2"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/accessibility.browser.mjs",
-        "sha256": "172472ffd766f2a256d6e4ed7072f9f83fc64e97be10c8c141f1068382495833"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/content-language.mjs",
-        "sha256": "dbfbf68235ff6fc7c4411e6dfe1d8e84de396daa5ca1de90b7633bae7d0f420c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/content-language.test.mjs",
-        "sha256": "33138c3c04a7a3040655a7c613aebe7dbabe271f9c4be355f022927c291c57f2"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/diagram-text.mjs",
-        "sha256": "ea4acf29aa544dcbdb8858a0fe45a2327211f3806054f8ba6f31896a04130885"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/diagram-text.test.mjs",
-        "sha256": "7cbe74fe2b236cb39d65c0f5a326eea92846427b98a1cbd2695617ba014ff9ce"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/change-impact-graph.jsx",
-        "sha256": "79a8a76346c8ca530f18e4141da34148b0bd889bc345d4883e04e7cf90ea905a"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/graph-layout.mjs",
-        "sha256": "b5667088c031507812827f0ddf3ba31ba2c8218235e3ab83cf819c2b870e58af"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/lazy-graph.jsx",
-        "sha256": "d1a01ae6ab8849a93e89ea130360e5263bc8a0d7226b4cedc15716bc365c99b2"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/performance-budget.mjs",
-        "sha256": "550481a815c38ab40e62e522a108bdb0c99d2ba71841cd18ec802b2c0395a399"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/performance-data.mjs",
-        "sha256": "001642ad304ae8f941ba09c1713d8cefeb0ae584b81bbcb1ce15051f53c4f810"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/performance.browser.mjs",
-        "sha256": "524adecb446243ee3671257020ff44519a382e05ebd06683d8bb2bfee5326d78"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/performance.test.mjs",
-        "sha256": "f63c6c66fbadf1a78d2628bd0741ad25b6916d485c3b57aea3041353b8b2b6d7"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/pixel-cache.mjs",
-        "sha256": "d0fb3e19e426a2d084b9f727f5f75138b28728c5af15e8da2781989c55092e00"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/registry-graph.jsx",
-        "sha256": "a8a1597a9c6fb6b4c807675b2a5830ce823b8e98550c36bbc7d6b7a86d89b911"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/result-window.css",
-        "sha256": "ee9a1e0ceef8615e5db05a4b32b1e5acabf46f05a79d06d442f34bd8b38a2fb5"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/result-window.jsx",
-        "sha256": "d3b35b040ab82e3835bf9cb87f80c844b00520c289cab3cf4157cd3a929fba64"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/snapshot-index.mjs",
-        "sha256": "e18c298d93bf26ab84c0db0496df105317530bbaf7a49507f94cea227f1b1705"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/studio-model.jsx",
-        "sha256": "71e0dde76f4a8ae19cc428745cd0a47c3a7dda47e273b272b49a1aed955f3879"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/compatibility.browser.mjs",
-        "sha256": "15ddef8fed8e7b4693d0e28109d935e2547d383a23c5a020dc20a96d09045756"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/compatibility.test.mjs",
-        "sha256": "0fa03a47faa013a6cee63a88209a1217f514133bfd244190bf96be01f9359552"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/document-routes.mjs",
-        "sha256": "147c43c95ef959681d415325457133d02170cef3bf6966a85ca0a9ae53a7a1df"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/document-sources.mjs",
-        "sha256": "bfbdded3e3fb8a0b546d73747d0644a2bfc2ef43140090de9a630ef61bd93c77"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/studio-runtime.mjs",
-        "sha256": "263fc52b419904075d153e495580954010390e607a106f5e8fc5db5511aba88b"
-      },
-      {
-        "target": "skills/development-workflow/references/templates/changes/01-proposal.md",
-        "sha256": "42f7a8db1a013e33ad7213e3f2a6392966b8084dc6ce424adf37ef2cbd618445"
-      },
-      {
-        "target": "skills/development-workflow/references/templates/changes/02-plan.md",
-        "sha256": "e9dc4b445c68439fe4f417611681e2f71cb4d1bc510961ed0a2f1a533e9dc032"
-      },
-      {
-        "target": "skills/development-workflow/references/templates/changes/03-review.md",
-        "sha256": "3e7de84194345d0cae02acc6cb94e0177f58e92c90d9c38f3d5ab3bd8e7b4043"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/alignment-check.mjs",
-        "sha256": "d3dd638760f41422e1ea41ad498b6a929f82d9dc9911cbd1ed691461cfe2a3df"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/alignment.browser.mjs",
-        "sha256": "d57943fb2f6ddf77ace531ea7d722d5f31c4dec069916a464ab7278fd0174e18"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/alignment.test.mjs",
-        "sha256": "d87a8a2241bc7e6ef09849e57de72790d940d0d8c0e0baf3f70a5cba491ae220"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/document-pages.mjs",
-        "sha256": "e76f413bd984407e7114c6935529b0ad1d25aaf4172d8948d61f91f2f0cadfc7"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/project-documents.mjs",
-        "sha256": "c76738fbb3e2471001f6b9711d11f705abc8bedf906bccad9c323d105fc7a367"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/project-summary.mjs",
-        "sha256": "8b25e1c997377a1de1bb923c9c4d82d5c534185ad88b5f1b7d698128aa2375b7"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/context-route.mjs",
-        "sha256": "382b0b9420f5855828817b05c96a2a0c35a0bb99870e08ac35dcb087e38bcde1"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/context-route.test.mjs",
-        "sha256": "9020aa47c604e0a4e9e948229ea3998ee089d8c4dfc3d64df1223853b3ddc569"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/document-selection.mjs",
-        "sha256": "340ba8d3b8eca1ebb79f798626a507c09e933579e58b930ad7c590cab0597654"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/feature-candidates.jsx",
-        "sha256": "e1bd54bdaaf7fd92753e45603e92bea256958db59871191e325ef9630a45cb1d"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/feature-candidates.mjs",
-        "sha256": "e46219581d596ae730f9aad1ede2b23ef030f077606251775121aa18a46c5d9d"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/project-scope.mjs",
-        "sha256": "091f0326a9bd0046fba67e29d65f0dad2184a75fb711af53d1eb95a2f8be304c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/real-project.test.mjs",
-        "sha256": "3be60191f4b0acd8bca2c80a456b3a1671eecaca2a7154fcd446a8b70d1f86af"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/repo-revision.mjs",
-        "sha256": "813cdf1572e0e9af4eec793bb207fea8113fb0a9164d13337d15880741c1cdb2"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/repo-revision.test.mjs",
-        "sha256": "dc2af871f47ac696c1e3fa0c06eff43ba1903ff54403c6cd652b4f36d0cea3ea"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/route-scan.mjs",
-        "sha256": "9293d5912044c857b66e85e70fa2343384235230bdc145a9745ac6c16b6a6ec0"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/route-scan.test.mjs",
-        "sha256": "2e3d8c76c07158fec6e637cb177e07273d36f7c65b031500487bddb00c1ee7ab"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/source-scope.jsx",
-        "sha256": "0e5d3e6f0104031a643064c6454758632ed3e805d599b6c53c0d7152a2cb00cb"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/workflow.test.mjs",
-        "sha256": "f78a5cb847ced612480934640764d562569406304c4bb827dc2eb7a2e98826f7"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/checkpoint-cli.mjs",
-        "sha256": "79dbcd0e6c8e10bbf5980743f60b2da70a6f66f61df57e454398c9b99564e4b3"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/checkpoint.test.mjs",
-        "sha256": "151f0547af7ee2f37c2c5be0c24133eb532dedc273f895099b871fe4f396247b"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/checkpoints.mjs",
-        "sha256": "0e9a6da4f0edcd611d1f9bb3ce939c66f8447f08cd63fb3173a04a0ee3d876bf"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/identity-preview.mjs",
-        "sha256": "cd29faa37c469fae9041df6a1e7360cd9a4bf024415da5f1eba7e655ae40591d"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/integrity.browser.mjs",
-        "sha256": "b9fbb27e02f64995d287b50a82518d737f624a23132ec1ea3e8f8ee6cf8b9cc5"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/integrity.test.mjs",
-        "sha256": "364a1cd7167af40a161e0b23a6bb4be2dc2a069f0762cd6ef2a2ca7dfc487c07"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/local-request.mjs",
-        "sha256": "c18c599a3cc9a9d447b744b09d5c22e10cd8b54318c833e343418bf47c132cc5"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/recovery.mjs",
-        "sha256": "02b4ab8b73ed606e2d9234222fed5d9b186fcf4e83ba8d41a6762852566c9c44"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/source-guard.test.mjs",
-        "sha256": "55ef6a5e022e59cb83241190df614a1aff37fe31ef18a86e40d6134e7df38f33"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/strict-json.mjs",
-        "sha256": "6d204c411964d79cae99c5c42f531327b8dd2b060a56d96eb346b4de11c2ab41"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/compact-content.mjs",
-        "sha256": "4645089c7a89854b7bf387efcc47e7be20edc4c66076faef8d6f51811ad9fb17"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/compact-content.test.mjs",
-        "sha256": "3d90c94f99608899da3d8b2e4430ebcc2228b98eec3e142640276cae62e49535"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/compact-context.mjs",
-        "sha256": "3a7df98f824ae1189a427c59cd8a6e2b616b9262170d5cb1b32ded3c4f66324f"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/compact-context.test.mjs",
-        "sha256": "b04894fae3839abc624df592dd31fa84fd8ea6f1cf5d15d84c717c7eb1f5289c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/compact-warnings.mjs",
-        "sha256": "e4f81bed293776ad518525bf4f0173c239c5761ae8ceb4614d7ca2eb82375f91"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/context-delta.mjs",
-        "sha256": "356364583a394b8f6e7cca56e4aaad0f40282379a81e73ceb5d05dc53d3c206c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/context-delta.test.mjs",
-        "sha256": "a824ebcb5ffc897e03a2f8f723ce5a5213ca47fb120bbf84738fd95e257a8ade"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/context-history.mjs",
-        "sha256": "dc5689ca61843bd71d7ea93030aac6549bb5b4cb423d55acf0d481e99b296d0f"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/context-history.test.mjs",
-        "sha256": "58a90e3911021b60fd48c0a67bdf2483c317f83e9687eb9dbf39fa2114f01abf"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/context-targets.mjs",
-        "sha256": "bc6816afc583c62c7de63ab3b6b11f26c73e5a8fc48e6fb67de78d33d23c8291"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/package-alias.mjs",
-        "sha256": "ea241b6fa485726c3639dbcfe7b4d1da8ce398d53e1a101648befebf3812b459"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/package-alias.test.mjs",
-        "sha256": "c238e451df9a82c75b65915a6ec9d915a4bc4341e6d4eca7d97396a4850e4230"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/usage-history.browser.mjs",
-        "sha256": "4800e874deb1c0ab0273a0653e28ddae221e30c7681a061dcf4dbe26cfd45059"
-      },
-      {
-        "target": "skills/development-workflow/references/Sharing.md",
-        "sha256": "2b38cf1dfe79c849e597033320eaed89d43b71bb5302d41a513c8a0b1f788532"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/export-model.mjs",
-        "sha256": "5a2e6eeb769fb0880842d55d1b58e86d5c615c8fd0a4418d44134f16604d8ee6"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/export-model.test.mjs",
-        "sha256": "b57e12b3dc7b6bad92f75dd095a11d240ef97d19594b7431b8fdc7202333c753"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/export-panel.css",
-        "sha256": "024585305be671f6b395dcb0b5a0d28ad2a31da68ec4309f8f57922e932f58b9"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/export-panel.jsx",
-        "sha256": "f7ddd6fb83064b13ae3d01ef6c5e2df1d2c994105df9acaa8ebe942ee90deefa"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/local-privacy.mjs",
-        "sha256": "45c42fac3e8589f65ae26767948a2bbf3d9dd0e6319450e5a4cf174bb0e16aaf"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/local-privacy.test.mjs",
-        "sha256": "338d5fae82b06bf9ca5bcb074aa619865bcea364c3d6dd02079487c96d2f3c83"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/local-retention.mjs",
-        "sha256": "e0292d1c37cd9c735554a9ecc5298d7ad176c943ba5cae4583fac2df02e4ee8d"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/local-retention.test.mjs",
-        "sha256": "dee0aef7405720ce7a1ed1a45370f22d96d64ace67ccb490a3d27f1b9f964234"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/privacy-summary.jsx",
-        "sha256": "0f57fe14733a798a89a2c5d04936e30d40efeeffaae244aa6dfd20680025f133"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/privacy-text.mjs",
-        "sha256": "903a56c45fca7145349130e2f6c43899e8fbb302141504361e99c23278a1b5b9"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/privacy-text.test.mjs",
-        "sha256": "850b94ef9dfec790c18d1779e9eed7431f0c1a762e794a8fbe2c30055f03493d"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/privacy.browser.mjs",
-        "sha256": "588b820bb9574e65dd331abbe7f8c55850d4647888f2e5183239c83f08407694"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/public-export.mjs",
-        "sha256": "29db0d728a5d6d7d15539f1075702eb4784a08418a0c75c24966e2faff24e758"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/public-export.test.mjs",
-        "sha256": "80e66ae5a2a8ecfb653b9d08f3e0000c72d123e18c24bcd77a5a5d424bc19f4f"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/public-gate.mjs",
-        "sha256": "7c8157d725f25897c4a610e77a86da3c3f2ee94f5a1598519689782940c2a96e"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/public-gate.test.mjs",
-        "sha256": "ac8f0d581580848062e7456b42f2cb8cde60dbacfc091e6dfc08bbcb54fb537f"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/public-media.mjs",
-        "sha256": "38c7cc2377fe9003a911a88aa3b58526a3096f4c43ff239cdf5ebeb5304467f8"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/public-media.test.mjs",
-        "sha256": "d4947c26a7f9ecf510d79edc9412c95df41b64d11ef56703cacf2dfaba2fc53c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/sharing.mjs",
-        "sha256": "ce1b13cc992dca35bc76849c66e72db47db512c734af86f3d97c6f519b16d482"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/sharing.test.mjs",
-        "sha256": "ab115ee18797404e653bb28fcabde65f0d62ad891c96c32f740981dcce6eb138"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/source-policy.mjs",
-        "sha256": "382c7c94169ac296d361e24f7e6eb8df5e3ac6169bbd9bcc01088f837a950772"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/storage-panel.jsx",
-        "sha256": "19f620143cc68742294e81061ec48efffa5be06078ea364497adb02cbc40d9c4"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/supply-check.mjs",
-        "sha256": "aae11b91856073768567ebe22337e94d71c1b666c9377d7440b9e7d215bc56c5"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/supply-check.test.mjs",
-        "sha256": "48f1a5430b33cf7ac1276a109b7988096f17725aeb3ba97b68e0527820fea8a8"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/supply-panel.jsx",
-        "sha256": "33e8c83f820724fe3ecaab00f25bde1a38aa5cd151761b8a7b60a869da06558c"
-      },
-      {
-        "target": "skills/development-workflow/references/Installation.md",
-        "sha256": "632ee37d8b14446b3f396944c150935eb9a45c3d9cb75352e72d57e03e07a19f"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/lifecycle.mjs",
-        "sha256": "8f244efd616088a4ff9dcb3162a40da139cdf5dc854413e3f728f3e16c639bd7"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/lifecycle.test.mjs",
-        "sha256": "66e6786fad84dee4e692b83d83671e589a98efde168710bddd0101535a45322d"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/runtime-check.mjs",
-        "sha256": "5fe146d058bb8059fa0e97580dba5a82c18254e2df7d5aebf28a26d6914905ff"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/runtime-check.test.mjs",
-        "sha256": "61e4d0632bc4d7959fe7e9c3a5adbd1dac5aa2e2275fadd137436846818a171a"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/runtime-kit.mjs",
-        "sha256": "e0b929cb2859b9de49772c29c9edf65f5b31ca6826e60005119d5eec7aa167f1"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/runtime-kit.test.mjs",
-        "sha256": "76f1146c223fc9c4e82b05cfd27d0bde10f05e74a5636035a42ccd042f9a2eb6"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/runtime-panel.css",
-        "sha256": "338a38b85bef8e5f1332b9cc71bc07a1f9a7956f80685e94211933133df3a6d3"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/runtime-panel.jsx",
-        "sha256": "13f1838bda4c4bff85efe70c028bacead2c2dd39bd605606d5d77d2c72ccdbb4"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/runtime-recovery.test.mjs",
-        "sha256": "bd67c9d64a039ab6e070c83d4f26e76662757d341268a0bb2e58d88e42d56b90"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/storage-portability.mjs",
-        "sha256": "ffc7b1b324734ecb73ed2d9f15662896874711bddd1c89a12a7872882b91f2ef"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/storage-portability.test.mjs",
-        "sha256": "5c147aaf9386b65205d83e9d9f467a2cc0cb8c9f29939eac3bf816da34be8266"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/portability-check.mjs",
-        "sha256": "f425acf57039a00bee96ecb79fca63ddb4300bddaee469e9425b4b2336312439"
-      },
-      {
-        "target": "skills/development-workflow/references/FirstSteps.md",
-        "sha256": "a59ad814d697c63ba3bcf42fdcd6e877e767581ea4c0cb6a11e2b68a35800dcd"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/book-example.mjs",
-        "sha256": "880379301379047d41f8f0e5d6951be3f3bb200f62dfff638b963053813360e3"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/cli-errors.mjs",
-        "sha256": "53e042549fd9ef7e5d340c8f4eaff4aa891aa1339818b3add7e70dead931ce45"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/cli-help.mjs",
-        "sha256": "60ff6cf0bad28a8c47477fc88a3258aa9dba14e389bcfb4bf9d0f79a5e70f13e"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/cli-help.test.mjs",
-        "sha256": "eeabf363345cd68ec64b692d065dedb56c840c0c902f2fa7f06a4b2c7ec430ba"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/domain-guidance.mjs",
-        "sha256": "615fb8432f48ff49383f57a327bf80c6b22181c4cf35b2e615708cc5fe186163"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/domain-guidance.test.mjs",
-        "sha256": "4db5691e90c3ea51322adcd26a29f752aa5efe109032b0cd0b5ca9f3352ae558"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/domain-help.css",
-        "sha256": "0d42c2ac103a1c1f98e26dbcbb32c01f74663e72332c57f5e6a7708acb3c28f6"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/domain-help.jsx",
-        "sha256": "fea839e1f94357b0f70c6da50f0a35c2a393b46dd9c12dc2085a7836df8818c5"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/first-steps.mjs",
-        "sha256": "385dcdbc445f507e38d201ea7954bbe4e5b92200041f0cce4b5a35cdee87d115"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/first-steps.test.mjs",
-        "sha256": "cfe250ebe5a61c1bead7931a23386e2f9c507638383b56f59ddb2c31bdf467dc"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/first-use.browser.mjs",
-        "sha256": "d84e787ac7ecde7194ca61b10fae88b0f03b4d1c0c0c3b068aa00eb25cb863f2"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/profiles.mjs",
-        "sha256": "39a3865ab120437fc60da1074e56704bcdc2869da306c12854eb587818096624"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/profiles.test.mjs",
-        "sha256": "0ba01b874be9fd5b96ba71328c6e2a1a548ceb472b2319c5259b35ddc2e85db3"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/source-choice.mjs",
-        "sha256": "45881361bdd0f54b09b865c0b03e2ecafa65eb3b6b6dbaba12ee005f25dd5a17"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/source-choice.test.mjs",
-        "sha256": "b59548578ec254112335be80af957f20ee6f80dfe99f50232555f8275ec46c4a"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/project-destination.mjs",
-        "sha256": "06547d6e52b3a3a6dddbcacf5f47209d9bec527d50edd5cb3ccc345f1616cbfe"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/project-destination.test.mjs",
-        "sha256": "b2311eec415e438084cc577bee11e56b463c870bc6332b845b98bcd5cd2c8803"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/third-party.mjs",
-        "sha256": "2d078306e7f154bac66b401db4c362289683fb1b8b6fd75f69396fce551e5226"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/third-party.test.mjs",
-        "sha256": "29c2fc401e6b40052006b9b338fc8f752be57e3b24cb02d3b3cb8e17291f73bc"
-      },
-      {
-        "target": "skills/development-workflow/scripts/release_package.py",
-        "sha256": "126903ac930995c96ff9decdc2c354a7202e97c900fd9e4e074d765d581462f6"
-      },
-      {
-        "target": "skills/development-workflow/scripts/release_test.py",
-        "sha256": "16a5052571636e8cab661144e84a02718dbc49bcf1a5b358b501472e6fb51732"
-      },
-      {
-        "target": "LICENSE",
-        "sha256": "7fbf97fc30fcb1da89d2bb96b1c5b93e1b16b72e713c5cc56c259adf4aa8fd01"
-      },
-      {
-        "target": "RELEASE.md",
-        "sha256": "6bc830a7c000fe760232f3fe3c6a6ecf4342ad4145fe2734a941f50920d35fd0"
-      },
-      {
-        "target": "THIRD-PARTY.md",
-        "sha256": "d872b1d13490f091c8c19da6413bf40bdffad3ec6a477933521b598734ad2c71"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/release-audit.mjs",
-        "sha256": "0ce2d7cdfd3ba9d484bc2b7547aebef860cf867d5822b40a15c122b6e256bf66"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/release-audit.test.mjs",
-        "sha256": "bb8309c4414e2395da3bd9190483608890a3b1230cbe67e524d3c1a857265ad2"
-      },
-      {
-        "target": "skills/development-workflow/scripts/release_check.py",
-        "sha256": "16a2232fe8103ce96cb1b93cc554e1355cb5142b2d717c907752a0a5831abe3b"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/import-plan.mjs",
-        "sha256": "654fe5aacce94e34a0cd800c2b76b17a62ba6c4a9cce6116d37a966b3ff901c3"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/import-project.test.mjs",
-        "sha256": "a8ad4c3a3d4cb1cb609640545050ae578310ddffbeb4336ce587e61d9b51f4ea"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/import-readiness.mjs",
-        "sha256": "f29e93df5b0bc8f9ab0b678f69924f021bae158b7a25a78c65b1abb88011b549"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/import-stage.mjs",
-        "sha256": "827db6b85c7e0789467601348c13bb5236b5c49520dacbb39cf932f424fd4422"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/route-scan-files.mjs",
-        "sha256": "e485aa3fa535b6b1ad521a80a107b5fd24e5d605b7c04e709be0cf218209c565"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-profile.mjs",
-        "sha256": "d126bee1172def545aa1d103e523c57330f2555551618a74b22d118276557131"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-profile.test.mjs",
-        "sha256": "4e894b92a39fccada0d24a6e344d54f694cbbd68f72f3de9e8ae86dd51a3c9e9"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-project.mjs",
-        "sha256": "d8f9365e72df88c297b0163ee6d3c01462f9e4ce9db98c08ce2c3d64d595e9c9"
-      },
-      {
-        "target": "skills/studio-content/references/Import.md",
-        "sha256": "588630641f00decfc9d82ce629f98aaf59c513591881986256af1484f8a55bb6"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-cases.mjs",
-        "sha256": "a7db6c4e4b420624256b70e9fdf05d09281ed266663b1fecc0542636121de354"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-operations.mjs",
-        "sha256": "1b744552a0be1d91c3811ef104d38d3cc56e3203022ee62ec0a27ca55ee408c0"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-scope.mjs",
-        "sha256": "1904b7a43ee51505724d8232b881bec50c5a58808d04d2a9e1c32d08ed47409c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scanning-accuracy.test.mjs",
-        "sha256": "425223708fbaa1bfc1f27a670add62a140e11187a15aea8a8cd82c9fa3b56dbf"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/source-parity.mjs",
-        "sha256": "dbbf060b3afca6b94b6f595a19fc23271d375ae80ee41a543e63b1636dde6634"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/source-parity.test.mjs",
-        "sha256": "10b294e43c2ac4f5ca5cf7db0930ed56efe313e43f8e3b719fee8af2bdf58032"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/relationship-ledger.mjs",
-        "sha256": "27b65c9cf081d4e177416b3425a811d5f12c708700c6e15270a1f58b6972a967"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/relationship-review.jsx",
-        "sha256": "6cb842e54045ed48d9cb070acb46b4b58515986d6c6e99f95448a958fdf9ce4c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-architecture.mjs",
-        "sha256": "772915df10d73049f684db29d108c50868e2b165d7f8108d2c9e702b0fa83cc2"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-dependencies.mjs",
-        "sha256": "3c82765d2acbeec5a8f7c944101c8dbe544a11ba6e29add3f01d337fe26a728e"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-dependencies.test.mjs",
-        "sha256": "41dc3ca21d393268e7f0cd94e6ee8fda084c97c22e3b4a1d76b61d49237604d6"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-review.mjs",
-        "sha256": "a3777b3c0a3a2ab58eb2d837abe5651d8bf4883427fec2e942155755acc48391"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-review.test.mjs",
-        "sha256": "a728778a3e7f8f082dad810cf7526f198a1b5dfcddb0678c71086d36ca67a238"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-script.mjs",
-        "sha256": "66301a1d23d908d255f00dffa6b590117b1ed999c99e04b8a0e5f7ffe5015b1e"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-test-signals.mjs",
-        "sha256": "ff21e94b76a7720cf7c40dfcf917156cc722b4f76001ccbf2fd114aa5214c5be"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-test-signals.test.mjs",
-        "sha256": "fd74444e400a868930ed1d1c69530dd7073017255c4d2dca7306bc66c3ba4b94"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-trace.mjs",
-        "sha256": "d94d9db653addea2564e2de99ed22930bbc0e074b1df81bed7ff9126409c0a0f"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/semantic-scan.test.mjs",
-        "sha256": "d0f961685868961b3dba72d08db33255820e7e2f51b9bf23680612c744bf55f9"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/execution-benchmark.test.mjs",
-        "sha256": "861916cf5ee26a22d99020569d69851680c6ec080211f0874a823cf427e903ba"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/execution-precision.test.mjs",
-        "sha256": "7fd5903439da7e8a97099f973d675b701ecd567128080b8f2d13fbc86c37bd17"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-conditions.mjs",
-        "sha256": "00e5eca28ddbfd2ab4b989ef431b7f6d75bbfc8f28d292b9fbc81ab68e1f5c5e"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-evidence.mjs",
-        "sha256": "af7701443b82b0c3bcda67f1c82eacb149223e664b8f384c687d5c36167b0d71"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/adaptive-scanning.test.mjs",
-        "sha256": "a5ab931234e8a6a006572248b5667d0e8cda1bd9fc96ece223b2884fcf06c8f4"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-callbacks.mjs",
-        "sha256": "fd2f0a034e32fd5e2fbad0e0d6e6da65a32e0ec45c068e74cdc92f00965d4c5b"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-context.test.mjs",
-        "sha256": "6a2599444af03903735afced825332a63d679829e5d6028e18046932cd80b0f7"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-regression.mjs",
-        "sha256": "5913f6f6bdb79f33778c235e17065c08ee1da5167ddf116cdd7d8a0aa3dedb7e"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-regression.test.mjs",
-        "sha256": "f060ec3b954a1363e52d7048dbf1409ceff9137f1b1bc9b03fea27a8e4229eda"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-relevance.test.mjs",
-        "sha256": "68a5a3bd0b80689f51c2e8618f97a3475f105704a281fd4701e692b6939844a4"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-request.mjs",
-        "sha256": "c3ac6b77d485300c09fd6d93ed78ceb6aec8b8f5a75607ddb74e2aae7be02ec4"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-selector-schema.mjs",
-        "sha256": "da61a2ccccd8df78583eedf0481b96f706db56ad85656381edef1bd7b6116caa"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-walk.mjs",
-        "sha256": "de09134d59fcfacc6150d0f044254ea1cbe27575194a491728c66cafdaaf0ef1"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/canvas-edges.jsx",
-        "sha256": "6b85ebb099d6e9bc805f6795a3454a2b18492c58ff071b588f6bb3674ec6587a"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/canvas-ranks.mjs",
-        "sha256": "be3b96135626f67f1ef62a822930e0f51cb9edd90aa366bfdeef450a282cc5e1"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/canvas-routing.mjs",
-        "sha256": "ac391492b19d5d2e63c597f6c9cbbb7b2d5843275e395b46f8a974b08d62826c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/canvas-routing.test.mjs",
-        "sha256": "58e6ef01685ce3fd8d8d0168107a81b702f40869f0b75d0ba6acaeeb520ac73c"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/canvas-tracks.test.mjs",
-        "sha256": "cae702118ca82937d776edce67bd96a9da1694ab831ee1734f1efefe35bd6ff4"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-guard-context.test.mjs",
-        "sha256": "4689833669d7885895354e0e8d2d4c9bdae7355921c983dad29410d2326739b4"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-nested-writes.mjs",
-        "sha256": "2753dae54c33ea6df7f65b814d268ca795f750fa59fc6ae06de57e7f1e82f3ab"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-test-context.mjs",
-        "sha256": "5d3d74edf51cc6b041edc138bed09c4db7a8852ef67ae722f7fe15e8740bcb85"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-test-context.test.mjs",
-        "sha256": "bfcb264028bf77248318695f1a970285e2ace4f1a93bc024da1080c5c4d06958"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-impact.mjs",
-        "sha256": "2105317c45bd71c0c1de02a558e862ed0a8a29edc796569397b16283bfb9b123"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-impact.test.mjs",
-        "sha256": "61b5a0202a8f3087e516f32e017ed483a16902d30ee3c465b1ec7f03fdeca423"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-request-path.mjs",
-        "sha256": "750f49e8b65870147b35c4e3aed5115b42993d3d80d31593d69750be1f146110"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-script.test.mjs",
-        "sha256": "584013dd897b920ed416a70b6b8b4e55175b2c053b3db1f25ce1b8603612c57b"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-source-checks.mjs",
-        "sha256": "d24c43ccfd570e1fb6d86fcdf95a96ea27d42e3f6f45ad9934b497474633c661"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-source-checks.test.mjs",
-        "sha256": "aca2fb8240369aacdb9f5c0e33208bea1d1ccfeda060b0c7b5643d587df2856e"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-browser-response.mjs",
-        "sha256": "8ac94abfa4a72637b537131f8b54180fb3a641fc0e86a8d749903f411da542b2"
-      },
-      {
-        "target": "skills/development-workflow/scripts/change-site/scan-browser-response.test.mjs",
-        "sha256": "91b4ca6e89397a9fe8d1c8b8e9671e343f9115edbfa5f2b6bea8642f4ad8c535"
       }
     ]
   }

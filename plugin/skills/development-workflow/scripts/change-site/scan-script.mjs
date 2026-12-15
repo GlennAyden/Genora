@@ -1,3 +1,4 @@
+import {scopedFunctions} from './scan-local-bindings.mjs'
 import {conditions} from './scan-conditions.mjs'
 import {nestedWrites} from './scan-nested-writes.mjs'
 import {eventLine,frameworkBindings,inlineInvocation,invokesFirst} from './scan-callbacks.mjs'
@@ -12,7 +13,7 @@ export const digest=body=>createHash('sha256').update(body).digest('hex')
 const identifier=/^[a-zA-Z_$][\w$]{0,95}$/
 const verb=/^(?:GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)$/
 const dataAccess=/^(?:findUnique(?:OrThrow)?|findFirst(?:OrThrow)?|findMany|findOne|create(?:Many)?|update(?:Many)?|delete(?:Many)?|upsert|aggregate|count|groupBy|select|insert)$/
-function tokenize(body){
+export function tokenize(body){
  const literals=new Map(),patterns=new Map(),templates=new Map(),words=[],lines=[],match=new Map(),stack=[]
  const code=scriptCode(body,null,(token,offset)=>{
   if(!token.startsWith('/')&&token[0]===token.at(-1)&&token.length<=514&&!token.includes('$'+'{'))
@@ -93,7 +94,7 @@ function awaitedCalls({words:w,match,lines},i,target,bindings){
   bindings.set(j,{...target,symbol:names.get(w[j]),importLine:lines[i]})
  }
 }
-export function scriptFacts(path,body,resolver){
+export function scriptFacts(path,body,resolver,registered){
  const tokens=tokenize(body),{words:w,lines,match,values}=tokens,flow=conditions(tokens)
  const {ignored,generic,afterType}=signatures(tokens),awaited=new Map()
  const functions=new Map(),imports=new Map(),exports=new Map(),components=new Set()
@@ -265,12 +266,22 @@ export function scriptFacts(path,body,resolver){
   regions.set(start,{start,stop,fn,paramsOpen,offset:i+1})
   if(wrapped.has(name))callbacks.delete(start)
  }
+ // A route callback is an independent entry. Do not attribute its calls
+ // to the enclosing module, or to sibling handlers in the same file.
+ if(registered&&registered.hash===digest(body))for(const [start,region] of registered.ranges){
+  const {symbol,line}=region
+  const fn={path,symbol,line,calls:[],data:[],rules:[]}
+  functions.set(symbol,fn)
+  regions.set(start,{...region,fn})
+  callbacks.delete(start)
+ }
  const {bindings,wrappers}=frameworkBindings(tokens,path,functions,imports,aliases,regions,callbacks)
  for(const name of wrapped)wrappers.add(name)
  for(const callback of callbacks.values()){
   const name=callback.callee
   if(name&&delegates.has(name)&&functions.get(name)&&!imports.has(name)&&!aliases.has(name))delete callback.unknown
  }
+ const scoped=scopedFunctions(tokens,regions,functions)
  const scopes=[],nested=[],reader=requestReader(tokens,functions,importOffsets,imports)
  for(let i=0;i<w.length;i++){
   if(ignored.has(i)){i=ignored.get(i)-1;continue}
@@ -324,7 +335,7 @@ export function scriptFacts(path,body,resolver){
    }else limit(fn,line,'Data detail limit reached.')
   }
   const ref=member?imports.get(w[i-2]):imports.get(name)
-  const target=member?ref?.symbol==='*'?{...ref,symbol:name}:null:awaited.get(i)||ref||(functions.has(name)||aliases.has(name))&&{path,symbol:name}
+  const target=member?ref?.symbol==='*'?{...ref,symbol:name}:null:awaited.get(i)||scoped(i,name)||ref||(functions.has(name)||aliases.has(name))&&{path,symbol:name}
   const call=target=>{
    if(fn.calls.length>=96){limit(fn,line,'Call detail limit reached.');return}
    const flags=flow.flags(i)
@@ -337,7 +348,7 @@ export function scriptFacts(path,body,resolver){
    call(bindings.get(i))
   }else if(target)call(target)
   if(/^(?:\$?transaction|then|catch|finally|map|forEach|withTransaction|runInTransaction)$/.test(name)&&valid(w[i+2])&&[',',')'].includes(w[i+3])){
-   const cb=imports.get(w[i+2])||functions.has(w[i+2])&&{path,symbol:w[i+2]}
+   const cb=scoped(i+2,w[i+2])||imports.get(w[i+2])||functions.has(w[i+2])&&{path,symbol:w[i+2]}
    if(cb){context.callbackLine=line;call(cb)}
   }
  }

@@ -26,10 +26,11 @@ test('legacy source preview is bounded and local only',t=>{
 import {featureCandidates} from './feature-candidates.mjs'
 test('candidates connect unmapped screens, requirement labels and actions without mutating the model',()=>{
  const m={features:[{id:'F1'}],screens:[{id:'s',route:'/login',requirement:'R2',actions:[{api:'Get session'}]},
-  {id:'s2',route:'/admin/sign-in'},{id:'s3',route:'/login',featureIds:['F1']}],requirements:[{id:'R2'},{id:'R3'}]}
+  {id:'s2',route:'/admin/sign-in'},{id:'s3',route:'/login',featureIds:['F1']},{id:'s4',route:'/sign-in'}],requirements:[{id:'R2'},{id:'R3'}]}
  const initial=structuredClone(m)
  assert.deepEqual(featureCandidates(m),[
-  {key:'Authentication',screens:['s','s2'],requirements:['R2'],operations:['Get session']},
+  {key:'Authentication',screens:['s','s4'],requirements:['R2'],operations:['Get session']},
+  {key:'/admin/auth',screens:['s2'],requirements:[],operations:[]},
   {key:'R3',screens:[],requirements:['R3'],operations:[]}])
  assert.deepEqual(initial,m)
 })

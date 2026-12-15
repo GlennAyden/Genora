@@ -7,7 +7,7 @@ import {browserResponses} from './scan-browser-response.mjs'
 import {sourceChecks} from './scan-source-checks.mjs'
 import {testSignals} from './scan-test-signals.mjs'
 import {digest} from './scan-script.mjs'
-import {discoveryPath,discoveryReader,maxTestFiles,sourceSignal,testCandidate,testImports} from './test-sources.mjs'
+import {discoveryPath,discoveryReader,maxTestFiles,sourceSignal,supportCandidate,testCandidate,testImports} from './test-sources.mjs'
 
 const sorted=set=>[...set].sort()
 function add(map,key,id){
@@ -60,10 +60,11 @@ function proposal(ids,reason){
 }
 
 // File suggestions cannot create cases, assert coverage, set policy or record execution.
-export function scanProfile(root,files,features=[],{model,caseInfo=model?.content?.testing?.caseInfo,priority=[],resolvePath,resolver,trace,observe}={}){
- const limits=new Set(),tests=[]
+export function scanProfile(root,files,features=[],{workerEntries,model,caseInfo=model?.content?.testing?.caseInfo,priority=[],resolvePath,resolver,trace,observe}={}){
+ const limits=new Set(),tests=[],helpers=new Set(),importedBy=new Map()
+ let buildImports=0
  const paths=sorted(new Set(files.filter(discoveryPath)))
- const architecture=profile(paths,discoveryReader(root),limits)
+ const architecture=profile(paths,discoveryReader(root),limits,workerEntries)
  const known=new Set(paths),{owners,names}=featureIndex(features,known)
  const repository=![model?.features,model?.screens,model?.endpoints,model?.targets].some(rows=>rows?.length)
  const vocabulary=featureVocabulary(features)
@@ -115,6 +116,7 @@ export function scanProfile(root,files,features=[],{model,caseInfo=model?.conten
   if(/\.[cm]?[jt]sx?$/i.test(path)){
    test.sourceHash=digest(body)
    test.signals=testSignals(path,body)
+   if(!records&&test.signal==='unknown'&&supportCandidate(path,body,test.signals,{requireExport:true}))helpers.add(path)
    if(trace?.responseTarget&&body.includes('waitForResponse')){
     const limits={},links=[]
     for(const {route,method,...proof} of browserResponses(path,body,limits)){
@@ -131,11 +133,16 @@ export function scanProfile(root,files,features=[],{model,caseInfo=model?.conten
    }
    for(const specifier of new Set(testImports(body,{aliases:true}))){
     const hit=modules.resolve(path,specifier)
-    if(hit.status==='resolved')imports.push({specifier,path:hit.path})
-    else if(hit.status!=='unsupported'||/^(?:\.{1,2}|@)\//.test(specifier))gaps.add(path)
+    if(hit.status==='resolved'){
+     imports.push({specifier,path:hit.path})
+     if(test.signals.declarations&&hit.path!==path)add(importedBy,hit.path,path)
+    }else if(hit.reasonCode==='build-output'){
+     test.buildImports=(test.buildImports||0)+1
+     buildImports++
+    }else if(hit.status!=='unsupported'||/^(?:\.{1,2}|@)\//.test(specifier))gaps.add(path)
    }
   }
-  const context={repository,observe}
+  const context={repository,observe:helpers.has(path)?undefined:observe}
   const semantic=assertionLinks(path,body,imports,trace,owners,test,vocabulary,context)
   if(context.aggregateChecks?.length)test.aggregateChecks=context.aggregateChecks
   if(context.aggregatesTruncated)test.aggregatesTruncated=true
@@ -201,16 +208,25 @@ export function scanProfile(root,files,features=[],{model,caseInfo=model?.conten
   }
  }
  tests.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0)
+ // Preserve the helper and its actual consumers, but do not claim the
+ // assertions inside an imported utility as a separate suite.
+ const testSupport=[]
+ const suites=tests.filter(test=>{
+  if(!helpers.has(test.path)||!importedBy.has(test.path))return true
+  testSupport.push({path:test.path,sourceHash:test.sourceHash,importedBy:sorted(importedBy.get(test.path))})
+  return false
+ })
  if(filesSeen>maxTestFiles){
   limits.add('Test file limit reached.')
   skipReasons.FILE_COUNT=filesSeen-maxTestFiles
   for(const path of queue[0].slice(maxTestFiles))for(const {result} of byPath.get(path))result.reason='Test file limit reached'
  }
  const testBudget={...read.usage(),assertionVersion:3,sourceHashFormat:'sha256-utf8-without-bom',unresolvedImports:gaps.size,filesSeen,filesRead,filesSkipped:filesSeen-filesRead,skipReasons,priorityFiles:queue[0].length+queue[1].length}
+ if(buildImports)testBudget.buildImports=buildImports
  if(testBudget.filesSkipped)limits.add('Some test files could not be examined. See testBudget.skipReasons.')
  if(gaps.size)limits.add('Some relative imports or aliases are unresolved or outside the selected products.')
- if(tests.length)limits.add('Only recorded cases establish mappings. No execution or coverage inferred.')
- return {architecture,tests,...(cases.length?{cases}:{}),testBudget,limits:sorted(limits)}
+ if(suites.length)limits.add('Only recorded cases establish mappings. No execution or coverage inferred.')
+ return {architecture,tests:suites,...(testSupport.length?{testSupport}:{}),...(cases.length?{cases}:{}),testBudget,limits:sorted(limits)}
 }
 
 export {profile as architectureProfile}

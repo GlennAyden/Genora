@@ -102,7 +102,7 @@ export function walkOperation({op,entry,shared,deep,recorded,wrapper,find,servic
    if(!next){
     if(allowed)gap({from:key,line:call.line,symbol:call.symbol,...(call.path?{to:call.path+'#'+call.symbol}:{}),
      ...(call.unavailable?{importLine:call.importLine,reasonCode:call.unavailable}:{})},
-     call.unavailable==='filtered-path'?'Source excluded by discovery policy':call.unavailable?'Unavailable local import':'Unresolved local call')
+     call.unavailable==='shadowed-binding'?'Unresolved local binding':call.unavailable==='filtered-path'?'Source excluded by discovery policy':call.unavailable?'Unavailable local import':'Unresolved local call')
     continue
    }
    const {path:_,symbol:__,...site}=call

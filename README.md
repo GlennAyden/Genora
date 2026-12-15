@@ -10,6 +10,8 @@ The name draws on *genesis*, the beginning of something new, and *aurora*, the f
 
 [Genora 4.2.0 · Project Intelligence & Traceability](https://github.com/GlennAyden/Genora/releases/tag/v4.2.0) adds read-only code scanning, change impact analysis, and test suggestions with links to their source.
 
+The 4.2.1 working version on `main` also distinguishes client navigation from HTTP redirects, traces registered worker routes, and separates test declarations from their input rows. [Read the working notes](plugin/RELEASE.md).
+
 ## Install the plugin
 
 You need Git and a version of the Codex CLI that supports `codex plugin`.

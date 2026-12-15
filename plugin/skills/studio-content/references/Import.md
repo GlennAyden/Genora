@@ -4,6 +4,18 @@ Gunakan peluncur Studio dari Development Workflow. Tentukan revisi kode, batas p
 
 ## Inventaris hanya baca
 
+Pada aplikasi Vite, bandingkan halaman dengan masukan build yang dapat dibaca secara statis. Pisahkan pengalihan lokal, fragmen HTML, halaman fisik, dan kondisi yang dipilih lewat parameter URL. Untuk fungsi Vercel, periksa `source`, `handler` dan `guard` sebelum memakai metode yang terdeteksi. Pemilihan fungsi saat aplikasi berjalan masih memerlukan tinjauan. Pada proyek yang menjalankan tes Node dari direktori alat, `products.toolTests` membedakan tes yang disebut skrip dan kandidat sefolder. Pastikan alat terkait dipilih jika menelusuri seluruh dependensinya.
+
+Pada repositori beberapa aplikasi, cocokkan `base`, `root` dan `outDir` Vite dengan `outputDirectory` dari konfigurasi hosting yang termasuk lingkup. Studio mempertahankan `source` dan `outputSource` pada satu rute jika ada satu masukan yang menunjuk tepat ke salinan tersebut dengan tujuan yang sama. Konfigurasi alternatif harus ditunjuk oleh skrip build yang terbaca. Jika cakupan otomatis hanya mencakup subproyek, `products.sharedConfiguration` mencatat konfigurasi hosting di akar yang menunjuk ke HTML terpilih. Pilihan eksplisit tidak diperluas. Bandingkan dengan `--product all` bila folder hosting atau alat tes tidak terpilih.
+
+Periksa `redirects` untuk pengalihan HTML dan konfigurasi hosting. `resolvedTo` menandai sasaran lokal yang bisa ditelusuri melalui aturan perantara. Pindah bersyarat di peramban tetap menyisakan halaman awal. Tanpa bukti pengaturan hosting, perlakukan jalur berkas sebagai kandidat, bukan alamat publik terverifikasi.
+
+Untuk worker HTTP, periksa `registration`, `guard`, dan `handler` pada endpoint. Pendaftaran harus terhubung melalui impor statis ke dispatcher yang mencocokkan metode dan jalur. `throwStatus` berarti ada penolakan eksplisit di awal handler. Kontrak semacam ini tetap masuk inventaris. Jangan menganggapnya layanan aktif atau bukti otorisasi saat dijalankan. Periksa manual pendaftaran dinamis, helper dengan bentuk lain, middleware dan akses sebenarnya.
+
+`navigationAliases` dan `navigationRedirects` memisahkan normalisasi URL di klien dari pengalihan HTTP. Pastikan kecocokan awalan dan syarat navigasi. Layar atau dialog dapat berbagi jalur, sehingga ketiadaan URL mandiri belum membuktikan fitur masih berupa rencana. Konfirmasi lewat komponen dan handler. Usulan fitur untuk pintu masuk admin dan pengguna diperiksa terpisah. ID yang sudah direkam tetap diutamakan.
+
+`testSupport` memuat berkas pembantu yang diimpor tes. `testBudget.buildImports` mencatat impor keluaran build yang difilter. Bedakan lokasi deklarasi, baris data statis perulangan, dan hasil tes yang benar-benar tercatat. Templat judul yang sama persis dengan deklarasi loop literal dapat cocok satu kali bila penandanya berasal dari pengikat loop. `parameterRows` menghitung baris masukan, bukan pengujian yang lulus. Periksa ulang jumlah dan kelengkapan bila sumber tabel dihitung saat program berjalan.
+
 Untuk repositori tanpa dokumentasi, simpan laporan sementara di luar proyek dengan `node open.mjs scan "<kode>" "<laporan-baru.json>"`. Inisialisasi folder baru hanya bila diminta. Opsi lama `--apply` hanya menambahkan layar ke kanvas kosong.
 
 Untuk proyek terdokumentasi jalankan `node open.mjs content import "<sumber>" --code "<kode>"`. Hilangkan `--code` bila kode tidak tersedia. Periksa `importPlan`.

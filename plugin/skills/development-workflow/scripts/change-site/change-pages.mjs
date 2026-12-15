@@ -6,7 +6,7 @@ import {plain} from './document-pages.mjs'
 const clean=value=>typeof value==='string'?value.trim():''
 const fileName=page=>basename(page.file,'.md')
 const generic=/^(?:\d+\s*[-.]\s*)?(proposal|plan|review|brief|rencana|usulan|ulasan|ringkasan perubahan|catatan perubahan)$/i
-const byFile={proposal:'proposal',brief:'proposal',requirements:'proposal',investigation:'impact',design:'plan',plan:'plan',validation:'validation',summary:'review',review:'review'}
+const byFile={proposal:'proposal',brief:'proposal',requirements:'proposal',investigation:'impact',impact:'impact',design:'plan',plan:'plan',validation:'validation',summary:'review',review:'review'}
 function role(name){
  const slug=name.toLowerCase().replace(/^\d+[\s.-]+/,'')
  return Object.hasOwn(byFile,slug)?byFile[slug]:sectionFor(slug,'overview')

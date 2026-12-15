@@ -169,3 +169,16 @@ test('a comment-only test file cannot close a regression with a recorded passing
  assert.equal(record.state,'Open')
  assert.ok(record.regression.missing.includes('Test file contains no test code'))
 })
+
+test('only local unowned web styles are resources, missing and cross-boundary imports still need review',t=>{
+ const {put,load}=fixture(t)
+ const sources=['ui/start.js','server/enter.js'].map(path=>({path,targetId:feature.id}))
+ put('ui/start.js',"import '../css/app.css';import '../css/missing.css';import '../css/module.js';import '../server/theme.css';import '../../outside.css';")
+ put('css/app.css','body{}');put('css/module.js','');put('server/theme.css','body{}')
+ put('server/enter.js',"import '../css/app.css';")
+ const a=load({codeLayout:{roots:{web:'ui',api:'server'},reason:'separate assets',sources}}).architecture
+ assert.deepEqual(a.localStyles,['css/app.css'])
+ const issues=a.issues.filter(i=>i.kind==='boundary')
+ for(const expected of ['missing.css','module.js','outside.css','server/theme.css','server/enter.js'])assert.ok(issues.some(i=>i.message.includes(expected)),expected)
+ assert.equal(issues.some(i=>i.message.includes('ui/start.js')&&i.message.includes('app.css')),false)
+})

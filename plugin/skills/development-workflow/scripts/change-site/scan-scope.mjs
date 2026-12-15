@@ -1,6 +1,7 @@
 import {posix} from 'node:path'
 import {sourcePathResolver} from './scan-cases.mjs'
-import {discoveryPath,discoveryReader} from './test-sources.mjs'
+import {discoveryPath,discoveryReader,testCandidate} from './test-sources.mjs'
+import {strictJSON} from './strict-json.mjs'
 import {architectureProfile} from './scan-architecture.mjs'
 
 // Partition an inventory, not the filesystem. Selections never open paths
@@ -21,7 +22,32 @@ function boundary(path){
  if(/^(scripts|tools|ops)$/i.test(first))return [first,'tool']
  if(/\/(?:package\.json|Cargo\.toml|go\.mod|pubspec\.yaml|pyproject\.toml|pom\.xml)$/.test(path)&&!/(^|\/)(tests?|fixtures?|__tests__)\//.test(path))return [posix.dirname(path),'application']
 }
-export function scanScope(files,model,products=[]){
+// A root test script can point at tests colocated with support tools.
+// Keep their discovery separate from whether the script runs each file.
+// No shell expansion, globs, workspace commands or user-supplied paths.
+const sibling=/^(tools|scripts|ops)\/[\w.-]+\.(?:test|spec)\.[cm]?[jt]sx?$/i
+function rootToolTests(base,paths,limits){
+ const known=new Set(paths),dirs=new Set(),declared=new Set()
+ if(!known.has('package.json')||!paths.some(p=>sibling.test(p)))return
+ let command
+ try{
+  const read=discoveryReader(base,{byteLimit:128*1024})
+  command=strictJSON(read('package.json')).scripts?.test
+ }catch{limits.add('The root test script could not be inspected.');return}
+ if(typeof command!=='string'||command.length>16384||!/^node[ \t]+--test[ \t]+/.test(command))return
+ for(const token of command.trim().split(/[ \t]+/).slice(2)){
+  const match=/^(["']?)(?:\.\/)?([\w.-]+(?:\/[\w.-]+)*)\1$/.exec(token)
+  if(!match||!discoveryPath(match[2])||!testCandidate(match[2]))return
+  const path=match[2],dir=sibling.exec(path)?.[1]
+  if(!dir||!known.has(path)||known.has(dir+'/package.json'))continue
+  declared.add(path)
+  dirs.add(dir)
+ }
+ if(!dirs.size)return
+ const files=new Set(paths.filter(p=>sibling.test(p)&&dirs.has(posix.dirname(p))&&testCandidate(p)))
+ return {files,declared}
+}
+export function scanScope(files,model,products=[],base){
  const roots=new Map([['.','application']])
  const paths=files.filter(discoveryPath)
  const resolve=sourcePathResolver(paths)
@@ -52,12 +78,16 @@ export function scanScope(files,model,products=[]){
   if(!dirs.has(name))throw Error('Unknown product root. Select an inventoried relative directory.')
   roots.set(name,'application')
  }
+ let scopedTests
+ const scopeLimits=new Set()
  function owner(path){
+  if(scopedTests?.files.has(path))return '.'
   for(let dir=posix.dirname(path);dir!=='.';dir=posix.dirname(dir))if(roots.has(dir))return dir
   return '.'
  }
  const linked=new Set([...priority].map(owner))
  const anchored=[...linked].some(id=>!['shared','tool'].includes(roots.get(id)))
+ if(base&&!requested.size&&(!anchored||linked.has('.')))scopedTests=rootToolTests(base,paths,scopeLimits)
  const rows=new Map()
  for(const path of paths){
   const id=owner(path)
@@ -79,16 +109,19 @@ export function scanScope(files,model,products=[]){
  const selectedPaths=paths.filter(p=>selected.has(p))
  const report={mode:all?'all':requested.size?'explicit':linked.size?'recorded':'automatic',
   considered:paths.length,selected:selected.size,excluded:paths.length-selected.size,boundaries}
+ if(scopedTests)report.toolTests={listed:scopedTests.declared.size,candidates:scopedTests.files.size}
  return {owner,priority:[...priority].filter(p=>selected.has(p)),report,files:selectedPaths,
   resolve:sourcePathResolver(selectedPaths),include:path=>selected.has(path),
-  describe(base,architecture,limits){
+  describe(base,architecture,limits,workerEntries){
+   for(const issue of scopeLimits)limits.add(issue)
    const groups=boundaries.filter(b=>b.included)
    if(!base||!groups.length)return
    const read=discoveryReader(base)
    // Bound the secondary projections as well as the original inventory.
    for(const b of groups.slice(0,64)){
-    const local=groups.length===1?architecture:architectureProfile(rows.get(b.root).paths,read,limits)
+    const local=groups.length===1?architecture:architectureProfile(rows.get(b.root).paths,read,limits,workerEntries)
     if(local.roles)b.roles=local.roles
+    if(local.viteInputs)b.viteInputs=local.viteInputs
     b.capabilities=local.capabilities
     b.technologies=local.technologies
     b.roots=local.roots
