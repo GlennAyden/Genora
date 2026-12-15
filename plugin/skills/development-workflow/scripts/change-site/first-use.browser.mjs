@@ -31,6 +31,12 @@ async function visit(source,label,action){
    const open=view=>page.goto(url+'?view='+view)
    await open('Overview')
    await page.locator('.ov').waitFor()
+   for(const method of ['GET','HEAD']){
+    const icon=await page.request.fetch(new URL('/favicon.ico',url).href,{method})
+    assert.equal(icon.status(),204)
+    assert.equal((await icon.body()).length,0)
+   }
+   assert.equal((await page.request.get(new URL('/missing-preview-file.ico',url).href)).status(),404)
    try{await action(page,open)}catch(error){errors.push(label+' '+error.message);return}
    journeys.push(label)
    return

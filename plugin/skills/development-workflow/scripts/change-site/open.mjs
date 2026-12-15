@@ -137,6 +137,11 @@ const server=createServer(async(req,res)=>{
  if(!['GET','HEAD'].includes(req.method))throw Error()
  if(preview.handle(path,res))return
  const out=preview.current()
+ // Browsers probe this path even when the preview has no site icon.
+ // Respect a supplied icon and keep ordinary missing files as 404s.
+ if(path==='/favicon.ico'&&!existsSync(join(out,'favicon.ico'))){
+  res.writeHead(204);res.end();return
+ }
  const file=realpathSync(join(out,path==='/'?(existsSync(join(out,'studio.html'))?'studio.html':'index.html'):path))
  const rel=relative(out,file)
  if(rel.toLowerCase()==='live-pixels.json'||rel.startsWith('..')||isAbsolute(rel)||!statSync(file).isFile())throw Error()

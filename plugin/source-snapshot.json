@@ -3029,7 +3029,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/first-use.browser.mjs",
-        "sha256": "d84e787ac7ecde7194ca61b10fae88b0f03b4d1c0c0c3b068aa00eb25cb863f2"
+        "sha256": "efe32ea8b52384de66b1b892d6e476d77eaf8a1782d4e12a37e4935c6751d3c1"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/full-screen.jsx",
@@ -3249,7 +3249,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/open.mjs",
-        "sha256": "efbb099ca3009e10a1b592877f49e8ba2c439e5b08912e312bbd0c37ca21c611"
+        "sha256": "9dce83e36f4f51238d835644af96b1eb23fde39eacbf14c080337d4af7e41b07"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/operations-model.mjs",
