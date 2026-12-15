@@ -5,12 +5,13 @@ import {init,project} from './project.mjs'
 import {inventory} from './inventory.mjs'
 import {derive} from './derive.mjs'
 import {inspectDelta} from './content-index.mjs'
-import {currentEdits,projectPath} from './repo-revision.mjs'
+import {projectPath} from './repo-revision.mjs'
 import {scanSession,forgetScan} from './scan-incremental.mjs'
 import {platformMatrix} from './platform-matrix.mjs'
 import {featureHandoff} from './project-handoff.mjs'
 import {stackTrace} from './full-stack.mjs'
-import {projectQuality} from './project-quality.mjs'
+import {workflowCompliance} from './workflow-compliance.mjs'
+import {assessDocuments} from './project-quality.mjs'
 import {scanProject} from './scan-project.mjs'
 import {importPlan} from './import-plan.mjs'
 
@@ -54,7 +55,7 @@ const multiple={type:'string',multiple:true},str={type:'string'}
 export function projectCommand(args){
  const [mode,root,...tail]=args
  if(!root||!['detect','route','start','check','guide','trace','rescan','handoff','matrix'].includes(mode))throw Error('Use project detect|route|start|check|guide|trace|rescan|handoff|matrix <project directory>')
- const options=mode==='handoff'?{id:str,goal:str,budget:str,since:str}:mode==='rescan'?{product:multiple,forget:{type:'boolean'}}:mode==='trace'?{id:str}:mode==='check'?{feature:str,task:str,file:multiple,doc:multiple}:mode==='route'?{task:str}:mode==='start'?{name:str,capabilities:str,product:multiple}:{}
+ const options=mode==='handoff'?{id:str,goal:str,budget:str,since:str}:mode==='rescan'?{product:multiple,forget:{type:'boolean'}}:mode==='trace'?{id:str}:mode==='check'?{feature:str,task:str,file:multiple,doc:multiple,change:str,scale:str,workflow:{type:'boolean'}}:mode==='route'?{task:str}:mode==='start'?{name:str,capabilities:str,product:multiple}:{}
  const {values:o}=parseArgs({args:tail,options})
  const info=detectProject(root)
  const route=routeTask(info.kind,o.task)
@@ -66,7 +67,7 @@ export function projectCommand(args){
   const opts={products:o.product||['all'],model:loaded?.input.render(),caseInfo:loaded?.m.content.testing.caseInfo,missingCode:loaded?.inv.missingCode}
   if(o.forget)return {project:info,cleared:forgetScan(info.root,opts)}
   const session=scanSession(info.root,{...opts,deferCache:true})
-  const scan=scanProject(info.root,{...opts,session})
+  const scan=scanProject(info.root,{...opts,session,recordedInventory:loaded?.inv})
   loaded?.inv.verifySource()
   if(scan.incremental.stored===null){
    scan.incremental.stored=session.commit()
@@ -107,18 +108,17 @@ export function projectCommand(args){
   inv.verifySource()
   return {revision:inv.revision,trace}
  }
- const edits=currentEdits(info.root)
  const add=(provided=[],observed,docs=false)=>{
   const paths=provided.map(s=>s.replaceAll('\\','/'))
   if(paths.some(p=>!projectPath(p,docs)))throw Error('Use a permitted project-relative file path.')
   return [...new Set([...paths,...observed])]
  }
+ const {quality,observed:edits,contracts,impact}=assessDocuments(m,inv,{delta,changes,feature:o.feature,kind:o.feature?'feature':route.intent,
+  files:add(o.file,[]),docs:add(o.doc,[],true)})
  const files=add(o.file,edits.files),docs=add(o.doc,edits.docs,true)
- const quality=projectQuality(m,inv,{delta,changes,feature:o.feature,kind:o.feature?'feature':route.intent,task:o.task,files,docs})
- if(edits.state==='unavailable'&&!files.length){
-  if(quality.status==='ready')quality.status='review'
-  quality.issues.push({code:'scope-unavailable',level:'review',ids:[],message:'No working tree or explicit changed files.',action:'Provide --file and --doc for the reviewed scope.'})
- }
+ const strictWorkflow=!!(o.workflow||o.change!==undefined||o.scale!==undefined)
+ if(o.change===''||o.scale==='')throw Error('Provide a nonempty value for --change or --scale.')
+ const workflow=workflowCompliance(m,inv,{quality,impact,contracts,feature:o.feature,changeId:o.change,scale:o.scale,kind:route.intent})
  inv.verifySource()
- return {...output,revision:inv.revision,scope:{...edits,files,docs},quality}
+ return {...output,revision:inv.revision,scope:{...edits,files,docs},quality,contracts,impact,workflow,strictWorkflow}
 }

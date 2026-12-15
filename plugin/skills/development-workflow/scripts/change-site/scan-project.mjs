@@ -1,8 +1,12 @@
 import {createHash} from 'node:crypto'
+import {contractSources} from './contract-sources.mjs'
+import {contracts} from './contract-checks.mjs'
+import {syntaxAnalysis,syntaxDiff} from './syntax-analysis.mjs'
 import {compareScans} from './scan-regression.mjs'
 import {connectDestinations} from './scan-mounts.mjs'
 import {scanRoutes} from './route-scan.mjs'
 import {traceProject} from './scan-trace.mjs'
+import {keyOf} from './scan-walk.mjs'
 import {createResolver} from './scan-dependencies.mjs'
 import {reviewRelationships} from './scan-review.mjs'
 import {scanScope} from './scan-scope.mjs'
@@ -28,9 +32,23 @@ function index(rows,field){
  return map
 }
 
+// On large checkouts, lexical file order can exhaust the AST budget before
+// reaching the response builders of a recorded route. Follow only direct,
+// resolved calls, after explicit sources. syntaxAnalysis still enforces scope,
+// file policy and budgets, including when earlier traces are cached.
+function syntaxPriority(priority,model,graph){
+ if(!model.endpoints?.length)return priority
+ const operations=new Set(model.endpoints.map(row=>row.id))
+ const entries=new Set(graph.entries.filter(row=>operations.has(row.id)).map(row=>row.entry))
+ const direct=new Set()
+ for(const fn of graph.functions)if(entries.has(keyOf(fn)))
+  for(const call of fn.calls)if(call.to)direct.add(call.to)
+ return [...priority,...graph.functions.filter(fn=>direct.has(keyOf(fn))).map(fn=>fn.path)]
+}
+
 // When a room already describes a feature slice, a wider checkout provides
 // context only. It must not silently expand the scope to the entire product.
-export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,decisions,deep,previous,compareOperation,observe,scopeManifest,missingCode,session}={}){
+export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,decisions,deep,previous,compareOperation,observe,scopeManifest,missingCode,session,onInventory,recordedInventory}={}){
  const inventory=[],callbacks=new Map()
  let selected
  const scope=()=>selected??=scanScope(inventory,model,products,root)
@@ -40,6 +58,7 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
   include:path=>scope().include(path),product:path=>scope().owner(path)
  }):{routeEvidence:[],candidates:[],endpoints:[],redirects:[],limits:[]}
  const {files,priority,resolve,owner,report}=scope()
+ onInventory?.(files.slice())
  session?.begin(files,inventory)
  const product=row=>owner(resolve(row.source).path||'')
  const identity=(owner,id)=>owner==='.'?id:owner+'\0'+id
@@ -173,7 +192,14 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
   }
   const database=()=>discoverDatabase(root,files,owner)
   scan.database=session?session.database(database):database()
+  let context
+  scan.syntax=syntaxAnalysis(root,files,{priority:syntaxPriority(priority,model,trace.graph),
+   resolver:baseResolver,inspect:ctx=>{context=ctx}})
   scan.backend=backendPaths(scan)
+  const paired=contractSources(root,files,model,recordedInventory)
+  scan.contracts=contracts({model:paired.model,scan,owner,context})
+  if(paired.mappings.length)scan.contracts.sourceMappings=paired.mappings
+  for(const reason of paired.limits)if(!scan.contracts.limits.includes(reason))scan.contracts.limits.push(reason)
   for(const limit of [...scan.database.limits,...scan.backend.limits])if(!scan.limits.includes(limit))scan.limits.push(limit)
   scan.entityInventory=entityInventory({scan,model,consumers:trace.consumers,rendered:trace.rendered,owner,resolve,stableId})
   for(const limit of scan.entityInventory.limits)if(!scan.limits.includes(limit))scan.limits.push(limit)
@@ -200,7 +226,11 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
   else if(m.candidateFiles){m.files=m.candidateFiles;delete m.candidateFiles;m.status='candidate'}
   else if(m.confirmedFiles)m.status='confirmed'
  }
- if(previous)scan.comparison=compareScans(previous,scan,{compareOperation})
+ if(previous){
+  scan.comparison=compareScans(previous,scan,{compareOperation})
+  if(!compareOperation&&scan.comparison.status!=='incompatible')
+   scan.comparison.syntax=syntaxDiff(previous.syntax,scan.syntax)
+ }
  if(session)scan.incremental=session.finish(scan)
  return scan
 }

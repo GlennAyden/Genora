@@ -41,6 +41,11 @@ function storage(root){
   return {writable:true,freeBytes:stat.bavail*stat.bsize}
  }catch{return {writable:false,freeBytes:null}}
 }
+// Probe only capabilities available to this generation. A new optional
+// compiler is not required by a checkpoint from before syntax analysis.
+export function expectsCompiler(spec){
+ return Object.hasOwn(spec.pkg.dependencies||{},'typescript')
+}
 export function inspectModules(spec,path){
  const issues=[]
  try{
@@ -54,6 +59,7 @@ export function inspectModules(spec,path){
  }
  if(!issues.length){
   const result=spawnSync(process.execPath,['--input-type=module','-e',`
+   if(${expectsCompiler(spec)})await import('typescript')
    await Promise.all(['markdown-it','gpt-tokenizer/encoding/o200k_base','pngjs','pixelmatch','@dagrejs/dagre'].map(n=>import(n)))
    await import('playwright')
    import.meta.resolve('mermaid')

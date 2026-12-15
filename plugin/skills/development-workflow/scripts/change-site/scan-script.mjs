@@ -1,5 +1,6 @@
 import {scopedFunctions} from './scan-local-bindings.mjs'
 import {conditions} from './scan-conditions.mjs'
+import {callInputs,bindInputs} from './scan-inputs.mjs'
 import {nestedWrites} from './scan-nested-writes.mjs'
 import {eventLine,frameworkBindings,inlineInvocation,invokesFirst} from './scan-callbacks.mjs'
 import {requestReader} from './scan-request.mjs'
@@ -13,7 +14,7 @@ export const digest=body=>createHash('sha256').update(body).digest('hex')
 const identifier=/^[a-zA-Z_$][\w$]{0,95}$/
 const verb=/^(?:GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)$/
 const dataAccess=/^(?:findUnique(?:OrThrow)?|findFirst(?:OrThrow)?|findMany|findOne|create(?:Many)?|update(?:Many)?|delete(?:Many)?|upsert|aggregate|count|groupBy|select|insert)$/
-export function tokenize(body){
+export function tokenize(body,offsets){
  const literals=new Map(),patterns=new Map(),templates=new Map(),words=[],lines=[],match=new Map(),stack=[]
  const code=scriptCode(body,null,(token,offset)=>{
   if(!token.startsWith('/')&&token[0]===token.at(-1)&&token.length<=514&&!token.includes('$'+'{'))
@@ -36,11 +37,53 @@ export function tokenize(body){
   else if(stack.length&&close[words[stack.at(-1)]]===w){
    const at=stack.pop();match.set(at,i);match.set(i,at)
   }
-  words.push(w);lines.push(line)
+  words.push(w);lines.push(line);offsets?.push(index)
  }
  return {words,lines,match,values,templates}
 }
 const valid=s=>!!s&&identifier.test(s)
+
+// A concise arrow ends before a new statement even when the semicolon
+// was omitted. Keep member access, operators and multiline operands attached.
+const statementStart=new Set(['const','let','var','export','function','class','if','return','throw','try','for','while','do','switch','break','continue','debugger','await'])
+const prefix=new Set(['await','yield','new','void','typeof','delete','instanceof','in','as','satisfies','async'])
+function conciseEnd({words:w,match,lines},start){
+ let i=start
+ while(i<w.length&&i<start+256&&![';',',','}',')',']'].includes(w[i])){
+  if(i>start&&lines[i]>lines[i-1]&&statementStart.has(w[i])){
+   const prior=w[i-1]
+   if([')',']','}','"'].includes(prior)||/^\d+$/.test(prior)||valid(prior)&&!prefix.has(prior))break
+  }
+  i=match.get(i)>i?match.get(i)+1:i+1
+ }
+ return i
+}
+
+// Observe direct identifiers only. Nested relation fields, spreads, computed
+// property names and quoted payload values cannot identify scalar columns.
+function queryFields({words:w,match},i){
+ if(!/^(?:prisma|db|tx|database)$/i.test(w[i-4])||w[i+2]!=='{'||!(match.get(i+2)<=i+4096))return {}
+ function* keys(open){
+  const end=match.get(open)
+  for(let j=open+1;j<end;j++){
+   if((j===open+1||w[j-1]===',')&&valid(w[j])&&[':',',','}'].includes(w[j+1]))yield j
+   if(match.get(j)>j)j=match.get(j)
+  }
+ }
+ const columns=new Set()
+ for(const key of keys(i+2)){
+  if(!['select','data','where','create','update'].includes(w[key])||w[key+1]!==':'||w[key+2]!=='{')continue
+  for(const field of keys(key+2)){
+   const name=w[field],value=w[field+2]
+   if(['OR','AND','NOT','_count','__proto__','constructor','prototype'].includes(name))continue
+   if(w[field+1]===':'&&['{','['].includes(value))continue
+   if(w[key]==='select'&&(value!=='true'||![',','}'].includes(w[field+3])))continue
+   columns.add(name)
+   if(columns.size>=96)return {columns:[...columns],columnLimit:true}
+  }
+ }
+ return columns.size?{columns:[...columns]}:{}
+}
 // Skip balanced type syntax, including object unions in Promise<...>.
 // A method signature inside a type must not become a call on the module.
 function signatures({words:w,match}){
@@ -95,7 +138,8 @@ function awaitedCalls({words:w,match,lines},i,target,bindings){
  }
 }
 export function scriptFacts(path,body,resolver,registered){
- const tokens=tokenize(body),{words:w,lines,match,values}=tokens,flow=conditions(tokens)
+ const offsets=[],sites=new Map()
+ const tokens=tokenize(body,offsets),{words:w,lines,match,values}=tokens,flow=conditions(tokens)
  const {ignored,generic,afterType}=signatures(tokens),awaited=new Map()
  const functions=new Map(),imports=new Map(),exports=new Map(),components=new Set(),rendered=new Map()
  const loaders=new Set(),dynamicImports=new Map(),dynamicComponents=new Set()
@@ -250,10 +294,7 @@ export function scriptFacts(path,body,resolver,registered){
     }
    }
    start=arrow+1
-   if(w[start]!=='{'){
-    end=start
-    while(end<w.length&&end<start+256&&![';',',','}',')'].includes(w[end])&&!(lines[end]>lines[i]&&['const','export','function','if','return'].includes(w[end])))end=match.has(end)&&match.get(end)>end?match.get(end)+1:end+1
-   }
+   if(w[start]!=='{')end=conciseEnd(tokens,start)
   }
   const stop=end??match.get(start)
   if(!stop||stop<=start)continue
@@ -339,17 +380,23 @@ export function scriptFacts(path,body,resolver,registered){
   const member=w[i-1]==='.'||w[i-1]==='?.'
   if(member&&dataAccess.test(name)&&valid(w[i-2])&&(w[i-3]==='.'||/^(?:db|prisma|database|tx|repository)$/i.test(w[i-2]))){
    if(fn.data.length<48){
-    fn.data.push({line,entity:w[i-2],operation:name,...context})
+    fn.data.push({line,entity:w[i-2],operation:name,...context,...queryFields(tokens,i)})
+    sites.set(offsets[i],{row:fn.data.at(-1),caller:fn,effect:true})
     for(const [at,effect] of nestedWrites(tokens,i))deferred.set(at,{fn,effect})
    }else limit(fn,line,'Data detail limit reached.')
   }
   const ref=member?imports.get(w[i-2]):imports.get(name)
   const target=member?ref?.symbol==='*'?{...ref,symbol:name}:null:awaited.get(i)||scoped(i,name)||ref||(functions.has(name)||aliases.has(name))&&{path,symbol:name}
-  const call=target=>{
+  const call=(target,indirect=false)=>{
    if(fn.calls.length>=96){limit(fn,line,'Call detail limit reached.');return}
    const flags=flow.flags(i)
    fn.calls.push({path:target.path,symbol:target.symbol,line,...context,
     ...(target.unavailable?{unavailable:target.unavailable}:{}),...(target.importLine?{importLine:target.importLine}:{}),...(flags?{flags}:{})})
+   if(!indirect&&!context.via){
+    const row=fn.calls.at(-1)
+    callInputs(tokens,i,row)
+    sites.set(offsets[i],{row,caller:fn})
+   }
   }
   if(bindings.has(i)){
    context.via='framework'
@@ -358,8 +405,14 @@ export function scriptFacts(path,body,resolver,registered){
   }else if(target)call(target)
   if(/^(?:\$?transaction|then|catch|finally|map|forEach|withTransaction|runInTransaction)$/.test(name)&&valid(w[i+2])&&[',',')'].includes(w[i+3])){
    const cb=scoped(i+2,w[i+2])||imports.get(w[i+2])||functions.has(w[i+2])&&{path,symbol:w[i+2]}
-   if(cb){context.callbackLine=line;call(cb)}
+   if(cb){context.callbackLine=line;call(cb,true)}
   }
+ }
+ let limited=false
+ try{limited=bindInputs(path,body,offsets,regions,sites)===false}catch{limited=true}
+ if(limited)for(const {row,caller,effect} of sites.values())if(effect||row.conditionLine){
+  row.uncertain=true
+  limit(caller,row.line,'Argument binding unavailable')
  }
  return {functions,exports,imports,aliases,stars,issues,components,rendered,dynamicComponents,
   ...reader.finish(),wrappers,hash:digest(body)}

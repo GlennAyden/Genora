@@ -5,6 +5,8 @@ import {useViewState} from './view-state.jsx'
 import {caseMetrics} from './validation-model.mjs'
 import {matrixPage,isCoverageGap,coverageGapURL} from './testing-view.mjs'
 import {named} from './canvas-model.mjs'
+import {RegressionPanel,TargetEvidence} from './regression-panel.jsx'
+import {retestQueue,scopedRetests} from './regression-view.mjs'
 import './testing.css'
 
 const typeLabels={unit:'Unit',api:'API',integration:'Integration',database:'Database',e2e:'E2E',visual:'Visual',manual:'Manual',criteria:'Criteria',unknown:'Unspecified'}
@@ -27,11 +29,17 @@ function CaseSummary({cases,info,onPick,rows}){
  </div>
 }
 
-function Impact({impact:current,cases,info,onPick,g,filter,changes=[],rows=[]}){
- const [selected,setSelected]=useViewState('tc_impact',changes.map(x=>x.id))
- const scope=g||(!filter&&changes.find(change=>change.id===selected))
- const impact=scope?.testImpact||current
- const items=impact?.items||[]
+function Impact({m,impact:current,cases,info,onPick,g,filter,changes=[],rows=[]}){
+ const working=!g&&!filter&&m.content.reviewedImpact
+ const options=changes.map(x=>x.id)
+ if(working)options.push('~working')
+ const [selected,setSelected]=useViewState('tc_impact',options)
+ const scope=g||(!filter&&(working&&selected==='~working'?{title:'Working changes',testImpact:working}:changes.find(change=>change.id===selected)))
+ const impact=scope?scope.testImpact:current
+ const items=retestQueue(impact,cases)
+ const [mode,setMode]=React.useState('')
+ const canFilter=items.length>1&&!!impact?.regression
+ const visible=items.filter(x=>!canFilter||!mode||(mode==='regression'?x.regression||info[x.caseId]?.regression:x.status!=='ready'))
  const ids=[...new Set(items.map(i=>i.caseId).filter(id=>cases.has(id)))]
  const subset=scope&&!g?new Map(ids.map(id=>[id,cases.get(id)])):cases
  const basis=[...new Set([...(impact?.paths||[]),...(impact?.ids||[])])]
@@ -39,23 +47,32 @@ function Impact({impact:current,cases,info,onPick,g,filter,changes=[],rows=[]}){
   <div className="tc-line"><h3>Impact and retesting</h3>{!filter&&!g&&!scope&&<small>Entire project</small>}
    {ids.length>1&&ids.length!==subset.size&&<button type="button" onClick={()=>onPick(ids,'Affected cases')}>View {ids.length} affected cases →</button>}
   </div>
-  {!g&&!filter&&changes.length>0&&<label className="tc-line tc-scope">Retest scope
-   <select aria-label="Impact scope" value={selected} onChange={e=>setSelected(e.target.value)}>
+  {!g&&!filter&&options.length>0&&<label className="tc-line tc-scope">Retest scope
+   <select aria-label="Impact scope" value={selected} onChange={e=>{setMode('');setSelected(e.target.value)}}>
     <option value="">Changes since the last index and pending results</option>
+    {working&&<option value="~working">Working changes</option>}
     {changes.map(x=><option key={x.id} value={x.id}>{x.id} · {x.title}</option>)}
    </select>
   </label>}
   {selected&&scope&&<small className="tc-scope-name">{scope.title} · Retest only</small>}
   {(subset.size>0||(!scope&&!filter&&rows.some(isCoverageGap)))&&<CaseSummary cases={subset} info={info} onPick={onPick} rows={scope||filter?[]:rows}/>}
-  {!!items.length&&<h4>Retesting priorities</h4>}
+  <RegressionPanel key={g?.id||filter?.id||selected} m={m} impact={impact} compare={!g&&!filter&&(!scope||selected==='~working')}/>
+  {!!items.length&&<div className="tc-line rp-filter"><h4>Retesting priorities</h4>
+   {canFilter&&<select aria-label="Filter retest cases" value={mode} onChange={e=>setMode(e.target.value)}>
+    <option value="">All suggested tests</option><option value="regression">Regressions only</option><option value="attention">Needs attention</option>
+   </select>}
+  </div>}
+  {!!items.length&&!visible.length&&<p role="status">No cases match this filter.</p>}
   {!items.length&&<p className="tc-muted">{(!cases.size&&!scope)?'No cases mapped. Retest impact is unknown. Link tests to features or code to trace changes.':filter?'No recommended retests mapped to this feature.':scope?'No test cases linked to this change yet.':'No retests recommended for the detected changes.'}</p>}
-  {items.map(({caseId,reason})=>{
+  {visible.map(item=>{
+   const {caseId,reason}=item
    const test=cases.get(caseId)
    return <div className="tc-item" key={caseId}>
-    <div><small>{[caseId,test&&kindName(test.kind),info[caseId]?.regression&&'Regression'].filter(Boolean).join(' · ')}</small>
+    <div><small>{[item.priority&&'#'+item.priority,caseId,test&&kindName(test.kind),(item.regression||info[caseId]?.regression)&&'Regression'].filter(Boolean).join(' · ')}</small>
      <strong>{test?.name||caseId}</strong>
      <p>{diagnostic(reason)}</p>
      {test?.testCommand&&<code>{test.testCommand}</code>}
+     <TargetEvidence row={item}/>
     </div>
     {test&&<div className="tc-action"><span className="tc-state" data-attention={caution(info[caseId]?.status)}>{statusLabel(info[caseId]?.status)||'Unknown'}</span><button type="button" data-case-id={caseId} aria-label={'View details for '+caseId} onClick={()=>onPick([caseId],caseId)}>View case →</button></div>}
    </div>
@@ -209,14 +226,14 @@ export function TestingCoverage({m,g,filter,onPick}){
  const data=m.content.testing
  if(!data)return <div className="testing-coverage"><h2>Coverage unavailable</h2><div id="impact" tabIndex={-1}>Link cases and test results to trace retest impact.</div></div>
  const scoped=g||filter
- const impact=scoped?scoped.testImpact:data.impact
+ const impact=g?g.testImpact:filter?scopedRetests(m,filter):data.impact
  const info=data.caseInfo||{}
  const cases=new Map((m.cases||[]).map(c=>[c.id,c]))
  const runCount=m.runs?.filter(r=>cases.has(r.caseId)).length||0
  if(filter?.kind==='screen')return <div className="testing-coverage">
   <h2>Testing and coverage</h2>
   <p>{cases.size? 'Cases linked to this screen, its actions or acceptance criteria. Results are shown by target.':'No cases mapped to this screen or its criteria.'}</p>
-  <Impact {...{impact,cases,info,onPick,g,filter}}/>
+  <Impact {...{m,impact,cases,info,onPick,g,filter}}/>
   <Files files={data.files} discovery={data.discovery} runs={runCount} limits={data.limits} reports={data.reports} cases={cases} onPick={onPick} g={scoped}/>
   <a href="?view=Testing#coverage">View project coverage →</a>
  </div>
@@ -225,7 +242,7 @@ export function TestingCoverage({m,g,filter,onPick}){
  const rows=data.matrix.filter(x=>!scoped||featureIds.has(x.featureId))
  return <div className="testing-coverage">
   <div className="tc-line"><h2>Testing and coverage</h2>{!filter&&<small>{g?'Change '+g.id:'Entire project'}</small>}</div>
-  <Impact {...{impact,cases,info,onPick,g,filter,rows}} changes={m.content.changePages?.items}/>
+  <Impact {...{m,impact,cases,info,onPick,g,filter,rows}} changes={m.content.changePages?.items}/>
   <Matrix needs={m.testing?.needs} {...{rows,features,cases,onPick,g}}/>
   {scoped?<a className="tc-project-report" href="?view=Testing#reports">Project code coverage →</a>:<Reports m={m} reports={data.reports}/>}
   <Files files={data.files} discovery={data.discovery} runs={runCount} limits={data.limits} reports={data.reports} cases={cases} onPick={onPick} g={scoped}/>

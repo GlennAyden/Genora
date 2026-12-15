@@ -1,0 +1,42 @@
+.health .hc-readiness{margin-block:12px 8px;border-block:1px solid var(--line);container-type:inline-size}
+.health .hc-readiness>details,.health [data-semantic-diff]{scroll-margin-top:76px}
+.health .hc-readiness>details+details{border-top:1px solid var(--line)}
+.health .hc-readiness>details>summary{min-height:44px;box-sizing:border-box;line-height:1.5;color:var(--text);padding:11px 4px}
+.health .hc-readiness>details>summary:hover{color:var(--link)}
+.health .hc-readiness>details>.ip-content{margin:0 0 14px;box-shadow:none;border:0;border-radius:0;background:none;padding:4px 6px 10px 22px}
+.hc-readiness .hr-state,.hc-readiness .hr-count{font-size:13px;font-weight:500;color:var(--muted)}
+.hc-readiness summary .hr-state{float:right}
+.hc-readiness .hr-state::before{content:"";width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:7px;background:currentColor;vertical-align:1px}
+.hc-readiness .hr-state[data-state=blocked]::before{background:#db6352}
+.hc-readiness .hr-state:is([data-state=review],[data-state=unmapped])::before{background:#ce8b2a}
+.hc-readiness .hr-state:is([data-state=ready],[data-state=documented])::before{background:#2e9f81}
+.hc-readiness .hr-count{margin-left:8px;font-variant-numeric:tabular-nums}
+.hr-list{list-style:none;margin:10px 0 14px;padding:0}
+.hr-list li{display:grid;grid-template-columns:minmax(132px,24%) minmax(0,1fr);padding-block:13px;gap:16px;border-top:1px solid var(--line)}
+.hr-list li>div{min-width:0;display:grid;align-content:start;justify-items:start;gap:3px}
+.hc-readiness .hr-list li p{margin:0;color:var(--muted)}
+.hr-refs,.hr-documents,.hr-title,.hr-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-width:0;max-width:100%}
+.hr-refs{font-size:13px;line-height:1.75}
+.hr-refs a,.hc-readiness .hr-list code{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0}
+.hr-title button{margin-left:auto}
+.hr-issue{margin:10px 0}
+.hr-controls{padding-top:8px}
+.hr-controls input,.hr-diff input{flex:1 1 200px}
+.hr-controls span,.hr-documents{font-size:13px;color:var(--muted)}
+.health :is(.hc-quality,.hc-workflow,.hr-diff) :is(input,select,button){font:inherit;font-size:14px;max-width:100%;min-width:0;min-height:38px;box-sizing:border-box;padding:7px 10px;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:7px}
+.health :is(.hc-quality,.hc-workflow,.hr-diff) button{cursor:pointer;color:var(--link);font-weight:500}
+.health :is(.hc-readiness,.hr-diff) :focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.health .hr-diff .hr-controls{margin-bottom:12px}
+.health .hr-diff .hc-change code{white-space:pre-wrap;overflow-wrap:anywhere}
+.health .hr-diff .hc-change>div{min-width:0}
+.health .hr-diff .hc-change small{color:var(--muted)}
+@container (max-width:560px){
+ .health .hc-readiness>details>.ip-content{padding-inline:2px}
+ .hr-list li{grid-template-columns:minmax(0,1fr);gap:6px}
+ .hr-list li>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+ .hr-title button{margin:0}
+ .health :is(.hc-quality,.hc-workflow,.hr-diff) :is(input,select,button){min-height:44px}
+}
+@container (max-width:330px){
+ .hc-readiness summary .hr-state{float:none;display:block;margin-left:16px}
+}

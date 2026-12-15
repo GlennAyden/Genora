@@ -257,6 +257,26 @@
           "items": {
             "$ref": "#/$defs/testNeed"
           }
+        },
+        "batches": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/validationBatch"
+              }
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only structured arrays with explicit fields can establish completion. Other legacy forms require review."
         }
       }
     },
@@ -1266,6 +1286,45 @@
         },
         "docId": {
           "$ref": "#/$defs/id"
+        },
+        "steps": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "name": {
+                        "$ref": "#/$defs/non"
+                      },
+                      "status": {
+                        "$ref": "#/$defs/tasks/properties/status"
+                      }
+                    }
+                  }
+                ]
+              },
+              "description": "Existing plain step labels remain readable. An explicit completion state is needed to verify completion."
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only structured arrays with explicit fields can establish completion. Other legacy forms require review."
         }
       },
       "additionalProperties": true
@@ -2564,6 +2623,37 @@
           "$ref": "#/$defs/at"
         }
       }
+    },
+    "validationBatch": {
+      "type": "object",
+      "required": [
+        "id",
+        "taskIds",
+        "runIds",
+        "revision",
+        "completedAt"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "taskIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "runIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "revision": {
+          "$ref": "#/$defs/non"
+        },
+        "completedAt": {
+          "$ref": "#/$defs/at"
+        },
+        "changeId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "description": "A recorded implementation or repair cutoff and the subsequent run IDs. No automatic test execution."
     }
   },
   "x-genora": {

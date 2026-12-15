@@ -116,3 +116,25 @@ Pemetaan bertanda `historical` berasal dari pasangan jalur dan catatan sumber la
 Bila folder dokumen dan kode terpisah, sertakan `--code` dengan akar kode yang benar. `checkoutReferences` mencatat ID dengan jalur persis yang ditemukan dalam pilihan produk. Ini mengatasi peringatan lokasi berkas untuk lingkup tersebut. Indeks dokumen, hash bukti dan status implementasi tetap mengikuti sumber tercatat. Kecocokan nama berkas saja tidak cukup. Label kebutuhan lama dan kriteria yang dipakai lintas fitur tidak mengganti pemilik eksplisit.
 
 Pada laporan pemindaian, `database.entities` dan `database.statements` memuat kandidat dari berkas SQL dan Prisma yang dapat dibaca. `backend.operations` berisi observasi jalur kode yang didukung. Periksa limits, asal produk, lokasi, arah, dan kontrak. Cocokkan hasil dengan skema dan migrasi yang berlaku. Jangan mengasumsikan urutan migrasi, keberadaan tabel aktif, atau hasil transaksi dari teks. Gunakan [standar operasi](../../../standards/08-api-database/standard.md#penelusuran-operasi) untuk memasukkan hasil terkonfirmasi ke Engineering. Studio menampilkan observasi laporan terpilih di Health dan pemetaan tersimpan di Integration.
+
+## Simbol dan perubahan perilaku
+
+Pada `project rescan` dan impor dengan kode, baca `scan.syntax.coverage` dan `limits` dahulu. Untuk JS, JSX, TS dan TSX, parser TypeScript memproses sumber terpilih di memori. Batas pembacaan 300 berkas, 512 KiB per berkas dan 4 MiB total, dengan prioritas pada sumber yang dipetakan lalu dependensi langsung dari endpoint yang tercatat. Laporan menyebut bahasa tanpa parser dan berkas yang dilewati. Pemeriksaan impor bahasa lain tetap berlaku sesuai profilnya.
+
+Cari ID di `symbols`, lalu telusuri `calls`, nomor baris, `branches`, `outcomes` dan `shared`. Bedakan deklarasi, referensi statis dan eksekusi yang dibuktikan tes. Periksa `unresolved` untuk ekspresi dinamis. `unusedCandidates` berarti belum terlihat pemanggil langsung. Periksa kerangka kerja, pemuatan dinamis dan callback sebelum menilai suatu simbol tidak terpakai.
+
+Untuk revisi berikutnya gunakan `incremental.syntax` atau `comparison.syntax` dari dua laporan satu proyek dan cakupan. Perubahan format, kandidat refaktor dan perubahan yang memerlukan tinjauan perilaku hanya petunjuk untuk menentukan pengujian. Nama baru dapat terlihat sebagai simbol baru. Bila cakupan parsial, jangan menyimpulkan simbol yang tidak teramati sudah dihapus.
+
+## Konsistensi kontrak
+
+`project check` dan Studio membandingkan sumber yang dipetakan. Pemindaian eksplisit memperluas pemeriksaan ke inventaris yang dipilih. Baca `contracts.findings`, cakupan, asal dan batas setiap perbandingan. Konflik langsung dalam lingkup pemeriksaan menghalangi penyelesaian. Kandidat perlu ditinjau, terutama jika ada penulisan ulang rute, middleware, metode dinamis, pemilihan produk atau migrasi bertahap.
+
+Untuk perbandingan field HTTP, isi `request` dan `response` pada endpoint bila bentuknya diketahui. Contoh isian `sku: string, count: number, promo?: string` atau string berisi objek JSON seperti `{"ok":"boolean"}`. Gunakan string, number, integer, boolean, object, array atau null. Hanya bentuk datar yang dapat dibandingkan otomatis. Pertahankan deskripsi lama yang berbentuk prosa. Jangan salin isi permintaan pengguna, kredensial atau nilai konfigurasi.
+
+Periksa klien, handler, tabel, kolom dan akses menurut sumber yang benar-benar terhubung. Verifikasi izin dengan uji untuk peran yang diizinkan dan ditolak. Cocokkan skema dengan lingkungan tujuan dan bukti migrasi. Nama variabel lingkungan hanya menunjukkan kebutuhan konfigurasi. Penelusuran statis tidak memastikan nilai tersedia, migrasi berjalan, atau kontrol akses efektif.
+
+### Menyamakan cakupan impor dan dampak
+
+Saat membandingkan dengan impor, gunakan produk dan manifest yang sama, misalnya `node open.mjs content impact "<docs>" --file src/catalog.js --code "<repo>" --product all --scope-manifest "<manifest>"`. Hilangkan manifest untuk checkout lengkap. Untuk produk tertentu sebutkan `--product` per akar produk. Periksa `codeImpact.discoveryScope` dan `pathMappings`. Padanan jalur salinan dengan awalan berbeda memerlukan kecocokan unik serta kesamaan isi, termasuk ekuivalensi akhir baris. Impor tes tanpa assertion hanya memberi kandidat. Assertion pada handler bersama tidak membuktikan selector tertentu.
+
+Pemindaian dapat memasangkan pembungkus HTTP dengan implementasi lokal bila jalur penerusan dapat dibuktikan. URL relatif, middleware dan status respons dinamis perlu diperiksa dalam konteks layanan. Periksa jenis pengamatan, lokasi pemanggil dan fungsi pembentuk respons. Jika callback mengembalikan respons tetapi penerusannya oleh middleware belum terbukti, `candidateShapes` menghitung operasi itu secara terpisah dari bentuk sukses yang teramati langsung (`successShapes`). Variabel bawaan [Vite](https://vite.dev/guide/env-and-mode#built-in-constants) serta kunci dari deklarasi build yang terbaca dibedakan dari kebutuhan konfigurasi proses. Nilai konfigurasi tidak ditampilkan.

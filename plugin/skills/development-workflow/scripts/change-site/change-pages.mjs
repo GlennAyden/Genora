@@ -1,4 +1,5 @@
 import {basename,relative,dirname} from 'node:path'
+import {regressionPlan} from './regression-plan.mjs'
 import {prioritize} from './testing-model.mjs'
 import {changeScope} from './change-scope.mjs'
 import {plain} from './document-pages.mjs'
@@ -31,7 +32,7 @@ function sectionFor(heading,fallback){
 // Match complete registry IDs only. Resolve a range as a unit, never as two
 // unrelated endpoints. A missing ID, mixed type or reversed range needs review.
 const references=/(?<![\p{L}\p{N}_-])(?:([A-Za-z]+-?\d+)\s*[-–—]\s*([A-Za-z]+-?\d+)|[\w]+(?:-[\w]+)+|[A-Za-z]+\d+)(?![\p{L}\p{N}_-])/gu
-function collectReferences(group,docId,text,nodes){
+export function collectReferences(group,docId,text,nodes){
  for(const [value,from,to] of text.matchAll(references)){
   if(nodes.has(value)){group.refs.add(value);continue}
   if(!from)continue
@@ -162,6 +163,7 @@ export function changePages(m,documents,source,{inv,sections,historyPaths=[]}){
   const affected=g.events.flatMap(id=>events.get(id).affectedIds||[])
   const roots=affected.length||eventFiles.length?affected:[...g.refs]
   const impact=prioritize(m,inv,roots,eventFiles,m.content?.testing?.caseInfo||{})
+  impact.regression=regressionPlan(m,inv,impact)
   g.testImpact=impact
   scope.cases=[...new Set([...scope.cases,...impact.items.map(x=>x.caseId)])]
   scope.findings=[...new Set([...scope.findings,...impact.findingIds])]

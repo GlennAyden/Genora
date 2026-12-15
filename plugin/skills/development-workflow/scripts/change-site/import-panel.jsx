@@ -141,7 +141,7 @@ export function ImportPanel({m}){
  const overall=text(checks?.status)||text(checks?.levels?.recorded?.status)||'Not assessed'
  const source=report?.checks?'Local report':'Recorded scope'
  const legacy=!m.schemaVersion||rows(checks.gaps).some(g=>g?.label==='Legacy structure')
- return <details className="hc-import">
+ return <details className="hc-import" data-import-checks="">
   <summary>Import checks · {source} · {overall}</summary>
   <div className="ip-content">
    <p><strong>Import status · {overall}</strong> · {source}</p>

@@ -5,6 +5,7 @@ import {performance} from 'node:perf_hooks'
 import {discoveryPath,discoveryReader,sourceFile} from './test-sources.mjs'
 import {sourceAllowed} from './source-policy.mjs'
 import {cacheStore} from './scan-cache-store.mjs'
+import {syntaxSnapshot,syntaxDiff} from './syntax-analysis.mjs'
 import {impactDelta} from './scan-invalidation.mjs'
 import {tokens} from './context-lib.mjs'
 const sha=x=>createHash('sha256').update(x).digest('hex')
@@ -102,13 +103,14 @@ export function scanSession(root,options={},storage){
   const impact=impactDelta({previous:baseline,current,scan})
   if(!baseline)limits.add('No comparable baseline. Establish coverage with a full review.')
   if(scan.routeBudget?.partial||scan.dependencies?.truncated||scan.callGraph?.limits?.length)invalidate('Source discovery was incomplete. Do not narrow validation.')
-  if(available)pending={...current,signature,modules,dbKey,db}
+  const syntax=syntaxDiff(baseline?.syntax,scan.syntax)
+  if(available)pending={...current,signature,modules,dbKey,db,syntax:syntaxSnapshot(scan.syntax)}
   const stored=!available?false:options.deferCache?null:commit()
   if(stored===false)limits.add('No reusable baseline saved.')
   const summary=JSON.stringify(impact)
-  return {mode:previous?'incremental':'full',reason:state,stored,impact,
+  return {mode:previous?'incremental':'full',reason:state,stored,impact,syntax,
    scope:'Selected sources only. File inventory, hashes and relationship checks are rebuilt. No test execution.',
-   metrics:{files:Object.keys(current.hashes).length,bytesHashed:bytes,modulesParsed:parsed,modulesReused:reused,
+   metrics:{syntaxFilesInspected:scan.syntax?.coverage.inspected||0,files:Object.keys(current.hashes).length,bytesHashed:bytes,modulesParsed:parsed,modulesReused:reused,
     databaseReused:sqlReused,elapsedMs:Math.round((performance.now()-start)*100)/100,
     rssBefore:rss,rssAfter:process.memoryUsage().rss,
     impactBytes:Buffer.byteLength(summary),impactTokens:summary.length<=256000?tokens(summary):null},

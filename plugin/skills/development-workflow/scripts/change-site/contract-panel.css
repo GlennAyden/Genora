@@ -1,0 +1,68 @@
+.hc-contracts .ct-scope,.hc-contracts .ct-filters,.hc-contracts .ct-refs{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px 14px;
+ min-width:0;
+}
+.hc-contracts .ct-scope{justify-content:space-between}
+.hc-contracts .ct-scope,.hc-contracts .ct-caption,.hc-contracts .ct-source,.hc-contracts .ct-values dt{
+ color:var(--muted);
+ font-size:13px;
+}
+.hc-contracts .ct-source{display:block}
+.hc-contracts .ct-filters{margin:12px 0 8px;gap:8px}
+.health .hc-contracts .ct-filters :is(input,select,button){
+ min-width:0;
+ max-width:100%;
+ min-height:42px;
+ padding:8px 11px;
+ border:1px solid var(--line);
+ border-radius:7px;
+ font:inherit;
+ color:var(--text);
+ background:var(--paper);
+}
+.health .hc-contracts .ct-filters input{flex:1 1 14rem}
+.health .hc-contracts .ct-filters select{flex:0 1 auto}
+.health .hc-contracts .ct-filters button{color:var(--link);font-weight:600;cursor:pointer}
+.health .hc-contracts .ct-filters button:hover{background:var(--hover)}
+.hc-contracts .ct-row,.hc-contracts [data-contract-observation]{
+ display:grid;
+ grid-template-columns:6rem minmax(0,1fr) auto;
+ align-items:baseline;
+ gap:5px 16px;
+ padding:13px 0;
+ border-top:1px solid var(--line);
+ scroll-margin-top:calc(var(--bar,50px) + 24px);
+}
+.hc-contracts [data-contract-observation]{
+ display:block;
+ padding:9px 0;
+}
+.hc-contracts [data-contract-observation] small{display:block}
+.hc-contracts .ct-row>*{min-width:0}
+.hc-contracts .ct-row .hc-badge{color:var(--text)}
+.hc-contracts .ct-refs{gap:4px 14px;margin-top:3px}
+.hc-contracts :is(.ct-refs,.ct-scope) a{min-width:0;font-size:13px;font-weight:600;padding:5px 0}
+.hc-contracts .ct-values{
+ display:grid;
+ grid-template-columns:max-content minmax(0,1fr);
+ width:clamp(12rem,25cqi,18rem);
+ max-width:100%;
+ margin:0;
+ gap:3px 10px;
+}
+.hc-contracts .ct-values dd{margin:0;font-weight:600}
+.health .hc-contracts :is(a,input,select,button,[tabindex]):focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@container (max-width:680px){
+ .hc-contracts .ct-row{grid-template-columns:6rem minmax(0,1fr)}
+ .hc-contracts .ct-values{grid-column:2;width:auto}
+}
+@container (max-width:480px){
+ .hc-contracts .ct-row{grid-template-columns:minmax(0,1fr)}
+ .hc-contracts .ct-values{grid-column:1}
+ .health .hc-contracts .ct-filters input{flex-basis:100%;font-size:16px}
+ .health .hc-contracts .ct-filters select{flex:auto}
+ .hc-contracts :is(.ct-refs,.ct-scope) a{padding-block:12px}
+}

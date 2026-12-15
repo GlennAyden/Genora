@@ -1,3 +1,4 @@
+import {observeDocuments} from './documentation-state.mjs'
 import {sourceAllowed} from './source-policy.mjs'
 import {discover,documentId} from './document-sources.mjs'
 import {semantics} from './health.mjs'
@@ -21,10 +22,12 @@ export function inventory(input,m,options={}){
  const {root,legacy,origins}=input,base=legacy?dirname(realpathSync(legacy)):root
  let staleInput=false
  const missingFiles=new Set(),expectedPaths=new Map()
+ const texts=new Map()
  const docs=input.files.map(file=>{
   const path=slash(relative(root,file)),text=readFileSync(file,'utf8').replace(/^\uFEFF/,'')
   if(input.inputs?.has(file)&&input.inputs.get(file).replace(/^\uFEFF/,'')!==text)staleInput=true
   const id=documentId(path,text)
+  texts.set(path,text)
   return {id,path,title:text.match(/^#\s+(.+)$/m)?.[1]||basename(file,'.md'),hash:digest(text)}
  }).sort((a,b)=>a.path.localeCompare(b.path,'en'))
  const {nodes,links,warnings,rules,stages}=validate(m,docs)
@@ -183,5 +186,7 @@ export function inventory(input,m,options={}){
  // Reuse the v1 document fingerprint, even for indexes created before move previews.
  const matchesDocument=(entry,hash)=>short([{id:entry.id,path:entry.source,title:entry.name,hash},undefined])===entry.hash
  const historyHashes=Array.isArray(m.history)&&m.history.length?m.history.map(x=>digest([x])):undefined
- return {root,verifySource,matchesDocument,historyHashes,semantics:semantics(nodes),project:m.id,sources,prototypes,architecture,entries,links,rules,stages,assets:[...assets.values()],docs,fingerprints,revision,warnings,missingCode,nodes,owned,watched}
+ const inv={root,verifySource,matchesDocument,historyHashes,semantics:semantics(nodes),project:m.id,sources,prototypes,architecture,entries,links,rules,stages,assets:[...assets.values()],docs,fingerprints,revision,warnings,missingCode,nodes,owned,watched}
+ Object.defineProperty(inv,'documentTexts',{value:texts})
+ return m.schemaVersion===1&&!legacy&&basename(root)==='.room'?observeDocuments(m,inv,texts,files):inv
 }

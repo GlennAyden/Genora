@@ -17,7 +17,7 @@ const write=(f,obj)=>writeFileSync(f,JSON.stringify(obj,null,2)+'\n',{flag:'wx'}
 if(cmd==='project'){
  const report=projectCommand([path,...args])
  console.log(path==='handoff'?JSON.stringify(report):JSON.stringify(report,null,2))
- if(report.quality&&report.quality.status!=='ready')process.exitCode=1
+ if(report.quality?.status&&report.quality.status!=='ready'||report.strictWorkflow&&report.workflow?.status!=='ready')process.exitCode=1
 }
 else if(cmd==='init'){
  const i=args.indexOf('--capabilities')

@@ -15,7 +15,7 @@ function blob(ref){
  if(!discoveryPath(path)||!sourceAllowed(path,'checkpoint'))return
  return {revision:match[1].toLowerCase(),path}
 }
-function checksums(bytes){
+export function checksums(bytes){
  const actual=sha256(bytes)
  // Do not strip BOMs or change lone CRs, malformed UTF-8 or binary content.
  if(bytes.includes(0))return {actual}

@@ -1,3 +1,4 @@
+import {HealthReadiness} from './health-readiness.jsx'
 import {ImportPanel} from './import-panel.jsx'
 import {RuntimePanel} from './runtime-panel.jsx'
 import {PrivacySummary} from './privacy-summary.jsx'
@@ -20,7 +21,7 @@ function Summary({index,state,m}){
  return <>
   <div className="hc-intro">
    <div><h1 tabIndex={-1} data-focus={state.point||'14'}>{title}</h1>
-    <div className="hc-meta">{group?(group.scope||'Scope not recorded'):<>{rows.length} check results{open!==null&&<> · {open} open {open===1?'finding':'findings'} · {blockers} blocking</>}</>}
+    <div className="hc-meta">{group?(group.scope||'Scope not recorded'):<>{rows.length} {rows.length===1?'check result':'check results'}{open!==null&&<> · {open} open project {open===1?'finding':'findings'}{blockers>0&&<> ({blockers} blocking)</>}</>}</>}
      {!audit&&registry.revision&&<> · Revision <code>{registry.revision}</code></>}</div>
    </div>
    <details className="hc-tools"><summary>Quick links</summary><div>
@@ -117,14 +118,25 @@ function Empty({index,state,m}){
 function Semantic({index,health,show}){
  const {baseline,semantic=[]}=health
  const value=v=>v==null?'Not recorded':typeof v==='object'?JSON.stringify(v):String(v)
- return <details data-semantic-diff="" open={show||!!semantic.length}>
+ const [term,set]=useState(''),[limit,more]=useState(20)
+ const matches=useMemo(()=>{
+  const q=term.trim().toLowerCase()
+  return q?semantic.filter(row=>[row.id,row.field,row.before,row.after].some(x=>value(x).toLowerCase().includes(q))):semantic
+ },[term,semantic])
+ return <details className="hr-diff" id="mapping-changes" data-semantic-diff="" open={show||!!semantic.length}>
   <summary>Contract and mapping changes{baseline?' · '+semantic.length:''}</summary>
   <p>{baseline?<>{semantic.length?'Compared with':'The compared fields match'} the previous index {index.registry.previous||''}. Mapping checks describe the current revision.</>:'No previous contract baseline. Changes cannot be determined.'}</p>
-  {semantic.map(({id,field,before,after},i)=><div className="hc-change" key={i}>
+  {!!semantic.length&&<div className="hr-controls">
+   <input type="search" value={term} aria-label="Search contract and mapping changes" placeholder="ID, field or value" onChange={e=>{set(e.target.value);more(20)}}/>
+   {term&&<button onClick={()=>{set('');more(20)}} type="button">Clear</button>}
+   <span role="status">{matches.length} of {semantic.length} changes</span>
+  </div>}
+  {matches.slice(0,limit).map(({id,field,before,after},i)=><div className="hc-change" key={i}>
    <div>{index.entries.has(id)?<a href={relationship(id)}>{id} · View relationships</a>:<code>{id}</code>}<strong>{field}</strong></div>
    <div><small>Previous</small><code>{value(before)}</code></div>
    <div><small>Current</small><code>{value(after)}</code></div>
   </div>)}
+  {matches.length>limit&&<button type="button" onClick={()=>more(n=>n+20)}>Show more changes</button>}
  </details>
 }
 const fromLocation=()=>readHealth(new URLSearchParams(location.search))
@@ -204,12 +216,7 @@ export function Health({m}){
  return <section ref={root} className="home health" onClickCapture={remember} onKeyDown={dismiss}>
   <Summary {...{index,state,m}}/>
   <SourceScope m={m}/>
-  {m.content?.projectQuality&&<details className="hc-import hc-quality">
-   <summary>Documentation check · {m.content.projectQuality.status}</summary>
-   <div className="ip-content"><p>Recorded scope · Run <code>project check</code> for working-tree changes. Release checks are separate.</p>
-    {m.content.projectQuality.issues.map((item,i)=><p key={i}><strong>{item.message}</strong> {item.ids?.slice(0,5).join(', ')} {item.action}</p>)}
-    {m.content.projectQuality.total>12&&<p>See all findings in the CLI.</p>}
-   </div></details>}
+  <HealthReadiness {...{m,index}}/>
   {m.content?.importChecks&&<ImportPanel key={JSON.stringify([m.id,m.content.revision])} m={m}/>}
   {m.schemaVersion===1&&m.content?.integrity?.state==='Not created'&&<p className="hc-meta">No saved index yet. The first comparison needs a baseline. Unchecked items are separate from confirmed issues.</p>}
   <RuntimePanel health={m.runtimeHealth} area="health"/>

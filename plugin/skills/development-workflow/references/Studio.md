@@ -1,8 +1,8 @@
-# Genora Studio 4.2.1 · panduan proyek
+# Genora Studio 4.3.0 · panduan proyek
 
 Baru menggunakan Studio? Mulai dari [tugas pertama](FirstSteps.md).
 
-## Delivery · 4.2.1
+## Delivery · 4.3.0
 
 Buka Delivery untuk progres dan hambatan. Di `?view=Tasks`, Board mengelompokkan status, Roadmap mengikuti urutan milestone di sumber, dan List membandingkan kolom. Progres milestone mencakup seluruh tugas dalam lingkup proyek atau fitur aktif, sedangkan jumlah yang ditampilkan mengikuti filter. Hitungan selesai memakai Done di luar Cancelled. Jangan mengasumsikan penyelesaian langkah tanpa status atau menyimpulkan alasan hambatan dari prasyarat.
 
@@ -111,7 +111,7 @@ Baca Product dan domain terdampak saja. Cocokkan alur dan kelayakan, sepakati ko
 
 ## Menjalankan Studio
 
-Gunakan Node.js 22.12 atau lebih baru. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Ikuti [panduan instalasi](Installation.md) untuk penyiapan lewat npm atau kit luring. Runtime dan hasil statis terpisah di ~/.genora/4.2.1. Gunakan Ctrl+C untuk menghentikan server terminal.
+Gunakan Node.js 22.12 atau lebih baru. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Ikuti [panduan instalasi](Installation.md) untuk penyiapan lewat npm atau kit luring. Runtime dan hasil statis terpisah di ~/.genora/4.3.0. Gunakan Ctrl+C untuk menghentikan server terminal.
 
 ```powershell
 node open.mjs C:/proyek/.room --read-only --port 0
@@ -176,7 +176,7 @@ Scan hanya mencari kandidat rute file umum dan path literal. Tinjau kode, guard,
 
 Ikuti [Rules 05](<Rules/05 - Desain Visual dan Audit UI.md>) untuk pemetaan, eksplorasi dan revisi. Gunakan [pemilihan desain](../../studio-content/references/Selection.md) untuk identitas aset, pilihan visual, pendaftaran dan persetujuan prototipe kode, serah terima serta pembandingan visual. Tambahkan `--read-only` pada server untuk audit. Ekspor statik tidak dapat menyimpan persetujuan.
 
-## Navigasi Studio 4.2.1
+## Navigasi Studio 4.3.0
 
 Antarmuka, nama menu, kontrol dan parameter `view` yang diterbitkan memakai bahasa Inggris. Tautan lama tetap terbaca. Gunakan `?view=Explore`, `?view=FeaturePassport&feature=FEAT-001` atau `?view=Changes&change=CHG-001&section=validation` sesuai tujuan. `Validation` adalah domain, sedangkan `Testing` membuka detail pengujian. Pertahankan bahasa sumber untuk judul, isi Markdown, istilah proyek, identitas layar, keputusan, bukti dan penanda bagian dokumen. Jangan menerjemahkan data tersimpan untuk mengikuti bahasa menu.
 
@@ -197,7 +197,7 @@ Gunakan stage di INDEX.md dan lastValidation di validation.md. Overview menampil
 
 Buka Explore → Utilities → Token usage. Sources menautkan dokumen berdasarkan ID dan menghitung persentase dari seluruh hasil filter sebelum paginasi. Tasks membandingkan riwayat estimasi per tugas dengan pemakaian aktual yang diimpor. Ikuti [protokol konteks](Context.md) untuk memilih sumber, menyimpan pengukuran dan membaca batas telemetri. Pada Validasi, jika perubahan PNG terlokalisasi, gunakan tautan potongan area aktual dan cek acuan lengkap bila diperlukan.
 
-## Sinkronisasi lokal 4.2.1
+## Sinkronisasi lokal 4.3.0
 
 Jalankan node open.mjs "<proyek>/.room" sekali. Pertahankan server selama peninjauan. Setelah simpan, node:fs memantau perubahan, menunggu 220 ms, membangun salinan baru dan mengganti hasil hanya jika valid. Tab aktif memeriksa revisi lokal tiap 800 ms, tab latar tiap 3 detik atau saat kembali aktif. Waktu total bergantung ukuran proyek dan komputer. Tidak ada inferensi AI. Instalasi awal dependensi melalui npm dapat memerlukan jaringan. Ekspor statis build.mjs tidak memantau sumber.
 
@@ -215,7 +215,7 @@ Markdown biasa memperbarui dokumen, pencarian, indeks dan estimasi penggunaan. U
 
 Kanvas memakai ID, parent, actions, label, status dan views yang ditulis eksplisit. Jangan simpulkan hubungan dari prosa. Kesalahan JSON, dua sumber layar aktif atau target hilang menahan pratinjau terakhir. Perbaiki dan simpan ulang. Periksa log terminal. Saat memuat ulang, halaman aktif dipertahankan jika masih ada, kontrol sementara dapat kembali ke nilai awal. Periksa revisi sumber dan aset pada checklist serta draf sebelum memakai kembali bukti. Ekspor draf penting sebelum mengubah sumber.
 
-## Pedoman dan serah terima 4.2.1
+## Pedoman dan serah terima 4.3.0
 Setiap domain memiliki Pedoman implementasi yang dibuka per topik. Buka Engineering → Integration untuk melihat jejak tindakan serta kebutuhan database, kualitas, deployment dan operasi. Gunakan [kontrak fitur](Handoff.md). Data terisi bukan pengesahan. Lihat [daftar pedoman](Guidelines.md).
 
 ## Indeks saat pratinjau
@@ -246,5 +246,6 @@ Gunakan folder proyek, bukan folder instalasi. `project detect` membedakan proye
 
 - Setelah izin inisialisasi, `node open.mjs project start "<root>" --name "Library" --capabilities web,api` menyiapkan sumber dan instruksi pada folder baru. Perintah `init` lama juga memasang blok AGENTS.md. Perubahan petunjuk terdahulu dilindungi dengan salinan pemulihan. Jika penulisan petunjuk terganggu setelah dokumen dibuat, periksa hasil dan lanjutkan dengan `project guide`.
 - Untuk proyek berisi kode, `project start` hanya memindai. Pada proyek terdokumentasi perintah ini membuat pratinjau impor. Pilihan semua produk mencakup inventaris yang diizinkan. Batasi dengan `--product` bila perlu. Jangan memindahkan dokumentasi lama. Ikuti [prosedur impor](../../studio-content/references/Import.md). Untuk pemasangan petunjuk yang diizinkan pada proyek terdaftar, gunakan `project guide "<root>"`. Pilihan sumber ambigu memerlukan resolusi sebelum menulis.
-- Jalankan `node open.mjs project check "<root>" --feature FEAT-001` sebelum sinkronisasi untuk setiap fitur baru atau yang terpengaruh. Tambahkan `--file src/account.js --doc .room/engineering.md` jika cakupan kerja tidak tersedia dari Git. Ulangi kedua opsi sesuai kebutuhan. Gunakan identitas dan perubahan yang benar-benar ditinjau. Periksa status `blocked` dan `review` (kode keluar 1), dokumentasikan batas dan periksa kembali dalam batch. Health menyajikan pemeriksaan data tersimpan. CLI juga memeriksa cakupan kerja yang disebutkan atau ditemukan. Ikuti [alur pembaruan](../../studio-content/references/Update.md) untuk bukti dan sinkronisasi akhir.
+- Jalankan `node open.mjs project check "<root>" --feature FEAT-001` sebelum sinkronisasi untuk setiap fitur baru atau yang terpengaruh. Tambahkan `--file src/account.js --doc .room/engineering.md` jika cakupan kerja tidak tersedia dari Git. Ulangi kedua opsi sesuai kebutuhan. Gunakan identitas dan perubahan yang benar-benar ditinjau. Periksa status `blocked` dan `review` (kode keluar 1), dokumentasikan batas dan periksa kembali dalam batch. Health menggunakan penilaian yang sama dengan CLI tanpa filter pada waktu build. Buka ulang setelah perubahan. Opsi --doc hanya memilih lingkup dan tidak membuktikan revisi. Ikuti [alur pembaruan](../../studio-content/references/Update.md) untuk bukti dan sinkronisasi akhir.
+- Sebelum menyimpulkan pekerjaan selesai, tinjau `workflow` dan `impact.regression`. Untuk pemeriksaan wajib gunakan `node open.mjs project check "<root>" --workflow --feature FEAT-001`. Ikuti [pemeriksaan bukti proses](<Rules/04 - Batch Testing dan Perbaikan.md#bukti-penyelesaian-di-genora>).
 - Instruksi lokal membutuhkan host yang membacanya. Tidak ada proses latar yang menulis dokumentasi atau mengesahkan hasil. Bila plugin tidak tersedia, ikuti instruksi proyek dan laporkan pemeriksaan yang belum dapat dijalankan.

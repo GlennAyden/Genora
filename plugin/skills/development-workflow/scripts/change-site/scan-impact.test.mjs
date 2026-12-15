@@ -87,6 +87,45 @@ test('CLI impact keeps Markdown cases independent from opt-in code hints for leg
  assert.notEqual(run('--file','service.ts','--code').status,0)
 })
 
+test('impact shares import product selection and keeps direct imports weaker than assertion evidence',t=>{
+ const {base,write}=repo(t)
+ const path='apps/catalog/src/routes.js'
+ write('.room/changes/CHG-001/01-brief.md','# Context\n')
+ write(path,"export const pages=['list','detail']")
+ write('tools/check/list.test.mjs',"import {pages} from '../../apps/catalog/src/routes.js'\nimport test from 'node:test'\ntest('list',()=>{})")
+ write('tools/check/detail.test.mjs',"import '../../apps/catalog/src/routes.js'\nimport test from 'node:test'\ntest('detail',()=>{})")
+ write('tools/check/unrelated.test.mjs',"import '../../apps/catalog/src/unseen-only.mjs'\nimport test from 'node:test'\ntest('other',()=>{})")
+ const manifest=join(base,'scope.json')
+ write('scope.json',JSON.stringify({version:1,kind:'snapshot',excluded:['apps/catalog/src/unseen-only.mjs']}))
+ const input={render:()=>({}),manifest:{rows:[]},inputs:new Map()}
+ assert.equal(codeImpact(base,input,{},[path]).candidateCount,0)
+ assert.equal(codeImpact(base,input,{},[path],[],{products:['apps/catalog']}).candidateCount,0)
+ assert.equal(codeImpact(base,input,{},[path],[],{products:['tools/check']}).candidateCount,0)
+ const run=(...args)=>spawnSync(process.execPath,[fileURLToPath(new URL('./content.mjs',import.meta.url)),
+  'impact',join(base,'.room'),'--file',path,...args],{encoding:'utf8'})
+ const all=run('--code',base,'--product','all','--scope-manifest',manifest)
+ assert.equal(all.status,0,all.stderr)
+ const {codeImpact:scan,items}=JSON.parse(all.stdout)
+ assert.deepEqual(items,[])
+ assert.equal(scan.discoveryScope.mode,'snapshot')
+ assert.equal(scan.discoveryScope.products,'all')
+ assert.equal(scan.discoveryScope.manifest.declaredOmissions,1)
+ assert.equal(scan.discoveryScope.dependencies.omitted,1)
+ assert.equal(scan.execution,'not run')
+ assert.deepEqual(scan.testCandidates.map(x=>x.path).sort(),['tools/check/detail.test.mjs','tools/check/list.test.mjs'])
+ for(const test of scan.testCandidates)assert.deepEqual(test.reasons,[{basis:'import only',match:'direct import',source:path}])
+ assert.doesNotMatch(JSON.stringify(scan),/unseen-only|\.\.\/\.\.\/apps\/catalog/)
+ const selected=run('--product','tools/check','--code',base,'--product','apps/catalog')
+ assert.equal(selected.status,0,selected.stderr)
+ const explicit=JSON.parse(selected.stdout).codeImpact
+ assert.deepEqual(explicit.discoveryScope.selectedRoots,['apps/catalog','tools/check'])
+ assert.equal(explicit.candidateCount,2)
+ for(const args of [['--product','all'],['--scope-manifest',manifest],['--code',base,'--product','all','--product','apps/catalog'],
+  ['--code',base,'--product','not-inventory'],['--code',base,'--scope-manifest',path]]){
+  assert.notEqual(run(...args).status,0)
+ }
+})
+
 test('concurrent requests yield a group check via the re-export without assigning an outcome to either call',t=>{
  const {base,write}=repo(t)
  write('tests/pair.test.ts',[

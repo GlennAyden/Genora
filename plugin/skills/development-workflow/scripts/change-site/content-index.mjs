@@ -1,3 +1,5 @@
+import {baseline,validLedger} from './documentation-state.mjs'
+import {nextDocumentation} from './project-quality.mjs'
 import {strictJSON} from './strict-json.mjs'
 import {hostname} from 'node:os'
 import {checksum,durable,safeDirectory,vault} from './checkpoints.mjs'
@@ -44,6 +46,24 @@ const valid={
  assets:x=>Array.isArray(x.assets)&&x.assets.every(object),
  revisions:x=>(x.historyHashes===undefined||Array.isArray(x.historyHashes)&&x.historyHashes.every(h=>typeof h==='string'))&&[x.hashes,x.fingerprints].every(o=>object(o)&&Object.values(o).every(v=>typeof v==='string'))&&(!x.semantics||object(x.semantics))
 }
+function storedProof(root){
+ const dir=vault(root,false)
+ return dir&&strictJSON(regularText(join(dir,'last-index.proof'))||'null')
+}
+// A pre-ledger index remains valid. A matching local receipt establishes
+// when that same omission would silently discard unresolved obligations.
+function ledgerIntact(root,x){
+ if(!validLedger(x.documentation))return false
+ try{
+  const proof=storedProof(root)
+  if(proof?.revision!==x.revision||!proof.documentation)return true
+  if(!x.documentation)return false
+  if(proof.documentation.digest===x.documentation.digest)return true
+  // Do not trust an unrelated copy or broken proof over a valid ledger.
+  const restored=JSON.stringify({...x,documentation:proof.documentation},null,2)+'\n'
+  return !validLedger(proof.documentation)||checksum(restored)!==proof.sha256
+ }catch{return !!x.documentation}
+}
 export function inspectIndex(root,inv,project=inv.project){
  const files=[],values={},issues=[]
  let dir
@@ -60,6 +80,11 @@ export function inspectIndex(root,inv,project=inv.project){
    if(x?.generatedBy!==marker){row.state=x?.generatedBy?.startsWith?.('genora-content-')?'Unsupported':'Foreign';continue}
    if(project&&x.project&&x.project!==project||x.sourceId&&inv.project&&x.sourceId!==inv.project){row.state='Foreign';continue}
    if(!valid[key](x)||typeof x.revision!=='string'||!x.revision){row.state='Invalid';continue}
+   if(key==='revisions'&&!ledgerIntact(root,x)){
+    issues.push('Documentation ledger is missing or inconsistent with the saved revision.')
+    row.state='Invalid'
+    continue
+   }
    values[key]=x
    row.revision=x.revision
    row.state=x.revision===inv.revision?'Healthy':'Outdated'
@@ -112,12 +137,14 @@ function indexText(inv,project,data){
 // Accept a parent only when it reproduces the entire original revisions file.
 export function parentProof(root,inv,project){
  try{
-  const dir=vault(root,false)
-  if(!dir)return
-  const proof=strictJSON(regularText(join(dir,'last-index.proof'))||'null')
-  if(proof?.revision!==inv.revision||typeof proof.previousRevision!=='string')return
+  const proof=storedProof(root)
+  if(proof?.revision!==inv.revision||proof.previousRevision!==undefined&&typeof proof.previousRevision!=='string')return
   const data=indexPayload(inv,project,{revision:proof.previousRevision}).revisions
-  if(checksum(indexText(inv,project,data))===proof.sha256)return proof.previousRevision
+  if(proof.documentation&&validLedger(proof.documentation))data.documentation=proof.documentation
+  if(checksum(indexText(inv,project,data))===proof.sha256){
+   inv.restoredDocumentation=proof.documentation
+   return proof.previousRevision
+  }
  }catch{/* Missing or damaged proof cannot establish lineage. */}
 }
 export function persist(root,inv,project,{preview=false,beforeWrite,recovery}={}){
@@ -127,6 +154,8 @@ export function persist(root,inv,project,{preview=false,beforeWrite,recovery}={}
  if(report.blocked&&!recovery)throw Error((report.files.some(r=>r.state==='Foreign')?'Indeks berasal dari proyek lain. ':'')+report.issues.join(' · '))
  const old=values.revisions||(recovery?.parent?{revision:recovery.parent}:undefined)
  const files=indexPayload(inv,project,old)
+ const state=inv.restoredDocumentation||nextDocumentation(inv,old,diff(root,inv,old?.hashes?old:null))
+ if(state)files.revisions.documentation=state
  const changes=[],all=[]
  for(const [key,data] of Object.entries(files)){
   const file=join(dir,key+'.json')
@@ -197,7 +226,7 @@ export function persist(root,inv,project,{preview=false,beforeWrite,recovery}={}
   }
   const proof=join(vault(root),'last-index.proof')
   const previousProof=regularText(proof),pending=proof+'.'+id
-  const metadata=JSON.stringify({revision:inv.revision,previousRevision:files.revisions.previousRevision,sha256:checksum(all.find(x=>x.key==='revisions').content)})
+  const metadata=JSON.stringify({revision:inv.revision,previousRevision:files.revisions.previousRevision,documentation:files.revisions.documentation,sha256:checksum(all.find(x=>x.key==='revisions').content)})
   durable(pending,metadata)
   created.push(pending)
   if(regularText(pending)!==metadata)throw Error('Revision proof changed')
@@ -260,6 +289,7 @@ export function lookup(inv,id){
 export function inspectDelta(root,inv,{strict=false}={}){
  const {values,report}=inspectIndex(root,inv)
  inv.integrity=report
+ baseline(inv,values.revisions)
  for(const message of report.issues)if(!inv.warnings.includes(message))inv.warnings.push(message)
  if(strict&&report.blocked)throw Error(report.issues.join(' · '))
  const delta=diff(root,inv,values.revisions||null)

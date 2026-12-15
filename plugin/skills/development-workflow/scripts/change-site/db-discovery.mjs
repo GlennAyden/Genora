@@ -113,6 +113,48 @@ function definition(row,part,limits){
  names.forEach((name,i)=>row.refs.push([name,target.name+'.'+cols[i]]))
 }
 
+// Restrict field observations to unambiguous structural positions. Neither
+// literals in expressions nor aliases on a join are physical column evidence.
+function queryColumns(t,table,action,limits){
+ const columns=new Set(),add=name=>{
+  if(columns.size<96)columns.add(name)
+  else limits.add(bounded)
+ }
+ const op=t[0].word
+ if(op==='INSERT'){
+  if(action==='create')for(const name of members(t,table.i))add(name)
+  return [...columns]
+ }
+ if(t.some((v,i)=>i&&['JOIN','SELECT','USING','UNION','INTERSECT','EXCEPT'].includes(v.word)))return []
+ if(op==='SELECT'){
+  const from=t.findIndex(v=>v.word==='FROM')
+  if(from<1||t.slice(table.i).some(v=>v.text===','))return []
+  const start=['DISTINCT','ALL'].includes(t[1]?.word)?2:1
+  const alias=t[table.i]?.word==='AS'?t[table.i+1]:t[table.i]
+  for(const term of groups(t.slice(start,from),0,limits,false)){
+   let i=0
+   if(term[1]?.text==='.'){
+    if(![table.name.split('.').at(-1),alias?.text].includes(term[0].text))continue
+    i=2
+   }
+   const field=term[i]
+   if(!field?.word||!ascii(field.text)||/^(?:TRUE|FALSE|NULL|CURRENT_\w+|DEFAULT)$/.test(field.word))continue
+   if(i+1===term.length||term[i+1]?.word==='AS'&&i+3===term.length)add(field.text)
+  }
+ }else if(op==='UPDATE'){
+  if(t.some(v=>v.word==='FROM'))return []
+  const set=t.findIndex(v=>v.word==='SET')
+  const end=t.findIndex(v=>['WHERE','RETURNING'].includes(v.word))
+  if(set===table.i)for(const term of groups(t.slice(set+1,end<0?undefined:end),0,limits,false)){
+   if(term[1]?.text==='='&&ascii(term[0]?.text))add(term[0].text)
+  }
+ }
+ const where=t.findIndex(v=>v.word==='WHERE'),field=t[where+1]
+ if(where>=0&&field?.word&&ascii(field.text)&&['=','<','>','IN','IS','LIKE'].includes(t[where+2]?.word)&&
+    !/^(?:NULL|TRUE|FALSE|CURRENT_\w+)$/.test(field.word))add(field.text)
+ return [...columns]
+}
+
 function sql(t,ctx){
  if(!t.length)return
  const {limits,declare,statement}=ctx
@@ -128,6 +170,7 @@ function sql(t,ctx){
   const row=declare(table.name,head==='ALTER'?'alter table':'create table',t[0].line)
   if(!row)return
   if(head==='CREATE'&&t[table.i]?.text!=='('){limits.add(partial);row.invalid=true;return}
+  const start=row.columns.length
   for(let part of groups(t,table.i+Number(head==='CREATE'),limits,head==='CREATE')){
    if(head==='ALTER'){
     if(part[0]?.word!=='ADD'){limits.add(partial);row.invalid=true;continue}
@@ -136,6 +179,9 @@ function sql(t,ctx){
    }
    definition(row,part,limits)
   }
+  if(head==='ALTER'&&row.columns.length>start)(row.additions??=[]).push({
+   source:ctx.source,line:t[0].line,columns:row.columns.slice(start).map(c=>c.name)
+  })
   return
  }
  if(head==='DROP'&&t[1]?.word==='TABLE'){
@@ -154,7 +200,7 @@ function sql(t,ctx){
   if(!target||t[target.i]?.text==='.'||t[target.i]?.text==='{'||target.name.endsWith('$')||t[index]?.word==='ONLY'||(operation==='read'&&t[target.i]?.text==='(')){
    limits.add(partial);return
   }
-  statement(target.name,operation,t[index].line)
+  statement(target.name,operation,t[index].line,ctx.observe(target,operation,t))
  }
  if(head==='INSERT'&&t[1]?.word==='INTO'||head==='DELETE'&&t[1]?.word==='FROM')emit(2,action)
  else if(head==='UPDATE')emit(1,action)
@@ -179,7 +225,7 @@ function prisma(tokens,ctx){
    if(line.length<2)return
    const [name,type]=line
    const attr=k=>line.findIndex((v,j)=>v.text===k&&line[j-1]?.text==='@')
-   if(attr('map')!==-1)limits.add('Prisma model names may differ from physical tables or columns.')
+   if(attr('map')!==-1){row.mapped=true;limits.add('Prisma model names may differ from physical tables or columns.')}
    if(name.text==='@'){
     if(line[2]?.text==='id')row.primaryKey.push(...members(line,4))
     return
@@ -210,7 +256,7 @@ function prisma(tokens,ctx){
 }
 
 export function discoverDatabase(root,files,owner=()=>'.'){
- const entities=[],statements=[],limits=new Set(),tables=new Map(),rejected=new Set()
+ const entities=[],declarations=[],statements=[],limits=new Set(),tables=new Map(),rejected=new Set(),mixed=new Set()
  const read=discoveryReader(root,{byteLimit:4*1024*1024})
  let count=0,columns=0
  const selected=[...new Set(files)].filter(path=>typeof path==='string'&&/\.(sql|prisma)$/i.test(path)&&
@@ -223,9 +269,17 @@ export function discoverDatabase(root,files,owner=()=>'.'){
   if(text.includes('\0')){limits.add(partial);continue}
   const product=owner(source),isModel=/\.prisma$/i.test(source)
   const tokens=lex(text,isModel,limits)
-  const ctx={limits,reject:name=>rejected.add(key(product,name)),
+  let observed
+  const ctx={limits,source,reject:name=>rejected.add(key(product,name)),
+   observe(target,action,t){
+    // Bound work on a statement containing many JOIN clauses.
+    if(observed===t)return []
+    observed=t
+    return queryColumns(t,target,action,limits)
+   },
    declare(name,basis,line){
-    const id=key(product,name),row=tables.get(id)
+    const identity=key(product,name),id=(isModel?'p':'s')+identity,row=tables.get(id)
+    if(tables.has((isModel?'s':'p')+identity)){mixed.add(identity);limits.add(ambiguous)}
     if(row){
      if(basis==='alter table'&&row.name===name&&row.basis==='create table'){
       row.confidence='medium'
@@ -239,9 +293,9 @@ export function discoverDatabase(root,files,owner=()=>'.'){
     tables.set(id,item)
     return item
    },
-   statement(entity,action,line){
+   statement(entity,action,line,columns){
     if(statements.length>=maxQueries){limits.add(bounded);return}
-    statements.push({entity,action,source,line,product})
+    statements.push({entity,action,source,line,product,...(columns.length?{columns}:{})})
    }}
   if(isModel)prisma(tokens,ctx)
   else{
@@ -257,7 +311,7 @@ export function discoverDatabase(root,files,owner=()=>'.'){
  let total=0
  for(const [id,row]of tables){
   const {refs,invalid,...item}=row
-  if(invalid||rejected.has(id)||!item.columns.length)continue
+  if(invalid||rejected.has(id.slice(1))||!item.columns.length)continue
   const map=new Map(item.columns.map(c=>[c.name,c]))
   if(map.size!==item.columns.length||item.primaryKey.some(k=>!map.has(k))){
    limits.add(ambiguous);continue
@@ -271,7 +325,9 @@ export function discoverDatabase(root,files,owner=()=>'.'){
    if(conflicting.has(name)){delete col.references;limits.add(ambiguous)}
    else col.references=target
   }
-  entities.push(item)
+  // A matching model name alone does not authorize a merged table.
+  if(mixed.has(id.slice(1)))declarations.push(item)
+  else entities.push(item)
  }
- return {entities,statements,limits:[...limits].sort()}
+ return {entities,statements,...(declarations.length?{declarations}:{}),limits:[...limits].sort()}
 }

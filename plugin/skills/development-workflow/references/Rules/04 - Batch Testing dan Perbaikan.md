@@ -77,3 +77,24 @@ Simpan hasil di Validation dan tautkan dari Review. Pertahankan dokumen 06 bila 
 
 [03 - Subagent dan Pembagian Kerja](<03 - Subagent dan Pembagian Kerja.md>).
 [Kembali ke indeks rules](<00 - Indeks dan Cara Menggunakan Rules.md>).
+
+## Bukti penyelesaian di Genora
+
+Gunakan `node open.mjs project check "<root>" --workflow --feature FEAT-001`. Untuk perubahan tertentu tambahkan `--change CHG-001` dan, bila diperlukan, `--scale substantial` atau `--scale small`. Pakai ID sebenarnya. Opsi tersebut mengaktifkan pemeriksaan penyelesaian dengan kode keluar 1 bila bukti belum siap. Pemanggilan lama tanpa ketiga opsi tetap mengikuti status dokumentasi. Keduanya melaporkan `quality` dan `workflow` secara terpisah.
+
+Periksa syarat yang relevan di `workflow.checks`, masalah di `outstanding` serta prioritas tes dan bukti di `impact.regression`. Catat langkah pada `tasks[].steps` menggunakan ID, nama dan status ketika pekerjaan memiliki beberapa langkah. Pertahankan catatan lama. Jangan membuat paket perubahan tambahan hanya untuk memenuhi pemeriksa pada perbaikan kecil.
+
+Apabila ingin memverifikasi urutan batch, tambahkan referensi di `testing.batches` dalam Validation. Contoh berikut hanya menunjukkan bentuk data.
+
+~~~json
+{
+  "id": "BATCH-003",
+  "changeId": "CHG-001",
+  "taskIds": ["TASK-002"],
+  "completedAt": "2026-01-12T09:00:00+07:00",
+  "revision": "r3",
+  "runIds": ["RUN-006", "RUN-007"]
+}
+~~~
+
+`completedAt` adalah saat semua langkah implementasi atau perbaikan selesai, sebelum tes pada batch tersebut dimulai. Gunakan waktu aktual dengan zona waktu, revisi yang sama, serta ID semua pelaksanaan yang diwajibkan untuk tiap target. Rujuk bukti melalui data pelaksanaan yang sudah ada. Simpan sejarah batch sebelumnya, termasuk kegagalan. Bila waktu penyelesaian atau cakupan tidak diketahui, biarkan sebagai informasi yang belum terverifikasi. Pemeriksa membaca bukti proyek yang dicatat dan tidak memantau sesi agen atau memberi izin rilis.

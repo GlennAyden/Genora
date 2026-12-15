@@ -1,6 +1,6 @@
-import {createHash} from 'node:crypto'
+import {keyOf,sourceKey} from './source-key.mjs'
 import {inspectDelta} from './content-index.mjs'
-export const keyOf=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0,20)
+export {keyOf}
 
 // Complete the existing index after computing evidence fingerprints. Descriptive
 // edges to files and owner documents must not invalidate unrelated evidence.
@@ -19,7 +19,7 @@ export function completeRegistry(m,records,links,files,docs,architecture){
  const ids=new Map()
  for(const {targetId,path,found,hash,test} of files){
   if(!ids.has(path)){
-   const id='SRC-'+keyOf(path)
+   const id=sourceKey(path)
    ids.set(path,id)
    add(id,'code',path,path,hash||keyOf([path,found]))
   }

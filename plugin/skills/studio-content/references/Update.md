@@ -101,3 +101,21 @@ Untuk sesi berulang yang mengizinkan cache di profil lokal, gunakan `node open.m
 Pemindaian tetap membaca daftar dan sidik isi berkas yang dipilih. Genora memakai ulang hasil analisis modul JS/TS yang cocok, memeriksa resolusi impor lagi, dan membangun ulang relasi serta bukti. SQL dan Prisma digunakan kembali bila inventarisnya identik. Perubahan struktur, konfigurasi, versi pemeriksa atau data cache yang rusak memerlukan analisis penuh. Catat mode dan limits. Waktu aktual mencakup pemeriksaan tambahan sehingga cache dapat lebih lambat untuk proyek kecil.
 
 Cache tersimpan terenkripsi di profil lokal terpisah dari proyek. Jalankan `project rescan "<root>" --forget` dengan pilihan produk yang sama untuk menghapus entri itu. Untuk pemindaian sumber tanpa model, `scan "<kode>" "<laporan-baru.json>" --incremental` menggunakan penyimpanan privat per cakupan. Pada keluaran berkas ini `stored: null` berarti penyimpanan cache ditunda sampai berkas laporan berhasil ditulis. Kegagalan penyimpanan dilaporkan secara terpisah. Hapus entri tersebut dengan `scan "<kode>" --forget-cache` dan opsi cakupan yang sama. Gunakan pemindaian biasa tanpa cache untuk audit yang melarang penulisan lokal. Jangan menyalin folder cache, kunci atau laporan privat ke repositori.
+
+## Definisi selesai untuk dokumentasi
+
+Sebelum sinkronisasi, jalankan `node open.mjs project check "<root>" --feature FEAT-001` untuk pemilik terdampak dan ulangi tanpa filter untuk seluruh proyek. Tinjau `quality.files`, `changedFacts`, `removed` dan `issues`. Perbarui data pemilik, kontrak atau uraian sesuai fakta. Dalam dokumen bersama, awali bagian dengan heading seperti `## FEAT-001 Login`. Penyebutan berkas, spasi, perubahan status dan perubahan fitur lain tidak cukup. Berkas bersama memerlukan peninjauan semua pemilik. Tautkan tes regresi dan bukti terkini sesuai standar pengujian.
+
+Cakupan Git membandingkan commit acuan, HEAD dan salinan kerja, termasuk sesudah berpindah cabang. Periksa `scope.comparison`, `changes` dan `limits`. Tanpa Git, sebutkan berkas dengan `--file` dan periksa sumber yang belum terdaftar secara manual. Indeks lama tanpa acuan tidak membuktikan riwayat sebelumnya. Setelah sinkronisasi yang disetujui, indeks revisi menyimpan sidik data, dasar Git, temuan tertunda dan riwayat penyelesaian. Menjalankan pemeriksaan hanya membaca data.
+
+Untuk refaktor tanpa perubahan perilaku, catat keputusan `Accepted` di Product dengan alasan, semua pemilik dalam `affectedIds`, `key` berupa `documentation-neutral:src/account.js` dan `value` persis `sourceHash` dari hasil pemeriksaan. Perubahan byte berikutnya memerlukan tinjauan baru. Untuk penghapusan yang disengaja, gunakan `documentation-removal:<ID>` dan `previousHash` dari temuan yang bersangkutan serta pemilik yang masih aktif. Jangan mengecualikan kontrak yang berubah atau hasil uji yang hilang.
+
+Status ready hanya menyatakan keterlacakan dalam lingkup ini. Periksa makna perubahan, ketepatan implementasi dan bukti runtime tersendiri. Simpan alasan yang belum terselesaikan ketika hasil review atau blocked.
+
+## Meninjau hasil di Studio
+
+- Di Health, buka **Workflow evidence** untuk memeriksa syarat yang masih terbuka. **Documentation check** menautkan perubahan sumber ke pemilik dan dokumen. **Contract checks** membandingkan deklarasi dengan pengamatan statis. Tautan langsung pada `studio.html?view=Health` mendukung `#workflow`, `#documentation`, `#contracts` dan `#mapping-changes` ketika datanya tersedia.
+- Di Engineering → Integration → Architecture, pilih langkah operasi atau kolom entitas. Baca tingkat kepastian hubungan sebelum menyimpulkan dampak. Informasi yang belum didukung oleh sumber tetap memerlukan peninjauan.
+- Di Testing → Impact and retesting, pilih cakupan kerja atau satu perubahan. Periksa urutan kasus, alasan regresi dan bukti tiap sasaran. Detail Changes menggunakan cakupan perubahan itu sendiri. Perbandingan indeks hanya merujuk revisi yang dibandingkan.
+
+Saat meninjau ekspor statis, periksa revisi dan waktu build. Data baru terlihat setelah dibuat ulang dari sumber terkait. Navigasi ini tidak mengubah dokumen atau menjalankan pengujian.

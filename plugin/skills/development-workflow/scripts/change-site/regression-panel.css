@@ -1,0 +1,31 @@
+.tc-review .rp-plan{margin-top:18px;line-height:1.5;overflow-wrap:anywhere}
+.tc-review .tc-impact .rp-plan h4{font-size:16px;margin:0}
+.tc-review .tc-impact .rp-filter{margin-top:16px}
+.tc-review .tc-impact .rp-filter h4{margin:0}
+.tc-review .rp-plan>p{margin-bottom:12px}
+.testing-coverage .rp-plan details:not(.tc-inventory){margin:0;border-top:1px solid var(--line)}
+.tc-review .rp-plan summary,.tc-review .rp-targets summary{font-size:14px;padding:9px 0}
+.tc-review .rp-plan details[open]{padding-bottom:12px}
+.tc-review :is(.rp-plan,.rp-targets) a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.tc-review .rp-controls,.tc-review .rp-row{display:grid;gap:12px;align-items:start;margin:8px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tc-review .rp-controls>*{min-width:0;width:100%;text-overflow:ellipsis}
+.tc-review .rp-row{grid-template-columns:repeat(3,minmax(0,1fr));font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tc-review .rp-row:last-child{border-bottom:0}
+.tc-review .rp-row a,.tc-review .rp-row small,.tc-review .rp-steps span{display:block}
+.tc-review .rp-row small,.tc-review .rp-plan small{font-size:13px;color:var(--muted)}
+.tc-review .rp-steps{list-style:none;display:flex;gap:12px 24px;flex-wrap:wrap;padding:0;margin:10px 0 4px}
+.tc-review .rp-steps li{position:relative;flex:1 0 min(130px,100%);min-width:0;font-size:14px}
+.tc-review .rp-steps small{display:block;text-transform:capitalize}
+.tc-review .rp-steps li+li::before{content:'→';position:absolute;left:-19px;top:18px;color:var(--muted)}
+.tc-review .rp-steps span{font-size:13px}
+.tc-review .tc-impact .tc-item:has(.rp-targets){align-items:flex-start}
+.tc-review .rp-targets{container-type:inline-size}
+.tc-review .rp-targets[open]{padding-top:3px}
+.tc-review .rp-targets .rp-row{margin:0}
+.tc-review .rp-filter select{width:min(100%,230px)}
+@container(max-width:610px){
+ .tc-review .rp-steps,.tc-review .rp-row,.tc-review .rp-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+ .tc-review .rp-steps{padding-inline-start:20px}
+ .tc-review .rp-steps li+li::before{content:'↓'}
+ .tc-review .rp-plan summary,.tc-review .rp-targets summary{min-height:40px}
+}

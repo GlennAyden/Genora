@@ -6,6 +6,7 @@ import {project} from './project.mjs'
 import {inventory} from './inventory.mjs'
 import {derive} from './derive.mjs'
 import {inspectDelta,persist,lookup} from './content-index.mjs'
+import {regressionPlan} from './regression-plan.mjs'
 import {prioritize} from './testing-model.mjs'
 import {tokens} from './context-lib.mjs'
 import {compactAudit,compactLookup} from './compact-content.mjs'
@@ -49,23 +50,48 @@ if(mode==='impact'&&(!source||!id))throw Error('content impact <folder> ID atau 
 const input=project(source),model=input.render(),inv=inventory(input,model,{discoverTests})
 const {root}=input
 if(mode==='impact'){
- const ids=[],paths=[]
+ const ids=[],paths=[],products=[],scope={}
  const args=[id,...extra]
- let code
+ let code,column
  for(let i=0;i<args.length;i++){
   if(args[i]==='--file'){
    if(!args[i+1]||args[i+1].startsWith('--'))throw Error('Berikan lokasi setelah --file')
    paths.push(args[++i])
+  }else if(args[i]==='--column'){
+   if(column||!args[i+1]||!/^[A-Za-z_][\w$]{0,95}$/.test(args[i+1]))throw Error('Use --column <identifier> once.')
+   column=args[++i]
   }else if(args[i]==='--code'){
    if(code||!args[i+1]?.trim()||args[i+1].startsWith('--'))throw Error('Use --code <repository> once.')
    code=args[++i]
+  }else if(args[i]==='--product'){
+   if(!args[i+1]?.trim()||args[i+1].startsWith('--'))throw Error('Select a product root or all.')
+   products.push(args[++i])
+  }else if(args[i]==='--scope-manifest'){
+   if(scope['scope-manifest']||!args[i+1]?.trim()||args[i+1].startsWith('--'))throw Error('Use --scope-manifest <file> once.')
+   scope['scope-manifest']=args[++i]
   }else if(args[i].startsWith('--'))throw Error('Gunakan --file untuk lokasi berkas')
   else ids.push(args[i])
  }
  if(!ids.length&&!paths.length)throw Error('Provide an ID or --file <path> for impact.')
+ if(!code&&(products.length||scope['scope-manifest']))throw Error('Provide --code <repository> for product discovery.')
+ if(column&&(ids.length!==1||paths.length||inv.nodes.get(ids[0])?.type!=='entities'))throw Error('Column impact requires one entity ID.')
  for(const event of model.events||[])if(ids.includes(event.id))paths.push(...event.changedFiles||[])
  const {testing,environmentResults,findings,features}=derive(model,inv).content
- const result=prioritize(model,inv,ids,paths,testing.caseInfo)
+ const codeImpact=code?(await import('./scan-impact.mjs')).codeImpact(code,input,testing.caseInfo,paths,ids,{column,products,inventory:inv,...traceInput(scope)}):undefined
+ // Keep observed candidates separate. A unique, content-verified alias may
+ // address its existing recorded owner without promoting any scanner guesses.
+ const aliases=new Map((codeImpact?.pathMappings||[]).filter(x=>x.recorded).map(x=>[x.checkout,x.recorded]))
+ const recorded=aliases.size?paths.map(p=>aliases.get(p.replaceAll('\\','/').replace(/^\.\//,''))||p):paths
+ const selection=column?codeImpact?.lineage:undefined
+ const result=prioritize(model,inv,ids,recorded,testing.caseInfo,selection)
+ if(column){
+  const found=inv.nodes.get(ids[0]).item.columns?.some(c=>c.name===column)
+  result.column={entityId:ids[0],name:column,recorded:!!found,scope:selection?.selectedOperations?'selected operations':'entity'}
+  if(!found)result.limits.push('Column not present in the recorded schema. Review additions, renames and removals.')
+  if(!selection?.selectedOperations)result.limits.push('Column-level isolation was not established. All mapped consumers remain in scope.')
+ }
+ if(selection?.limits)result.limits=[...new Set([...result.limits,...selection.limits])]
+ result.regression=regressionPlan(model,inv,result,{contracts:selection?{findings:codeImpact.contractFindings||[]}:undefined})
  const evidence=proofRows(model,environmentResults.filter(x=>x.required))
  result.items=result.items.map(row=>{
   const c=inv.nodes.get(row.caseId).item
@@ -73,11 +99,10 @@ if(mode==='impact'){
    required:evidence.filter(x=>x.caseId===row.caseId)}
  })
  if(code){
-  const {codeImpact}=await import('./scan-impact.mjs')
-  result.codeImpact=codeImpact(code,input,testing.caseInfo,paths,ids)
+  result.codeImpact=codeImpact
   result.revision=inv.revision
-  inv.verifySource()
  }
+ inv.verifySource()
  result.findings=findings.filter(x=>result.findingIds.includes(x.id))
  result.features=features.filter(x=>result.featureIds.includes(x.id)).map(x=>({id:x.id,readiness:x.readiness}))
  console.log(JSON.stringify(result,null,2))

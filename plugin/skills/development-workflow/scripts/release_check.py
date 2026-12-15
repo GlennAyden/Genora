@@ -54,7 +54,7 @@ def matrix_status(reports, candidate):
         if node == "22.12.0":
             matched.add("minimum")
         if (node == "24.16.0" and isinstance(host, dict) and host.get("current") == candidate["version"]
-                and host.get("previous") == ("4.2.0" if candidate["version"] == "4.2.1" else "4.0.1")
+                and host.get("previous") == ("4.2.0" if candidate["version"] in {"4.2.1", "4.3.0"} else "4.0.1")
                 and all(host.get(k) is True for k in ("rollback", "resume", "uninstall", "examplePlan"))):
             matched.add("primary")
     return problems + ["Missing matrix " + name for name in sorted({"minimum", "primary"} - matched)]

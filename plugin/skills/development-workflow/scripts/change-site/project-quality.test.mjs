@@ -41,7 +41,7 @@ test('quality uses an unchanged baseline and the owner document for documented c
  assert.equal(draft.check().status,'review')
  assert.ok(codes(draft.check({docs:['.room/INDEX.md']})).includes('documentation-drift'))
  assert.deepEqual(draft.check().files[0].featureIds,['F'])
- assert.equal(draft.check({docs:['.room/product.md']}).status,'ready')
+ assert.equal(draft.check({docs:['.room/product.md']}).status,'review')
  writeFileSync(product,readFileSync(product,'utf8')+'\nSign in once.\n')
  assert.equal(current().check({feature:'F'}).status,'ready')
  assert.deepEqual(readFileSync(index),before)

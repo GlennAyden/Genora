@@ -6,9 +6,9 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 async function openChecks(page,open){
  await open('Health')
  const quality=page.locator('.hc-quality')
- await quality.locator('summary').press('Enter')
+ await quality.locator(':scope > summary').press('Enter')
  assert.match(await quality.innerText(),/working-tree changes/)
- const panel=page.locator('details.hc-import:not(.hc-quality)')
+ const panel=page.locator('details[data-import-checks]')
  const summary=panel.locator(':scope > summary')
  await summary.press('Enter')
  assert.match(await summary.innerText(),/Recorded scope/)

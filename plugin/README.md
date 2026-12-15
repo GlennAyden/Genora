@@ -80,6 +80,10 @@ node open.mjs content lookup "<docs>" FEAT-001
 node open.mjs content impact "<docs>" --code "<repo>" --file "src/features/catalog/catalog.tsx"
 ```
 
+For a database change, use `node open.mjs content impact "<docs>" DB-001 --column total --code "<repo>"`. Follow the directed paths from each consumer to its tests. Open **Testing → Impact and retesting** to review required targets, earlier defects and missing evidence.
+
+Run `node open.mjs project check "<repo>" --feature FEAT-001 --workflow` before completion. Open **Health → Workflow evidence** to see which conditions need review. The [workflow guide](<skills/development-workflow/references/Rules/04 - Batch Testing dan Perbaikan.md#bukti-penyelesaian-di-genora>) explains optional batch declarations. Running the check without the workflow, change or scale options keeps the original documentation exit policy.
+
 Check recorded cases in `items` and suggested reruns in `codeImpact.testCandidates`. Review the code and its consumers before deciding what to test. Complete the implementation, run the planned batch, fix actionable failures together, and repeat the batch. Give each fixed bug a permanent regression test.
 
 Record the results against the revision and environment you tested. Preview the index changes with `node open.mjs content update "<docs>" --dry-run`. Once authorized, run the command without `--dry-run` on a current project. Follow the [update guide](skills/studio-content/references/Update.md) for legacy indexes. Studio manages `.room/.genora/` and derives its views from the project records.

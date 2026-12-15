@@ -1,3 +1,4 @@
+import {regressionPlan} from './regression-plan.mjs'
 import {testImpact} from './test-impact.mjs'
 
 const common=['unit','integration','api','database','e2e']
@@ -28,8 +29,8 @@ function ownership(m,inv,features){
 }
 
 const priority=info=>x=>info[x.caseId]?.status==='Lulus'?2:info[x.caseId]?.regression?0:1
-export function prioritize(m,inv,ids,paths,caseInfo){
- const impact=testImpact(m,inv,ids,paths)
+export function prioritize(m,inv,ids,paths,caseInfo,options){
+ const impact=testImpact(m,inv,ids,paths,options)
  // The graph identifies candidates. A current successful run remains visible as such.
  const order=priority(caseInfo)
  impact.items.sort((a,b)=>order(a)-order(b))
@@ -121,5 +122,22 @@ export function testingModel(m,inv,features,evaluation,changes=[]){
  }
  const order=priority(caseInfo)
  impact.items.sort((a,b)=>order(a)-order(b))
+ impact.regression=regressionPlan(m,inv,impact,{caseInfo,matrix,features,...evaluation})
  return {files,reports,limits,discovery,caseInfo,matrix,runIssues,impact}
+}
+
+// Review explicit changes and pending documentation findings on the same
+// directed graph as a content impact query. Preserve ordinary Validation's
+// wider pending-test queue when there is no additional file scope.
+export function reviewedImpact(m,inv,quality,{feature,contracts}={}){
+ const testing=m.content?.testing
+ if(!testing)return
+ const paths=quality.files.map(f=>f.path)
+ const ids=feature?[feature]:[...new Set(quality.changedFacts.filter(id=>inv.nodes.has(id)&&
+   !['runs','evidence','findings','decisions','events','releases'].includes(inv.nodes.get(id).type)))]
+ if(!paths.length&&!ids.length)return testing.impact
+ const impact=prioritize(m,inv,ids,paths,testing.caseInfo)
+ if(quality.truncated)impact.limits.push('The reviewed document scope is truncated. Inspect the remaining changes separately.')
+ impact.regression=regressionPlan(m,inv,impact,{contracts})
+ return impact
 }

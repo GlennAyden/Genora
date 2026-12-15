@@ -111,9 +111,14 @@ export function backendPaths(scan){
      notes.add('Data target or operation not established.')
      continue
     }
+    if(d.columnLimit)notes.add('Query field limit reached.')
+    const columns=Array.isArray(d.columns)?d.columns.slice(0,96).filter(name=>typeof name==='string'&&/^[A-Za-z_$][\w$]{0,95}$/.test(name)):[]
     const entity=d.entity
     const direction=action==='read'?{from:entity,to:key}:{from:key,to:entity}
-    add('query',conditional(d)+entity+'.'+d.operation,source(d.line),{entity,...(action?{action}:{}),...direction})
+    const uncertain=refs.get(key)?.conditionalData?.includes(fn.data.indexOf(d))
+    if(uncertain)notes.add('Some query branches depend on unconfirmed input.')
+    add('query',(uncertain?'Conditional ':conditional(d))+entity+'.'+d.operation,source(d.line),{
+     entity,...(uncertain?{conditional:true}:{}),...(action?{action}:{}),...(columns.length?{columns}:{}),...direction})
    }
    for(const r of active('rules')){
     if(!['throw','early return','deny or skip'].includes(r.kind))continue

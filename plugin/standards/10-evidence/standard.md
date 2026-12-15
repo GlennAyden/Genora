@@ -58,3 +58,9 @@ Tinjau alasan tiap kasus terdampak, temuan lama dan hasil wajib. Jalankan ulang 
 ### Batas pemeriksaan sumber tes
 
 `sourceSignal` pada kasus terpetakan hanya memeriksa indikasi deklarasi dalam berkas lokal hingga 512 KiB. `empty` menandakan kosong atau hanya komentar yang dikenali sehingga tidak cukup untuk menutup regresi. `candidate` memerlukan konfirmasi runner. `unknown` mencakup bahasa, konstruksi dinamis dan sumber yang tidak bisa diperiksa. Catat berkas yang sengaja dikecualikan dari salinan. Gunakan hasil runner, revisi, target, runtime dan bukti aktual untuk memutuskan kelulusan. Runtime kosong tetap tidak diketahui. `contract` hanya menguji kontrak.
+
+### Dampak perubahan kolom
+
+Dari direktori generator, jalankan `node open.mjs content impact "<folder>" DB-001 --column total --code "<repo>"`. Gunakan ID entitas dan nama kolom sebenarnya. Tanpa checkout, hilangkan `--code`. Periksa `column.scope`, `chains`, `codeImpact.lineage` dan batasnya. Ikuti hubungan dari query ke operasi, konsumen, layar, fitur, dokumen, bug dan kasus uji. Panggilan dinamis dan proyeksi yang tidak terkonfirmasi tetap perlu diperiksa. Tanpa bukti pemisahan, pertahankan semua konsumen terpetakan dari entitas terkait.
+
+Baca prioritas di `regression.cases` dan telusuri alasan, temuan terdahulu, dokumen serta kesenjangan bukti per target. Dahulukan regresi permanen yang relevan. Pemetaan dampak tidak menjalankan tes. Setelah seluruh implementasi selesai, jalankan batch sesuai lingkup, catat bukti tiap lingkungan, lalu ulangi perhitungan pada revisi yang sama sebelum menilai kesiapan.

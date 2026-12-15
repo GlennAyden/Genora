@@ -82,6 +82,13 @@ function routes(m,report){
   route(op.id,(op.serviceId||'API')+' '+op.method.trim().toUpperCase(),op.path)
 }
 
+export function forbiddenDirection(area,destination,path,to,owned=false){
+ return (area==='shared'&&!['shared','config'].includes(destination)&&!owned)||
+  (['web','mobile','static','platform'].includes(area)&&['api','database','job','data'].includes(destination))||
+  (['api','job','data'].includes(area)&&['web','mobile','platform'].includes(destination))||
+  destination==='tests'||(/\/domain\//.test(path)&&/\/(ui|adapters|infrastructure)\//.test(to))
+}
+
 export function inspectArchitecture(m,inv,base,files){
  const roots=profile(m,inv.rules.codeRoots)
  const mapping=platformMapping(m,files,roots)
@@ -173,10 +180,7 @@ export function inspectArchitecture(m,inv,base,files){
    if(!dest.area){report('boundary',targetId,'Impor di luar profil · '+path+' → '+spec);continue}
    if(!mapping.allows(owners,dest.owners,to))
     report('platform-boundary',targetId,'Gunakan kontrak publik target · '+path+' → '+spec)
-   else if((area==='shared'&&!['shared','config'].includes(dest.area)&&!dest.owners.length)||
-      (['web','mobile','static','platform'].includes(area)&&['api','database','job','data'].includes(dest.area))||
-      (['api','job','data'].includes(area)&&['web','mobile','platform'].includes(dest.area))||
-      dest.area==='tests'||(/\/domain\//.test(path)&&/\/(ui|adapters|infrastructure)\//.test(to)))
+   else if(forbiddenDirection(area,dest.area,path,to,!!dest.owners.length))
     report('boundary',targetId,'Periksa arah dependensi · '+path+' → '+spec)
    if(area===dest.area&&module&&dest.module&&module!==dest.module&&['web','mobile','api','job','library','cli','data'].includes(area)){
     if(dest.internal)report('private',targetId,'Gunakan ekspor publik · '+path+' → '+spec)

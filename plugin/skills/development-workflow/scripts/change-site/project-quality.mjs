@@ -1,3 +1,7 @@
+import {documentContext,documentScope,meaningfulIds,ledger,activeExemptions,revertedAddition} from './documentation-state.mjs'
+import {reviewedImpact} from './testing-model.mjs'
+import {mappedAnalysis} from './contract-checks.mjs'
+import {sourceKey} from './source-key.mjs'
 import {sourceAllowed} from './source-policy.mjs'
 import {discoveryPath} from './test-sources.mjs'
 import {importChecks} from './import-readiness.mjs'
@@ -18,16 +22,28 @@ function add(map,key,value){
  if(!map.has(key))map.set(key,new Set())
  map.get(key).add(value)
 }
-export function projectQuality(m,inv,{feature,files=[],docs=[],delta=inv.delta,changes=[],kind}={}){
+export function projectQuality(m,inv,{feature,files=[],docs=[],delta=inv.delta,changes=[],kind,observed,save}={}){
+ const ctx=documentContext(inv),old=ctx?.previous
+ const semantic=meaningfulIds(inv),waiting=new Map((old?.pending||[]).map(r=>[r.path,r]))
+ const current=ctx?.code||{},waivers=activeExemptions(old)
+ const observedChanges=new Map((observed?.changes||[]).map(c=>[c.path,c]))
+ const recent=new Map((old?.history||[]).map(row=>[row.path,row]))
+ const decisions=(m.decisions||[]).filter(d=>d.status==='Accepted'&&d.rationale?.trim()&&
+  !(m.decisions||[]).some(x=>x.supersedes===d.id&&x.status==='Accepted'))
+ const exempt=(path,owners)=>current[path]&&owners.size&&decisions.find(d=>d.key==='documentation-neutral:'+path&&d.value===current[path]&&[...owners].every(f=>d.affectedIds?.includes(f)))
+
  const c=m.content||{},recorded=m.features||[],features=new Map(recorded.map(f=>[f.id,f]))
  const registry=c.registry||{},integrity=inv.integrity||registry.integrity
  delta??=registry.delta||{}
- const changed=new Set([...(delta.changed||[]),...(delta.added||[])]),removed=new Set(delta.removed||[])
+ const changed=new Set([...(delta.changed||[]),...(delta.added||[])]),removed=new Set([...(delta.removed||[]),...old?.removed||[]])
  const requested=new Set(rows(feature)),scope=new Set(requested)
  const documents=new Map((inv.docs||[]).map(d=>[d.id,d.path]))
  const byPath=new Map([...documents].map(([id,path])=>[path,id]))
  const edits=new Set([...changed].filter(id=>documents.has(id)))
  const records=new Map((inv.entries||[]).map(x=>[x.id,x]))
+ const previousHash=id=>old?.facts[id]||old?.retired[id]||ctx?.hashes?.[id]
+ const acceptedRemoval=id=>previousHash(id)&&decisions.some(d=>d.key==='documentation-removal:'+id&&d.value===previousHash(id)&&d.affectedIds?.some(owner=>features.has(owner)))
+ for(const id of removed)if(records.has(id)||acceptedRemoval(id))removed.delete(id)
  const paths=new Set(),recordIds=new Map(),ownership=new Map(),documentIds=new Map()
  const issues=[]
  let truncated=false
@@ -46,8 +62,7 @@ export function projectQuality(m,inv,{feature,files=[],docs=[],delta=inv.delta,c
   const path=pathOf(value,true)
   if(!path)return
   const id=byPath.get(path)
-  if(id)edits.add(id)
-  else unknownDocs.push(path)
+  if(!id)unknownDocs.push(path)
  }
  for(const value of explicit)edit(value)
  for(const value of normalized){
@@ -56,6 +71,15 @@ export function projectQuality(m,inv,{feature,files=[],docs=[],delta=inv.delta,c
   if(/^(?:\.\/)?\.room[\\/]/.test(path)){edit(path);continue}
   const name=pathOf(path)
   if(name)paths.add(name)
+ }
+ const explicitPaths=new Set(paths)
+ for(const path of observed?.files||[])if(pathOf(path)&&(!current[path]||current[path]!==old?.code[path]))paths.add(path)
+ const moved=new Map()
+ for(const row of observed?.changes||[])if(row.previousPath)moved.set(row.previousPath,row.path)
+ if(old){
+  for(const path of Object.keys(old.code))if(current[path]!==old.code[path])paths.add(path)
+  for(const path of waiting.keys())paths.add(path)
+  for(const path of waivers.keys())paths.add(path)
  }
  const touched=new Set(changes)
  for(const id of changed){
@@ -66,6 +90,8 @@ export function projectQuality(m,inv,{feature,files=[],docs=[],delta=inv.delta,c
    if(name)paths.add(name)
   }
  }
+ if(observed&&(observed.state==='unavailable'&&!explicitPaths.size||observed.state==='available'&&observed.comparison==='unavailable'))
+  issue('scope-unavailable','review',[],observed.limits?.[0]||'No working tree or explicit changed files.','Check the Git baseline or provide the reviewed file scope.')
  if(!m.schemaVersion)issue('legacy','review',[],'Only documented legacy relationships can be checked.','Review the import preview separately. Keep the original unchanged.')
  if(integrity?.blocked)issue('index-integrity','blocked',[],'The index cannot be trusted.','Inspect integrity and recovery options before syncing.')
  else if(delta.newProject||!delta.previous||integrity?.state==='Not created')
@@ -97,20 +123,41 @@ export function projectQuality(m,inv,{feature,files=[],docs=[],delta=inv.delta,c
    for(const id of ids)add(linked,id,f.id)
   }
  }
- const result=[],unowned=[],drift=[],mismatched=[],missing=[]
+ const result=[],unowned=[],drift=[],mismatched=[],missing=[],tracked=[]
+ const retiredSources=new Set()
+ for(const [from,to] of moved)if(old?.code[from]&&current[to]&&!current[from]&&
+   [...recordIds.get(to)||[]].some(id=>semantic.has(id)&&old.facts[id])){
+  retiredSources.add(from)
+  removed.delete(sourceKey(from))
+ }
  let unmapped=false
  for(const path of paths){
+  if(retiredSources.has(path)||!current[path]&&!recordIds.has(path)&&acceptedRemoval(sourceKey(path)))continue
+  const pending=waiting.get(path),waiver=waivers.get(path)
+  if(!explicitPaths.has(path)&&!current[path]&&!recordIds.has(path)&&!old?.code[path]&&
+   revertedAddition(inv,pending||recent.get(path),observed,observedChanges.get(path)))continue
+  const original=pending?.original||waiver?.original
+  if(original&&current[path]===original&&!explicitPaths.has(path))continue
   const ids=recordIds.get(path)||new Set(),owners=ownership.get(path)||new Set(),refs=new Set()
   for(const id of ids){
    for(const f of linked.get(id)||[])if(features.has(f))owners.add(f)
    for(const doc of documentIds.get(id)||[])if(documents.has(doc))refs.add(doc)
    if(inv.owned?.get(id)?.some(([key,hash])=>!hash&&(key==='source'||key==='testFile'||key===path)))missing.push(id)
   }
+  const facts=[...ids,...owners].filter(id=>semantic.has(id))
+  const uncovered=[...owners].filter(owner=>!facts.some(id=>id===owner||linked.get(id)?.has(owner)))
+  const decision=exempt(path,owners)
+  const ownerIds=[...owners].sort()
+  const reassigned=waiver?.owners&&JSON.stringify(waiver.owners)!==JSON.stringify(ownerIds)
+  const updated=!uncovered.length&&facts.length&&!reassigned
+  if(waiver&&decision&&waiver.decision===decision.id&&current[path]===old.code[path]&&!explicitPaths.has(path)&&!updated){
+   tracked.push({path,status:'exempt',decisionId:decision.id,owners:ownerIds})
+   continue
+  }
   for(const id of owners){
    scope.add(id)
    for(const doc of documentIds.get(id)||[])if(documents.has(doc))refs.add(doc)
   }
-  const updated=[...refs].some(id=>edits.has(id))
   let status='documented'
   if(!owners.size){
    status='unmapped'
@@ -119,20 +166,26 @@ export function projectQuality(m,inv,{feature,files=[],docs=[],delta=inv.delta,c
   }else if(requested.size&&![...owners].some(id=>requested.has(id))){
    status='outside feature'
    mismatched.push(...owners)
-  }else if(!updated){
+  }else if(decision&&!updated)status='exempt'
+  else if(!updated){
    status='review'
-   drift.push(...owners)
+   drift.push(...(uncovered.length?uncovered:ownerIds))
   }
-  if(result.length<120)result.push({path,featureIds:list(owners),recordIds:list(ids),documentIds:list(refs),status})
+  tracked.push({path,status,decisionId:decision?.id,owners:ownerIds})
+  if(result.length<120)result.push({path,featureIds:list(owners),recordIds:list(ids),documentIds:list(refs),status,
+   ...(current[path]?{sourceHash:current[path]}:{}),...status==='exempt'?{decisionId:decision.id}:{},changedFacts:list(facts)})
   else truncated=true
  }
  if(!requested.size)for(const id of features.keys())scope.add(id)
  const affected=ids=>ids.filter(id=>!requested.size||scope.has(id)||touched.has(id)||[...linked.get(id)||[]].some(f=>scope.has(f)))
  const gaps=c.importChecks?.gaps||importChecks({...m,content:c},inv).gaps
  const gap=label=>affected(gaps.find(row=>row.label===label)?.ids||[])
+ const reviewed=affected(recorded.filter(f=>f.reviewStatus==='Reviewed').map(f=>f.id))
+ if(reviewed.length)issue('feature-reviewed','review',reviewed,
+  'A legacy review is recorded without explicit acceptance.','Confirm the reviewed mapping or request changes. Retain the existing review history.')
  const open=recorded.filter(f=>{
   const status=inv.rules?.status?.review?statusCode(inv.rules,'review',f.reviewStatus):f.reviewStatus
-  return f.reviewStatus&&status!=='Approved'
+  return f.reviewStatus&&f.reviewStatus!=='Reviewed'&&status!=='Approved'
  }).map(f=>f.id)
  const severity=m.schemaVersion?'blocked':'review'
  for(const [code,items,message,action] of [
@@ -149,9 +202,52 @@ export function projectQuality(m,inv,{feature,files=[],docs=[],delta=inv.delta,c
  const stale=affected(c.staleEvidence||[])
  if(stale.length)issue('stale-evidence','review',stale,'Previously recorded evidence is missing or outdated.','Keep historical evidence and record current results in Validation.')
  if(removed.size)issue('removed-record','review',removed,'Indexed records disappeared.','Check for moves, broken links and intentional removals before syncing.')
+ if(save)save(ledger(inv,observed,tracked,removed))
  const featureIds=list(scope),changedDocuments=list(edits)
  if(truncated)issue('limited-output','review',[],'The visible scope is limited.','Review a smaller set of changed files and features.')
  return {status:issues.some(x=>x.level==='blocked')?'blocked':issues.length?'review':'ready',
+  history:old?.history||[],changedFacts:[...semantic].slice(0,48),removed:[...removed].map(id=>({id,previousHash:previousHash(id)})).slice(0,48),
   scope:'Documentation traceability for the supplied changes. No runtime or release approval.',
   revision:inv.revision,previous:delta.previous??null,featureIds,files:result,documents:changedDocuments,issues,truncated}
+}
+
+// Both surfaces use the same safe Git scope. A flag names a path to check,
+// it never supplies proof that a document actually changed.
+export function assessDocuments(m,inv,options={}){
+ const observed=documentScope(inv)
+ const quality=projectQuality(m,inv,{...options,observed})
+ const analysis=documentContext(inv)?mappedAnalysis(m,inv):undefined
+ if(analysis){
+  const relevant=new Set([...quality.featureIds,...quality.files.flatMap(f=>f.recordIds)])
+  const paths=new Set(quality.files.map(f=>f.path))
+  for(const id of quality.featureIds){
+   const scope=m.content?.passports?.[id]?.scope
+   for(const ids of Object.values(scope||{}))if(Array.isArray(ids))for(const id of ids)relevant.add(id)
+  }
+  const conflicts=analysis.contracts.findings.filter(r=>r.level==='conflict'&&
+   (!options.feature||paths.has(r.path)||r.ids.some(id=>relevant.has(id))))
+  if(conflicts.length){
+   const ids=[...new Set(conflicts.flatMap(f=>f.ids))]
+   quality.issues.push({code:'contract-conflict',level:'blocked',ids:ids.slice(0,48),total:ids.length,
+    message:'Mapped contract declarations disagree.',action:'Review the source locations in the contract checks.'})
+   quality.status='blocked'
+  }
+ }
+ const impact=reviewedImpact(m,inv,quality,{feature:options.feature,contracts:analysis?.contracts})
+ return {quality,observed,impact,...analysis}
+}
+export function nextDocumentation(inv,old,delta){
+ const ctx=documentContext(inv)
+ if(!ctx)return
+ ctx.previous=old?.documentation
+ ctx.hashes=old?.hashes
+ let result
+ const first=!old
+ const observed=documentScope(inv)
+ // On initial import the recorded source is the baseline. Existing Git
+ // paths without an owner must still be carried into the next check.
+ const files=first?observed.files.filter(p=>!ctx.code[p]):observed.files
+ projectQuality(ctx.m,inv,{observed:{...observed,files},delta:first?{previous:inv.revision}:delta,
+  save:state=>{result=state}})
+ return result
 }

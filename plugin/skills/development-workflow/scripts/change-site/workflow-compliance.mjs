@@ -1,0 +1,88 @@
+import {changeCompliance} from './workflow-change.mjs'
+import {batchEvidence} from './workflow-batch.mjs'
+import {designCompliance} from './workflow-design.mjs'
+import {regression} from './regression.mjs'
+import {prioritize} from './testing-model.mjs'
+import {regressionPlan} from './regression-plan.mjs'
+
+const list=items=>[...new Set(items.filter(Boolean))]
+const scope='Recorded project evidence for the selected work. Timing is declared, not observed. No agent monitoring, test execution or release approval.'
+function statusOf(rows){
+ for(const status of ['blocked','review','unknown'])if(rows.some(r=>r.status===status))return status
+ return rows.some(r=>r.status==='ready')?'ready':'unknown'
+}
+export function workflowCompliance(m,inv,{quality,impact,contracts,feature,scale,changeId,kind}={}){
+ if(scale&&!['small','substantial'].includes(scale))throw Error('Use --scale small or substantial.')
+ if(changeId&&!/^[\w.-]{1,160}$/.test(changeId))throw Error('Use the recorded change ID.')
+ const checks=[]
+ function add(code,status,ids,message,action){
+  checks.push({code,status,ids:list(ids).slice(0,64),message,action})
+ }
+ if(!m.schemaVersion){
+  add('legacy','unknown',[],'Legacy evidence is incomplete for automatic workflow assessment.','Review recorded links in place. A format conversion is optional.')
+  return {status:'unknown',scope,checks,featureIds:[],changeIds:[]}
+ }
+ const current=feature?[feature]:changeId?[]:list([...(impact?.featureIds||[]),...quality?.files?.flatMap(f=>f.featureIds)||[]])
+ const change=changeCompliance(m,inv,{featureIds:current,changeId,scale})
+ const featureIds=list([...current,...change.featureIds||[]])
+ const taskIds=change.taskIds||[]
+ const canonical=changeId&&change.changeIds?.[0]||changeId
+ const selected=new Set(featureIds)
+ const requirements=(m.requirements||[]).filter(r=>selected.has(r.featureId))
+ const recorded=new Map((m.features||[]).map(f=>[f.id,f]))
+ const missing=featureIds.filter(id=>!recorded.has(id))
+ const c=m.content||{},testing=c.testing||{}
+ const ids=changeId?[...featureIds,...taskIds]:[]
+ if(ids.length){
+  impact=prioritize(m,inv,ids,[],testing.caseInfo||{})
+  impact.regression=regressionPlan(m,inv,impact,{contracts})
+ }
+ const plan=impact?.regression
+ const cases=plan?.cases||[]
+ const caseIds=cases.map(row=>row.caseId)
+ const registration=missing.length||!featureIds.length&&kind==='feature'?'blocked':featureIds.length?'ready':'unknown'
+ add('feature-registration',registration,missing.length?missing:featureIds,
+  registration==='ready'?'Selected features have registered IDs.':'A feature owner is missing or unconfirmed.',
+  'Review Product and link each changed behavior to an existing feature ID.')
+ const covered=new Set((m.criteria||[]).filter(x=>x.text?.trim()).map(x=>x.requirementId))
+ const missingNeeds=featureIds.filter(id=>!requirements.some(r=>r.featureId===id&&r.text?.trim()))
+ const incomplete=requirements.filter(r=>!covered.has(r.id)).map(r=>r.id)
+ const needs=[...missingNeeds,...incomplete]
+ add('acceptance-criteria',!featureIds.length?'unknown':needs.length?'review':'ready',needs,
+  !needs.length&&featureIds.length?'Requirements link to acceptance criteria.':'Requirements or measurable criteria are incomplete.',
+  'Connect the affected requirements to acceptance criteria in Product.')
+ checks.push(...designCompliance(m,inv,{featureIds,screenIds:change.screenIds,changeId:canonical,scale:change.scale||scale}))
+ checks.push(...change.checks)
+ const batch=batchEvidence(m,inv,{taskIds,caseIds,featureIds,changeId:canonical,aliases:change.aliases})
+ checks.push({...batch,code:'validation-batch'})
+ const related=new Set([...(impact?.findingIds||[]),...plan?.risks?.map(x=>x.findingId)||[]])
+ const verified=new Set(cases.filter(x=>x.status==='ready').map(x=>x.caseId))
+ const bugs=(c.findings||m.findings||[]).filter(f=>related.has(f.id)||selected.has(f.targetId)||caseIds.includes(f.regressionCaseId))
+ const open=bugs.filter(f=>f.blocking&&f.state==='Open')
+ const incompleteBugs=bugs.filter(f=>f.state!=='Accepted'&&f.state!=='Rejected'&&
+  (!f.regressionCaseId||!verified.has(f.regressionCaseId)||
+   (f.regression||regression(f,inv,verified,c.environmentResults)).missing.length))
+ const regressionStatus=open.length?'blocked':incompleteBugs.length?'review':bugs.length?'ready':kind==='fix'?'unknown':'not applicable'
+ add('permanent-regression',regressionStatus,[...open,...incompleteBugs].map(f=>f.id),
+  regressionStatus==='ready'?'Relevant defects have permanent regression cases and current evidence.':
+   regressionStatus==='not applicable'?'No related defect is recorded.':'The defect record, permanent regression or current proof needs review.',
+  'Record the trigger, permanent test, command and result. Explain a cross-component test when a unit test is insufficient.')
+ add('documentation',quality?.status||'unknown',quality?.issues?.flatMap(x=>x.ids)||[],
+  quality?.status==='ready'?'Documentation is traceable in the reviewed scope.':'Documentation checks require attention.',
+  'Review the documentation findings and the recorded contract changes.')
+ const touched=new Set([...featureIds,...impact?.ids||[],...change.screenIds||[]])
+ // Contract discrepancies and open defects have their own checks. A
+ // blocked retest plan does not mean a specific run failed.
+ const evidence=!cases.length?'unknown':cases.some(x=>x.status==='blocked')?'blocked':
+  plan?.gaps?.some(g=>!g.code.startsWith('contract-'))||cases.some(x=>x.status!=='ready')?'review':'ready'
+ add('test-evidence',evidence,cases.filter(x=>x.status!=='ready').map(x=>x.caseId),
+  evidence==='ready'?'Current evidence covers the mapped retest scope.':'Some required outcomes or mappings are unverified.',
+  'Check the retest plan by case, platform, device and environment.')
+ const unresolved=(contracts?.findings||[]).filter(r=>r.ids?.some(id=>touched.has(id))||
+   r.path&&impact?.paths?.includes(r.path))
+ if(unresolved.length)add('contract-review',unresolved.some(f=>f.level==='conflict')?'blocked':'review',
+  unresolved.flatMap(f=>f.ids),'Some contract observations need review.','Review source locations and confirm the intended contract.')
+ const status=statusOf(checks)
+ return {status,scope,featureIds,changeIds:change.changeIds||[],taskIds,scale:change.scale||scale,checks,
+  outstanding:checks.filter(x=>['review','blocked','unknown'].includes(x.status)).map(x=>x.code)}
+}

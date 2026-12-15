@@ -54,7 +54,9 @@ export function recover(path,confirm,source){
   prior.set(key,text)
  }
  if(!values.revisions&&report.files.some(f=>f.state==='Healthy')&&!reasons.length)prior.parent=parentProof(root,inv,m.id)
- const token=checksum(JSON.stringify([root,inv.revision,[...prior],raw,prior.parent]))
+ if(!inv.restoredDocumentation&&report.issues.some(x=>x.startsWith('Documentation ledger')))
+  reasons.push('Cannot reconstruct the documentation ledger from a matching proof. Preserve the original and restore a verified copy.')
+ const token=checksum(JSON.stringify([root,inv.revision,[...prior],raw,prior.parent,inv.restoredDocumentation?.digest]))
  const planned=report.files.filter(f=>f.state!=='Healthy').map(f=>f.name)
  const preview={...report,owner,reasons,planned,canRecover:!reasons.length&&(planned.length>0||owner==='Stopped'),
   history:prior.parent?'Verified previous revision · '+prior.parent:values.revisions?'Known revision retained where available.':'Earlier revision unavailable. Index repair cannot restore missing source history.'}

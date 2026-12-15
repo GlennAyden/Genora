@@ -79,7 +79,15 @@ try{
   }finally{await restarted.close()}
   const before=cmd('check','--feature','FEAT-001','--file',code)
   assert.ok(before.quality.issues.some(i=>i.code==='documentation-drift'))
+  // The simulated implementation replaced the catalog stub. Sync alone
+  // must not authorize silently retiring that earlier source mapping.
+  const retired=before.quality.removed.find(x=>x.id.startsWith('SRC-'))
+  assert.ok(retired?.previousHash)
+  assert.ok(before.quality.issues.some(i=>i.code==='removed-record'))
   change('product',m=>{
+   m.decisions=[...m.decisions||[],{id:'DEC-LAB',name:'Replace catalog stub',status:'Accepted',at:'2026-01-01T00:00:00Z',
+    key:'documentation-removal:'+retired.id,value:retired.previousHash,affectedIds:['FEAT-001'],
+    rationale:'The local lab now uses the interactive implementation in lab-app.mjs.'}]
    m.features.push({id:'FEAT-002',name:'Loan history',docId:owner})
    m.requirements.push({id:'REQ-002',featureId:'FEAT-002',text:'Read earlier loans'})
    m.criteria.push({id:'AC-002',requirementId:'REQ-002',text:'No duplicate records after restart'})

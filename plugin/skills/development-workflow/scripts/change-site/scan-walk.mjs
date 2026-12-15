@@ -1,8 +1,10 @@
 import {feasible,selectedContext} from './scan-conditions.mjs'
+import {forwardInputs,inputState} from './scan-inputs.mjs'
 
 export const keyOf=fn=>fn.path+'#'+fn.symbol
 export const bounds={maxDepth:7,maxVisits:96,adaptiveVisits:384,adaptiveDepth:10,broadVisits:512,broadDepth:12,deepVisits:768,deepDepth:16,maxNodes:6000,maxFrontier:5000}
-const identity=(key,flags,via)=>key+'|'+JSON.stringify(flags)+'|'+(via||'')
+const identity=(key,flags,via,env,conditional)=>JSON.stringify([key,flags,via,env,conditional])
+const publicItem=({guards,uncertain,inputs,arity,...item})=>item
 const callLimit='Per-operation call limit reached.'
 const depthLimit='Call depth limit reached.'
 const graphLimit='Function graph limit reached.'
@@ -49,23 +51,27 @@ export function walkOperation({op,entry,shared,deep,recorded,wrapper,find,servic
  const omitted=new Map(),included=new Set(),effects=new Map()
  const queue=[{fn:entry,depth:0,flags:{}}],priority=[]
  let ordinary=0,preferred=0,filtered=0,visits=bounds.maxVisits,depthCap=bounds.maxDepth
- let maxDepthSeen=0
+ let maxDepthSeen=0,inputScoped=false
  if(!action&&shared&&!Object.keys(request).length)cut.add('Shared method without action selector')
  function gap(edge,reason){
   cut.add(reason)
   if(frontier.length<bounds.maxFrontier)frontier.push({...edge,operationId:op.id,reason})
   else cut.add('Frontier detail limit reached.')
  }
- function effect(fn,active){
-  if(!recorded&&!contextual||!active.data.length&&!active.rules.length)return
+ function effect(fn,active,env,conditional){
+  if(!active.data.length&&!active.rules.length)return
   const id=keyOf(fn)
-  if(!effects.has(id))effects.set(id,{from:id,data:new Set(),rules:new Set()})
+  if(!effects.has(id))effects.set(id,{from:id,data:new Set(),rules:new Set(),direct:new Set()})
   const refs=effects.get(id)
-  for(const type of ['data','rules'])for(const item of active[type])refs[type].add(fn[type].indexOf(item))
+  for(const type of ['data','rules'])for(const item of active[type]){
+   const index=fn[type].indexOf(item)
+   refs[type].add(index)
+   if(type==='data'&&!conditional&&inputState(item,env)!=='conditional')refs.direct.add(index)
+  }
  }
  while(preferred<priority.length||ordinary<queue.length){
-  const {fn,depth,flags,via,edge}=preferred<priority.length?priority[preferred++]:queue[ordinary++]
-  const key=keyOf(fn),contextKey=identity(key,flags,via)
+  const {fn,depth,flags,via,edge,env={},conditional=false}=preferred<priority.length?priority[preferred++]:queue[ordinary++]
+  const key=keyOf(fn),contextKey=identity(key,flags,via,env,conditional)
   if(seen.has(contextKey))continue
   // Grow on demand where depth, cross-module work or business declarations
   // justify it. A single large flat helper fan-out stays on the base budget.
@@ -87,11 +93,15 @@ export function walkOperation({op,entry,shared,deep,recorded,wrapper,find,servic
   maxDepthSeen=Math.max(depth,maxDepthSeen)
   const selected=fn===entry?action:undefined
   const context=fn===entry?request:undefined
-  const possible=item=>feasible(item,selected,flags,context)
+  const possible=item=>{
+   const state=inputState(item,env)
+   if(state!=='possible')inputScoped=true
+   return state!=='excluded'&&feasible(item,selected,flags,context)
+  }
   const calls=[]
   const active={...fn,calls:[],data:fn.data.filter(possible),rules:fn.rules.filter(possible),...(via?{dispatch:via}:{})}
   reachable.push(active)
-  effect(fn,active)
+  effect(fn,active,env,conditional)
   if(fn.incomplete&&!fn.skipped?.length)cut.add('Skipped callback or bounded function body')
   for(const item of fn.skipped||[])gap({from:key,...item},item.reason)
   if(contextual&&fn===entry)for(const item of [...active.data,...active.rules])if(item.when)activeLines.add(item.line)
@@ -108,7 +118,7 @@ export function walkOperation({op,entry,shared,deep,recorded,wrapper,find,servic
    const {path:_,symbol:__,...site}=call
    const to=keyOf(next),id=key+'|'+call.line+'|'+to
    const link={from:key,to,line:call.line}
-   calls.push({...site,to})
+   calls.push({...publicItem(site),to})
    if(!allowed){omitted.set(id,link);continue}
    included.add(id)
    active.calls.push({...call,path:next.path,symbol:next.symbol})
@@ -121,16 +131,24 @@ export function walkOperation({op,entry,shared,deep,recorded,wrapper,find,servic
    }
    const pending=services.has(next.path)||symbols.includes(next.symbol)?priority:queue
    const dispatch=via||call.via
-   if(!seen.has(identity(to,forwarded,dispatch)))
-    pending.push({fn:next,depth:depth+1,flags:forwarded,via:dispatch,edge:link})
+   const inputs=forwardInputs(fn,call,next,env,entry,op)
+   const uncertain=conditional||inputState(call,env)==='conditional'
+   if(!seen.has(identity(to,forwarded,dispatch,inputs,uncertain)))
+    pending.push({fn:next,depth:depth+1,flags:forwarded,via:dispatch,edge:link,env:inputs,conditional:uncertain})
   }
-  if(!nodes.has(key)||nodes.get(key).calls.length<calls.length)nodes.set(key,{...fn,calls})
+  if(!nodes.has(key)||nodes.get(key).calls.length<calls.length){
+   const {slots,captures,...detail}=fn
+   nodes.set(key,{...detail,calls,data:fn.data.map(publicItem)})
+  }
  }
  row.budget={mode:deep?'deep':visits>bounds.maxVisits||depthCap>bounds.maxDepth?'adaptive':'base',
   visits,used:seen.size,depth:depthCap,deepest:maxDepthSeen}
  row.reachable=[...new Set(reachable.map(keyOf))]
- if(effects.size)row.effects=[...effects.values()].map(({from,rules,data})=>({from,rules:[...rules],data:[...data]}))
- if(contextual){
+ if(inputScoped||effects.size&&(recorded||contextual))row.effects=[...effects.values()].map(({from,rules,data,direct})=>{
+  const conditionalData=[...data].filter(i=>!direct.has(i))
+  return {from,rules:[...rules],data:[...data],...(conditionalData.length?{conditionalData}:{})}
+ })
+ if(contextual||inputScoped){
   row.lines=[...activeLines].sort((a,b)=>a-b)
   row.filtered=filtered
   row.excluded=[...omitted].filter(([id])=>!included.has(id)).map(([,edge])=>edge)

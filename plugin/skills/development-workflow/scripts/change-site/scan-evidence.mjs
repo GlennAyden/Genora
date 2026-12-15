@@ -35,7 +35,7 @@ export function assertionLinks(path,body,imports,trace,owners,test,vocabulary,co
  const selectAction=(source,symbol,value)=>target(source,symbol)?.actions?.has(value)?value:undefined
  const rows=assertionSignals(path,body,{imports,selectAction:trace?.assertionTarget?selectAction:undefined,limits,context})
  collect(test,rows,limits)
- context.observe?.(path,rows,trace)
+ context.observe?.(path,rows,trace,imports)
  if(test&&context.renders)test.renders=context.renders
  if(test?.basis==='recorded')return []
  if(!trace?.assertionTarget)return semanticTestLinks(path,body,{imports,anchors:trace?.anchors||owners,assertions:rows})

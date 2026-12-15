@@ -66,7 +66,7 @@ function normalizeLegacy(next,inv){
 }
 export function importPlan(input,inv,code,{caseInfo,products,decisions,deep,previous,compareOperation,scopeManifest}={}){
  const m=input.render(),next=structuredClone(input.model)
- const scan=scanProject(code,{model:m,caseInfo,products,decisions,deep,previous,compareOperation,scopeManifest,missingCode:inv.missingCode})
+ const scan=scanProject(code,{model:m,recordedInventory:inv,caseInfo,products,decisions,deep,previous,compareOperation,scopeManifest,missingCode:inv.missingCode})
  if(!m.schemaVersion)normalizeLegacy(next,inv)
  const changes={}
  const features=new Map((next.features||[]).map(f=>[f.id,f]))

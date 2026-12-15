@@ -4,7 +4,7 @@ import {mkdtempSync,mkdirSync,rmSync,writeFileSync,existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {spawnSync} from 'node:child_process'
-import {installation,locate,supported} from './runtime-check.mjs'
+import {installation,locate,supported,expectsCompiler} from './runtime-check.mjs'
 test('minimum Node and incomplete cache detection',t=>{
  assert.equal(supported('v22.11.0'),false)
  assert.ok(supported('22.12.0')&&supported('24.0.1'))
@@ -31,4 +31,12 @@ test('doctor and metadata do not bootstrap dependencies in an empty profile',t=>
   if(arg==='supply')assert.ok(JSON.parse(r.stdout).total>0)
  }
  assert.ok(!existsSync(join(home,'.genora')))
+})
+
+test('module checks for an older checkpoint do not require the new analysis compiler',()=>{
+ const candidate=installation(import.meta.dirname)
+ assert.equal(expectsCompiler(candidate),true)
+ const {typescript,...dependencies}=candidate.pkg.dependencies
+ assert.ok(typescript)
+ assert.equal(expectsCompiler({pkg:{dependencies}}),false)
 })

@@ -106,6 +106,8 @@ From the generator directory, use `node open.mjs project detect "<repo>"` to ide
 |---|---|
 | What should I read for this fix? | `node open.mjs project handoff "<repo>" --id FEAT-001 --goal fix` |
 | Which actions and tests use this table? | `node open.mjs project trace "<repo>" --id DB-001` |
+| Which tests cover a changed column? | `node open.mjs content impact "<repo>/.room" DB-001 --column total --code "<repo>"` |
+| What is still outstanding for this change? | `node open.mjs project check "<repo>" --workflow --change CHG-001` |
 | Did the feature documentation change with the code? | `node open.mjs project check "<repo>" --feature FEAT-001` |
 | Which targets have matching runtime evidence? | `node open.mjs project matrix "<repo>"` |
 
@@ -113,7 +115,7 @@ Replace example IDs with those from your records. In **Engineering → Integrati
 
 ## Releases and versioning
 
-The [4.2.1 working version](plugin/RELEASE.md) on `main` adds migration previews, scoped import diagnostics, and clearer handling of historical screen mappings. The latest tagged release is [4.2.0](https://github.com/GlennAyden/Genora/releases/tag/v4.2.0). The clone instructions above follow `main`.
+The [4.3.0 working version](plugin/RELEASE.md) on `main` adds per-record documentation checks, source and contract analysis, regression plans and evidence checks in Studio. The latest tagged release is [4.2.0](https://github.com/GlennAyden/Genora/releases/tag/v4.2.0). The clone instructions above follow `main`.
 
 Genora keeps one working version throughout an iteration. The [manifest](plugin/.codex-plugin/plugin.json) gives the checkout version, and the [source snapshot](plugin/source-snapshot.json) records package hashes. See [versioning](plugin/skills/development-workflow/references/Versioning.md) for release decisions and the [installation guide](plugin/skills/development-workflow/references/Installation.md) for upgrades and recovery.
 
