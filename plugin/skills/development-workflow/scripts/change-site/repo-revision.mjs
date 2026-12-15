@@ -1,4 +1,4 @@
-import {spawnSync} from 'node:child_process'
+import childProcess from 'node:child_process'
 import {lstatSync} from 'node:fs'
 import {basename,dirname,isAbsolute,join,resolve} from 'node:path'
 
@@ -6,18 +6,29 @@ const empty=state=>({state,head:null,untracked:0,deleted:0,modified:0})
 
 // Inspect only the adjacent worktree. Never inherit a caller's alternate index,
 // repository, tracing, or command configuration. No fetches or index refresh writes.
-function git(cwd,args){
+function git(cwd,args,timeout=2000){
  const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!/^GIT_/i.test(key)))
  Object.assign(env,{GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:process.platform==='win32'?'NUL':'/dev/null',
   GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0',GIT_NO_LAZY_FETCH:'1',GIT_ALLOW_PROTOCOL:''})
- return spawnSync('git',['--git-dir=.git','--work-tree=.','--no-optional-locks','--no-pager',
+ return childProcess.spawnSync('git',['--git-dir=.git','--work-tree=.','--no-optional-locks','--no-pager',
   '-c','core.fsmonitor=false','-c','core.untrackedCache=false','-c','core.preloadIndex=false',...args],
- {cwd,env,windowsHide:true,encoding:'utf8',timeout:2000,maxBuffer:2*1024*1024,stdio:['ignore','pipe','ignore']})
+ {cwd,env,windowsHide:true,encoding:'utf8',timeout,maxBuffer:2*1024*1024,stdio:['ignore','pipe','ignore']})
 }
 
-function safeGit(cwd){
- const filters=git(cwd,['config','--name-only','--get-regexp','^filter\\..*\\.(clean|process)$'])
- return !filters.error&&filters.status===1
+class StatusTimeout extends Error{}
+
+// A cold Git process can time out on a busy host. Retry just once and only
+// for a timeout. A new status read requires a fresh filter check. Do not
+// reuse partial output or retry an unsafe configuration or a normal error.
+function inspectedStatus(cwd,args){
+ for(const timeout of [2000,4000]){
+  const filters=git(cwd,['config','--name-only','--get-regexp','^filter\\..*\\.(clean|process)$'],timeout)
+  if(filters.error?.code==='ETIMEDOUT')continue
+  if(filters.error||filters.status!==1)throw Error('Git filter state is not safe to inspect.')
+  const result=git(cwd,['status',...args],timeout)
+  if(result.error?.code!=='ETIMEDOUT')return result
+ }
+ throw new StatusTimeout('Git worktree inspection timed out twice. Retry the check when the repository is available.')
 }
 export function repoRevision(root){
  if(typeof root!=='string'||!isAbsolute(root)||basename(resolve(root))!=='.room')return empty('not-applicable')
@@ -25,9 +36,7 @@ export function repoRevision(root){
  try{
   const marker=lstatSync(join(cwd,'.git'))
   if(!(marker.isFile()||marker.isDirectory())||!lstatSync(root).isDirectory())return unknown
-  // status may invoke repository-defined clean/process filters on changed files.
-  if(!safeGit(cwd))return unknown
-  const result=git(cwd,['status','--porcelain=v2','--branch','--no-ahead-behind','-z','--no-renames',
+  const result=inspectedStatus(cwd,['--porcelain=v2','--branch','--no-ahead-behind','-z','--no-renames',
    '--untracked-files=all','--ignore-submodules=all','--','.room','docs'])
   if(result.error||result.status!==0||!result.stdout.endsWith('\0'))return unknown
   const rows=result.stdout.split('\0')
@@ -97,7 +106,7 @@ function committed(root,base,head,record){
 }
 
 function working(root,record,limits){
- const parts=records(git(root,['status','--porcelain=v2','--branch','--no-ahead-behind','-z',
+ const parts=records(inspectedStatus(root,['--porcelain=v2','--branch','--no-ahead-behind','-z',
   '--untracked-files=all','--find-renames=100%','--ignore-submodules=all']))
  let head,branch=null
  for(let i=0;i<parts.length;i++){
@@ -161,12 +170,12 @@ export function currentEdits(root,{base}={}){
  }
  try{
   const marker=lstatSync(join(root,'.git'))
-  if(!marker.isDirectory()&&!marker.isFile()||!safeGit(root))return unknown
+  if(!marker.isDirectory()&&!marker.isFile())return unknown
   const {head,branch}=working(root,record,limits)
   let comparison='unavailable'
   try{comparison=committed(root,base,head,record)}catch{/* retain observable paths */}
   if(comparison==='unavailable')limits.add('The saved Git revision could not be compared. Review the source baseline.')
   if(limits.size)comparison='unavailable'
   return {state:'available',head,branch,comparison,files:[...files],docs:[...docs],changes:[...changes.values()],limits:[...limits]}
- }catch{return unknown}
+ }catch(error){return error instanceof StatusTimeout?{...unknown,limits:[error.message]}:unknown}
 }

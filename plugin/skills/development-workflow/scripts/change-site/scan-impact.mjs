@@ -117,16 +117,32 @@ function symbolImpact(syntax,files,targets,limits){
   if(!reverse.has(c.to))reverse.set(c.to,[])
   reverse.get(c.to).push(c)
  }
- function include(s,distance,via){
+ // Traverse file changes first. A selected endpoint (including an HTTP
+ // hint) is also a useful seed for regression tests, but never proof that
+ // the changed file calls it or that the handler calls the changed file.
+ const callers=new Set(),queue=[]
+ function include(s,distance,origin,via){
   if(!s||affected.has(s.id))return
   const {id,path,name,kind,line}=s
-  affected.set(id,{id,path,name,kind,line,distance,...(via?{via:via.to,callLine:via.line}:{})})
+  const row={id,path,name,kind,line,distance,origin,...(via?{via:via.to,callLine:via.line}:{})}
+  affected.set(id,row)
+  queue.push(row)
  }
- for(const s of syntax.symbols)if(files.has(s.path)||targets.has(key(s))&&names.get(key(s))===s)include(s,0)
- for(const [id,row] of affected)for(const c of reverse.get(id)||[])include(byId.get(c.from),row.distance+1,c)
- for(const s of affected.values())if(['arrow','function'].includes(s.kind)&&names.get(key(s))?.id===s.id)targets.add(key(s))
+ function trace(origin){
+  for(const row of queue)for(const edge of reverse.get(row.id)||[])
+   include(byId.get(edge.from),row.distance+1,origin,edge)
+  queue.length=0
+ }
+ for(const s of syntax.symbols)if(files.has(s.path))include(s,0,'file')
+ trace('file')
+ for(const target of targets)include(names.get(target),0,'selection')
+ trace('selection')
+ for(const s of affected.values())if(['arrow','function'].includes(s.kind)&&names.get(key(s))?.id===s.id){
+  targets.add(key(s))
+  if(s.origin==='file'&&s.distance>0)callers.add(key(s))
+ }
  if(syntax.unresolved?.length)limits.add('Dynamic or unresolved calls can have additional consumers.')
- return [...affected.values()]
+ return {reached:[...affected.values()],syntaxTargets:callers}
 }
 
 // Reuse the code/import graph on demand. No saved mappings, test results,
@@ -160,7 +176,11 @@ export function codeImpact(root,input,caseInfo,paths,ids=[],{column,products,sco
  const notes=new Set(scan.contracts.limits)
  const lineage=column?columnScope(root,scan,model,ids[0],column,selected,notes):{}
  if(!column)for(const q of scan.contracts.storage)if(q.operationId&&(selected.has(q.entityId)||files.has(q.path)))selected.add(q.operationId)
- for(const row of scan.contracts.http)if(files.has(row.path))selected.add(row.operationId)
+ const possibleHTTP=new Set()
+ for(const row of scan.contracts.http)if(files.has(row.path)){
+  if(row.confidence==='candidate')possibleHTTP.add(row.operationId)
+  else selected.add(row.operationId)
+ }
  const operations=new Map([...(model.endpoints||[]),...scan.operations].map(e=>[e.id,e]))
  const features=new Set(),impacted=[],symbols=new Map(),targets=new Set(),related=new Map()
  for(const feature of scan.features){
@@ -171,14 +191,17 @@ export function codeImpact(root,input,caseInfo,paths,ids=[],{column,products,sco
   if(feature.sources.some(p=>files.has(p)))features.add(feature.id)
  }
  for(const screen of [...(model.screens||[]),...scan.screens])if(selected.has(screen.id)&&screen.source)files.add(normalize(screen.source))
+ for(const id of possibleHTTP){
+  if(selected.has(id))possibleHTTP.delete(id)
+  else selected.add(id)
+ }
  const shared=new Set(),seen=new Set()
  for(const entry of graph.entries){
   if(selected.has(entry.id))targets.add(entry.entry)
   if(seen.has(entry.entry))shared.add(entry.entry)
   seen.add(entry.entry)
  }
- const reached=symbolImpact(scan.syntax,files,targets,notes)
- const syntaxTargets=new Set(targets)
+ const {reached,syntaxTargets}=symbolImpact(scan.syntax,files,targets,notes)
  for(const entry of graph.entries){
   const hits=entry.reachable.filter(key=>files.has(fileOf(key)))
   const callers=(entry.callers||[]).filter(c=>files.has(c.path))
@@ -191,6 +214,7 @@ export function codeImpact(root,input,caseInfo,paths,ids=[],{column,products,sco
   targets.add(entry.entry)
   for(const key of hits)targets.add(key)
   impacted.push({id:entry.id,entry:entry.entry,method:op?.method,route:op?.path,via:hits,...(viaSyntax&&!hits.length?{syntaxVia:entry.entry}:{}),
+   ...(possibleHTTP.has(entry.id)&&!hits.length&&!viaSyntax&&!routeFile&&!guard?{confidence:'candidate'}:{}),
    ...(entry.entrySource?{entrySource:entry.entrySource,methodGuard:entry.methodGuard,...(entry.registration?{registration:entry.registration}:{})}:{}),callers:entry.callers,limits:entry.limits})
  }
  for(const fn of graph.functions)if(files.has(fn.path)||targets.has(keyOf(fn))){

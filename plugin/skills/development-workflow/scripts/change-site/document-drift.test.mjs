@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
+import childProcess,{execFileSync} from 'node:child_process'
 import {appendFileSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -228,7 +228,8 @@ test('withdrawn, re-owned and superseded documentation waivers reopen and surviv
    [d,{...d,id:'NEW',supersedes:d.id,key:'mode',value:'confirm'}]]){
   update([d])
   sync()
-  assert.equal(check().status,'ready')
+  const accepted=check()
+  assert.equal(accepted.status,'ready',JSON.stringify(accepted.issues))
   assert.equal(sync(),0)
   update(decisions)
   expectIssue(check(),'documentation-drift','login.js')
@@ -296,4 +297,17 @@ test('a legacy Reviewed feature needs acceptance but is not an unreviewed candid
  assert.equal(check().status,'blocked')
  set('Approved')
  assert.equal(check().status,'ready')
+})
+
+test('a repeated worktree timeout keeps the documentation gate under review and explains why',t=>{
+ const {check,room}=fixture(t)
+ const file=join(room,'.genora/revisions.json'),before=readFileSync(file)
+ const original=childProcess.spawnSync
+ t.mock.method(childProcess,'spawnSync',(cmd,args,opts)=>cmd==='git'&&args.includes('status')?
+  {error:{code:'ETIMEDOUT'},stdout:'? PRIVATE_INCOMPLETE\0'}:original(cmd,args,opts))
+ const result=check()
+ assert.equal(result.status,'review',JSON.stringify(result.issues))
+ assert.ok(result.issues.some(row=>row.code==='scope-unavailable'&&JSON.stringify(row).includes('timed out twice')))
+ assert.doesNotMatch(JSON.stringify(result),/PRIVATE_INCOMPLETE/)
+ assert.deepEqual(readFileSync(file),before)
 })

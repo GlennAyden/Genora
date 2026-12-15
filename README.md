@@ -115,7 +115,7 @@ Replace example IDs with those from your records. In **Engineering → Integrati
 
 ## Releases and versioning
 
-The [4.3.0 working version](plugin/RELEASE.md) on `main` adds per-record documentation checks, source and contract analysis, regression plans and evidence checks in Studio. The latest tagged release is [4.2.0](https://github.com/GlennAyden/Genora/releases/tag/v4.2.0). The clone instructions above follow `main`.
+The [4.3.1 working version](plugin/RELEASE.md) on `main` includes per-record documentation checks, source and contract analysis, regression plans and evidence checks in Studio. Impact reports distinguish selected endpoints and possible HTTP links from resolved call paths. The latest tagged release is [4.2.0](https://github.com/GlennAyden/Genora/releases/tag/v4.2.0). The clone instructions above follow `main`.
 
 Genora keeps one working version throughout an iteration. The [manifest](plugin/.codex-plugin/plugin.json) gives the checkout version, and the [source snapshot](plugin/source-snapshot.json) records package hashes. See [versioning](plugin/skills/development-workflow/references/Versioning.md) for release decisions and the [installation guide](plugin/skills/development-workflow/references/Installation.md) for upgrades and recovery.
 

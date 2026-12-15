@@ -1,6 +1,8 @@
-# Genora 4.3.0 · versi kerja
+# Genora 4.3.1 · versi kerja
 
-Versi 4.3.0 membandingkan perubahan per ID dan mempertahankan temuan dokumentasi saat indeks diperbarui. Analisis statis JS dan TS menelusuri simbol, pemanggil serta kemungkinan perubahan perilaku. Perbandingan kontrak memakai deklarasi yang bisa dipasangkan dengan kode. Health, Engineering dan Testing menyajikan status proses, sumber, kueri, dampak, tes dan batas bukti. Gunakan pemeriksaan runtime terpisah untuk menilai implementasi pada lingkungan sebenarnya.
+Versi 4.3.1 memperbaiki bukti dampak perubahan. Memilih operasi atau menemukan URL yang mungkin terkait tidak lagi dianggap sebagai bukti pemanggilan fungsi. Saran pengujian tetap tersedia. Bila pembacaan status Git melewati batas waktu, Genora memeriksa ulang konfigurasi filter dan mencoba sekali lagi. Kegagalan berulang tetap memerlukan tinjauan.
+
+Genora membandingkan perubahan per ID dan mempertahankan temuan dokumentasi saat indeks diperbarui. Analisis statis JS dan TS menelusuri simbol, pemanggil serta kemungkinan perubahan perilaku. Perbandingan kontrak memakai deklarasi yang bisa dipasangkan dengan kode. Health, Engineering dan Testing menyajikan status proses, sumber, kueri, dampak, tes dan batas bukti. Gunakan pemeriksaan runtime terpisah untuk menilai implementasi pada lingkungan sebenarnya.
 
 Aktivasi proyek menyiapkan petunjuk agen. Pemeriksaan dokumentasi, penelusuran layar sampai data, ERD, pemindaian inkremental, serah terima berdasarkan ID dan matriks platform dapat diperiksa di [panduan plugin](README.md). Laboratorium menggunakan data sementara dan persetujuan simulasi.
 
@@ -47,7 +49,7 @@ Kemampuan memetakan proyek native di Studio tidak membuktikan aplikasi berjalan 
 
 Langkah berikut untuk pemelihara. Pengguna biasa cukup mengikuti panduan instalasi.
 
-1. Mulai dari klon Git yang bersih di revisi tujuan. Dari folder `skills/development-workflow/scripts/change-site`, jalankan [matriks portabilitas](skills/development-workflow/references/Installation.md#uji-portabilitas-untuk-pemelihara). Gunakan `--codex` dan `--previous` untuk memeriksa pembaruan dari plugin publik sebelumnya. Untuk kandidat 4.3.0 gunakan rilis 4.2.0 sebagai sumber pembaruan. Simpan JSON di luar repo. Gunakan satu berkas per host dan versi Node.
+1. Mulai dari klon Git yang bersih di revisi tujuan. Dari folder `skills/development-workflow/scripts/change-site`, jalankan [matriks portabilitas](skills/development-workflow/references/Installation.md#uji-portabilitas-untuk-pemelihara). Gunakan `--codex` dan `--previous` untuk memeriksa pembaruan dari plugin publik sebelumnya. Untuk kandidat 4.3.1 gunakan rilis 4.2.0 sebagai sumber pembaruan. Simpan JSON di luar repo. Gunakan satu berkas per host dan versi Node.
 2. Untuk memperbarui bukti kerentanan dengan akses internet, jalankan `node release-audit.mjs`. Perintah mengirim inventaris dependensi npm ke registry npm publik. Simpan JSON dalam UTF-8 di luar repo, lalu periksa melalui `node open.mjs supply "<laporan.json>"`. Audit tidak menyetujui skrip instalasi secara otomatis.
 3. Dari direktori yang sama, jalankan `python -B ../release_check.py --advisory "<laporan.json>" --matrix "<hasil-utama.json>" --matrix "<hasil-minimum.json>"`. Pemeriksa pemelihara memerlukan Git, Node dan Python 3.10+ dengan pustaka standar. Tanpa arsip, ZIP diperiksa di memori. Gunakan `--artifact "<arsip.zip>"` untuk memeriksa paket yang sudah tersedia.
 4. Tinjau daftar penghambat dan [bukti dari kandidat](#bukti-dari-kandidat). Periksa berkas baru, data pribadi dan skrip instalasi secara manual. Hasil pemeriksaan berlaku untuk isi kandidat yang diuji. Hanya pemilik yang dapat menutup iterasi dan mengizinkan penerbitan.

@@ -1,5 +1,5 @@
 {
-  "version": "4.3.0",
+  "version": "4.3.1",
   "files": [
     {
       "source": "development/00 - Indeks Dokumentasi Development Web.md",
@@ -1613,7 +1613,7 @@
     "packaged_files": [
       {
         "target": ".codex-plugin/plugin.json",
-        "sha256": "3c38a0c662f41b91c76754d61b0a8f21ac2b3a890e67757657b058aa15e1c8d4"
+        "sha256": "ab104570ddb76c035e0f5926eaeda28aa2eb1bd4420c3f98f0d5cf768a20603a"
       },
       {
         "target": "LICENSE",
@@ -1625,7 +1625,7 @@
       },
       {
         "target": "RELEASE.md",
-        "sha256": "72fd39c51597090beab5f8da64f7ca20dfec630397c6e97cdc636bbc1dd97d7f"
+        "sha256": "c14b40ce05d5c43fe52cf0508c6b21cfc3f74d59d1a64c310a089062670f2f70"
       },
       {
         "target": "THIRD-PARTY.md",
@@ -1717,7 +1717,7 @@
       },
       {
         "target": "skills/development-workflow/SKILL.md",
-        "sha256": "f0d307e7fa998fd11a4922d132b40c5486b8eea8a3619ad0cc5db387176b737a"
+        "sha256": "f3c8dc8b2e88b3c260b6539751e546c07cfcba04fc528f2f68e58aaa1deec6c5"
       },
       {
         "target": "skills/development-workflow/agents/openai.yaml",
@@ -2009,7 +2009,7 @@
       },
       {
         "target": "skills/development-workflow/references/Studio.md",
-        "sha256": "ef78821bf0f9ed92998b224e536b244ac70501801849a1732b5d34ce51499f26"
+        "sha256": "31bcf4f9cbc6aea3e5ca416688a6c50152e8523fce5d7fec12a45d5ea243bfff"
       },
       {
         "target": "skills/development-workflow/references/Versioning.md",
@@ -2897,7 +2897,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/document-drift.test.mjs",
-        "sha256": "361b93ee4b6a8a8fd582170f52650e11d5fb5a370cd0c41ff521d645339b9bad"
+        "sha256": "03feb266c2763e1736e66075fa7594f816878bb2c39fdde618300407d63a661a"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/document-facts.mjs",
@@ -3541,11 +3541,11 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/package-lock.json",
-        "sha256": "2c9ced59f09e6a8360f0e062fae5b499a43df049ae8ed88fecbba8d4ebe4acc4"
+        "sha256": "2435b98b019362a5ab8c55f6427a9190e7ac5e21ccf86644f08a3585c34ab3bd"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/package.json",
-        "sha256": "2ecab588cb868b584234b31446f87e16b21f3528305db03d4ccdb6db27411926"
+        "sha256": "36c04369c446c9cec6661d6977f9e451eed454663771dc80b4df341b4d2333bc"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/passport.css",
@@ -3941,11 +3941,11 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/repo-revision.mjs",
-        "sha256": "16fa5ad607daa11fb195d639ad96f0d3824bea771f806f349f08419a7055077f"
+        "sha256": "13743de5c95e09d46e8dc1a49edf74d46cb2810b1a913bd0e90f6ab7736e028b"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/repo-revision.test.mjs",
-        "sha256": "0670c6af8dad88a8a2334be1ca4d29909bf4147a062495dc309ef2b8f5c69eb8"
+        "sha256": "d88c3cebce9f423f9e1acf1faae1891311447883f3d8469af4135a0de07fdbf2"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/requirements-model.mjs",
@@ -4113,7 +4113,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/scan-column-impact.test.mjs",
-        "sha256": "1c2c2170fb286d65e170d903c18aa50b976690a45bc9ca67f9e6411287c722d0"
+        "sha256": "07a07239da7270b66268b00db62da7a5b4c1bd3a1e26b0c0e097a7dad4342a03"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/scan-conditions.mjs",
@@ -4153,7 +4153,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/scan-impact.mjs",
-        "sha256": "cdeeb10c16d1fa3b98a15df69b326e1a02c4c87fca307bc4b779716d0bd28bdc"
+        "sha256": "befc3b4a4c87c050d2538212d9e1e8fd72973cc7d2346db596e14571b966e96c"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/scan-impact.test.mjs",
@@ -4829,7 +4829,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/release_check.py",
-        "sha256": "d636dc869657246e591ba192bb09c23d3e9efd74fdada5ac00aeeeff897b5b8a"
+        "sha256": "6f45863e2805134d7775899dc3f6ccf14848ff5d315aa1168112533b3d29293a"
       },
       {
         "target": "skills/development-workflow/scripts/release_package.py",
@@ -4837,7 +4837,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/release_test.py",
-        "sha256": "d72173fb3a694e6943a7a1a3deed47c9c913cb5d5def611409b43c70cf57e07d"
+        "sha256": "fa5cd908988ac9b5533e458f2cba53715065546df08abcefcaa2b6d986df9df9"
       },
       {
         "target": "skills/studio-content/SKILL.md",
@@ -4853,7 +4853,7 @@
       },
       {
         "target": "skills/studio-content/references/Import.md",
-        "sha256": "8057f5b4b17c17ac6c9b5b09e56afd4ee1cc5b5bbe9662fceb7a7d8883ad9599"
+        "sha256": "56d4f3f8b5bad925662de997bc1b3513862852b037d9ef038cc6d97675c106e9"
       },
       {
         "target": "skills/studio-content/references/Model.md",

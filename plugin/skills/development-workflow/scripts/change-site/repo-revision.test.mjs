@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {execFileSync,spawnSync} from 'node:child_process'
+import childProcess,{execFileSync,spawnSync} from 'node:child_process'
 import {mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -175,4 +175,52 @@ test('missing or invalid revisions cannot clear findings and local filters disab
  assert.equal(unsafe.state,'unavailable')
  assert.equal(unsafe.comparison,'unavailable')
  assert.deepEqual(unsafe.files,[])
+})
+
+test('cold Git reads retry one timeout with a new filter check and discard partial status',t=>{
+ const {cwd,room}=fixture(t)
+ mkdirSync(join(cwd,'.git'))
+ const ok={status:1},slow={error:{code:'ETIMEDOUT'},stdout:'? old.ts\0'}
+ const done={status:0,stdout:'# branch.oid (initial)\0# branch.head main\0? new.ts\0'}
+ const calls=[]
+ let answers=[]
+ t.mock.method(childProcess,'spawnSync',(_cmd,args,opt)=>{
+  calls.push([args.includes('config')?'config':'status',opt.timeout])
+  return answers.shift()
+ })
+ answers=[ok,slow,ok,done]
+ const result=currentEdits(cwd)
+ assert.equal(result.state,'available')
+ assert.deepEqual(result.files,['new.ts'])
+ assert.deepEqual(calls,[['config',2000],['status',2000],['config',4000],['status',4000]])
+ calls.length=0
+ answers=[slow,ok,done]
+ assert.equal(repoRevision(room).state,'available')
+ assert.deepEqual(calls,[['config',2000],['config',4000],['status',4000]])
+})
+
+test('a new filter blocks a timed-out read and ordinary Git failures do not retry',t=>{
+ const {cwd}=fixture(t)
+ mkdirSync(join(cwd,'.git'))
+ const ok={status:1},slow={error:{code:'ETIMEDOUT'}},filter={status:0,stdout:'filter.untrusted.process\n'}
+ let answers=[],calls
+ t.mock.method(childProcess,'spawnSync',(_cmd,args)=>{
+  calls.push(args.includes('config')?'config':'status')
+  return answers.shift()
+ })
+ for(const [sequence,expected]of [
+  [[ok,slow,filter],['config','status','config']],
+  [[ok,{status:128}],['config','status']],
+  [[ok,{error:{code:'ENOBUFS'}}],['config','status']],
+  [[{error:{code:'ENOENT'}}],['config']],
+  [[filter],['config']]
+ ]){
+  calls=[]
+  answers=sequence
+  const state=currentEdits(cwd)
+  assert.equal(state.state,'unavailable')
+  assert.equal(state.comparison,'unavailable')
+  assert.deepEqual(calls,expected)
+  assert.deepEqual(state.files,[])
+ }
 })

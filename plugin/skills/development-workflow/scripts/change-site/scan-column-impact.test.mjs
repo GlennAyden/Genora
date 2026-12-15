@@ -14,7 +14,7 @@ function project(t,model={}){
   writeFileSync(file,body)
  }
  const input={render:()=>model,manifest:{rows:[]},inputs:new Map()}
- const impact=(paths,field)=>codeImpact(root,input,{},paths,field?['PERSON']:[],{column:field})
+ const impact=(paths,field,ids=[])=>codeImpact(root,input,{},paths,field?['PERSON']:ids,{column:field})
  return {write,impact}
 }
 
@@ -100,4 +100,49 @@ test('resolved callers include indirect users of a shared module but not similar
  assert.ok(rows.some(s=>s.path==='app/api/bill/route.ts'&&s.distance===2&&s.via))
  assert.ok(!rows.some(s=>s.path.includes('other')))
  assert.deepEqual(result.operations.map(x=>x.route).sort(),['/api/bill','/api/list'])
+})
+
+test('HTTP and operation selections do not invent AST calls from unrelated files',t=>{
+ const op=endpoint('orders')
+ const {write,impact}=project(t,{endpoints:[op]})
+ write(op.source,'export function GET(){return Response.json({count:1})}')
+ write('relative.ts',"export function read(){return fetch('./api/orders')}")
+ write('direct.ts',"export function list(){return fetch('/api/orders')}")
+ write('unrelated.ts','export const unrelated=true')
+ write('orders.test.ts',"import {GET} from './app/api/orders/route';it('orders',()=>expect(GET()).toBeTruthy())")
+ for(const [paths,ids,candidate] of [
+  [['relative.ts'],[],true],
+  [['direct.ts'],[],false],
+  [['relative.ts','direct.ts'],[],false],
+  [['unrelated.ts'],[op.id],false]
+ ]){
+  const result=impact(paths,undefined,ids)
+  const row=result.operations.find(x=>x.id===op.id)
+  assert.ok(row,paths.join(','))
+  assert.equal(row.syntaxVia,undefined)
+  assert.equal(row.confidence==='candidate',candidate)
+  assert.ok(result.testCandidates.some(x=>x.path==='orders.test.ts'))
+  const handler=result.lineage.symbols.find(x=>x.path===op.source&&x.name==='GET')
+  assert.equal(handler.origin,'selection')
+  assert.equal(handler.distance,0)
+  assert.equal(handler.via,undefined)
+ }
+})
+
+test('a selected endpoint keeps a resolved call path when its dependency also changed',t=>{
+ const op=endpoint('orders')
+ const {write,impact}=project(t,{endpoints:[op]})
+ write('pricing.ts','export class Price { total(){return 3} }')
+ write(op.source,"import {Price} from '../../../pricing';export function GET(){return new Price().total()}")
+ write('client.ts',"export function read(){return fetch('./api/orders')}")
+ for(const ids of [[],[op.id]]){
+  const result=impact(['client.ts','pricing.ts'],undefined,ids)
+  const row=result.operations.find(x=>x.id===op.id)
+  assert.equal(row.syntaxVia,op.source+'#GET')
+  assert.notEqual(row.confidence,'candidate')
+  const handler=result.lineage.symbols.find(x=>x.path===op.source&&x.name==='GET')
+  assert.equal(handler.origin,'file')
+  assert.equal(handler.distance,1)
+  assert.ok(handler.via)
+ }
 })
