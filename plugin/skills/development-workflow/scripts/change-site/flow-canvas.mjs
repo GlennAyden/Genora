@@ -10,6 +10,7 @@ export const flowKinds={screen:'Screen',component:'Component',event:'Event',acti
  handler:'Handler',service:'Service',query:'Query',table:'Table',branch:'Branch',unknown:'Unknown'}
 export const kindName=key=>Object.hasOwn(flowKinds,key)?flowKinds[key]:flowKinds.unknown
 export const caption=n=>n.kind==='branch'&&n.outcome?titleCase(n.outcome):
+ n.kind==='table'&&n.detail?.startsWith?.('Prisma model')?'Prisma model':
  ['Server Component','Client Component','Server Action'].includes(n.detail)?n.detail:kindName(n.kind)
 export const titleCase=value=>text(value).replaceAll(/[_-]/g,' ').replace(/^\w/,c=>c.toUpperCase())
 const nodeLimit=44,linkLimit=88

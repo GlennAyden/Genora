@@ -311,7 +311,8 @@ export function discoverDatabase(root,files,owner=()=>'.'){
  let total=0
  for(const [id,row]of tables){
   const {refs,invalid,...item}=row
-  if(invalid||rejected.has(id.slice(1))||!item.columns.length)continue
+  const dropped=rejected.has(id.slice(1))
+  if(invalid||!item.columns.length||dropped&&item.basis!=='Prisma model')continue
   const map=new Map(item.columns.map(c=>[c.name,c]))
   if(map.size!==item.columns.length||item.primaryKey.some(k=>!map.has(k))){
    limits.add(ambiguous);continue
@@ -326,7 +327,12 @@ export function discoverDatabase(root,files,owner=()=>'.'){
    else col.references=target
   }
   // A matching model name alone does not authorize a merged table.
-  if(mixed.has(id.slice(1)))declarations.push(item)
+  if(dropped){
+   // A past SQL drop disqualifies the physical table, not the independently
+   // parsed logical model. Never infer applied migrations from file order.
+   limits.add('A Prisma model has DROP TABLE history. Check the applied migrations before linking physical storage.')
+   declarations.push({...item,dropHistory:true,confidence:'candidate'})
+  }else if(mixed.has(id.slice(1)))declarations.push(item)
   else entities.push(item)
  }
  return {entities,statements,...(declarations.length?{declarations}:{}),limits:[...limits].sort()}

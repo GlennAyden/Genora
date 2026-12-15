@@ -4,6 +4,8 @@ import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {dirname,join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {discoverDatabase} from './db-discovery.mjs'
+import {sourceFlow} from './source-flow.mjs'
+import {storageContracts} from './contract-storage.mjs'
 
 function fixture(t,files){
  const root=mkdtempSync(join(tmpdir(),'genora-db-'))
@@ -96,4 +98,31 @@ test('unsupported and oversized inputs are marked for review without returning i
  })
  assert.equal(run().entities.length,0)
  assert.ok(run().limits.length>=2)
+})
+
+test('SQL drop history preserves a separate current ORM model without restoring a physical table',t=>{
+ const {run}=fixture(t,{
+  'before.sql':'CREATE TABLE Item (id int); CREATE TABLE Old (id int);',
+  'remove.sql':'DROP TABLE Item; DROP TABLE Old;',
+  'again.sql':'CREATE TABLE Item (id int);',
+  'schema.prisma':'model Item {\n  id Int @id\n}'
+ })
+ const database=run()
+ assert.deepEqual(database.entities,[])
+ assert.equal(database.declarations.length,1)
+ const [model]=database.declarations
+ assert.equal(model.name,'Item')
+ assert.equal(model.dropHistory,true)
+ assert.equal(model.confidence,'candidate')
+ const scan={database,syntax:{symbols:[{id:'A',name:'load',path:'load.ts',kind:'function'}]}}
+ const facts={queries:[{from:'A',entity:'item',operation:'findMany',line:3,column:1,confidence:'observed'}]}
+ const flow=sourceFlow({scan,facts})
+ const target=flow.nodes.find(n=>n.kind==='table')
+ assert.match(target.detail,/DROP TABLE/)
+ assert.equal(target.recordId,undefined)
+ assert.equal(target.confidence,'candidate')
+ assert.ok(flow.edges.some(e=>e.to===target.id&&e.kind==='storage'&&e.confidence==='candidate'))
+ scan.backend={operations:[{id:'LIST',steps:[{kind:'query',source:'load.ts:3',action:'read',entity:'item'}]}]}
+ const links=storageContracts({scan,emit:()=>{},limit:()=>{}})
+ assert.ok(!links.some(row=>row.confidence==='observed'))
 })

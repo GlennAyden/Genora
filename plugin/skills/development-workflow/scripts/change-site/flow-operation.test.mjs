@@ -8,7 +8,7 @@ import {mappedAnalysis} from './contract-checks.mjs'
 import {sourceFlow,flowInspection} from './source-flow.mjs'
 import {backendPaths} from './backend-paths.mjs'
 import {storageContracts} from './contract-storage.mjs'
-import {flowIndex,flowTrace} from './flow-canvas.mjs'
+import {caption,flowIndex,flowTrace} from './flow-canvas.mjs'
 
 function sample(t,prefix=''){
  const root=mkdtempSync(join(tmpdir(),'genora-context-'))
@@ -169,4 +169,30 @@ test('two callers of the same query survive the summary limit and a filtered thi
  const callers=graph.edges.filter(e=>e.to===service.id&&e.kind==='call').map(e=>names.get(e.from))
  assert.deepEqual(callers.sort(),['archive','notify'])
  assert.ok(graph.edges.some(e=>e.from===service.id&&e.to===items[0].id))
+})
+
+test('a unique local ORM declaration is only a model candidate, even next to a same-name SQL table',()=>{
+ const file='shop/list.tsx',source='shop/schema.prisma'
+ const schema={name:'Item',basis:'Prisma model',source,line:12,columns:[{name:'id'}]}
+ const sql={name:'Item',basis:'create table',source:'shop/init.sql',line:2}
+ const other={...schema,source:'other/schema.prisma'}
+ function project(declarations,entities=[]){
+  const scan={syntax:{symbols:[{id:'A',name:'load',path:file,kind:'function'}]},database:{declarations}}
+  const facts={queries:[{from:'A',entity:'item',operation:'findMany',line:2,column:1,confidence:'observed'}]}
+  const flow=sourceFlow({model:{entities},scan,facts,owner:p=>p.split('/')[0]})
+  const link=flow.edges.find(e=>e.kind==='storage')
+  return {link,node:flow.nodes.find(n=>n.id===link.to)}
+ }
+ const {link,node}=project([sql,schema,other])
+ assert.equal(node.id,project([]).node.id)
+ assert.equal(node.source,source+':12')
+ assert.equal(node.label,'Item')
+ assert.equal(node.recordId,undefined)
+ assert.equal(caption(node),'Prisma model')
+ assert.deepEqual(node.columns,['id'])
+ assert.equal(node.confidence,'candidate')
+ assert.equal(link.confidence,'candidate')
+ assert.equal(project([sql,other]).node.kind,'unknown')
+ assert.equal(project([schema,{...schema,source:'shop/other.prisma'}]).node.kind,'unknown')
+ assert.equal(project([schema,sql],[{id:'ITEM',name:'Item',source}]).node.id,'ITEM')
 })

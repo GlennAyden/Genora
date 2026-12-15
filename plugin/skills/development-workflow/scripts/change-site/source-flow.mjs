@@ -133,6 +133,20 @@ export function sourceFlow({model={},scan={},facts={},observations={},extraSteps
  }
  for(const row of list(model.entities))registerTable(row,true)
  for(const row of list(scan.database?.entities))registerTable(row,false)
+ // SQL migrations and ORM models may describe different physical names.
+ // A unique local model can be shown as a candidate for a delegate without
+ // merging declarations, confirming storage, or inventing a recorded ID.
+ const orm=by(list(scan.database?.declarations).filter(r=>r?.basis==='Prisma model'&&
+  sourceOf(r)&&label(r.name)&&/\.prisma$/i.test(sourceOf(r))),r=>nameKey(sourceOf(r),r.name))
+ function modelCandidate(key,name){
+  if(catalog.has(key))return
+  const candidate=one(orm.get(key))
+  if(!candidate||candidate.name.charAt(0).toLowerCase()+candidate.name.slice(1)!==name)return
+  const columns=list(candidate.columns).map(c=>label(c?.name)).filter(Boolean).slice(0,96)
+  return add(identity('unknown-table',key),'table',label(candidate.name),'candidate',{
+   detail:candidate.dropHistory?'Prisma model · DROP TABLE history, check applied migrations':'Prisma model',
+   source:at(sourceOf(candidate),candidate.line),columns})
+ }
  function table(t){
   if(!t)return
   return add(t.id,'table',t.name,t.record?'recorded':'observed',{
@@ -233,10 +247,12 @@ export function sourceFlow({model={},scan={},facts={},observations={},extraSteps
  }
  function tableFor(node,name,file,action,certainty,entityId){
   if(!node)return
-  const target=tables.get(entityId)||one(catalog.get(nameKey(file,name)))
-  const db=target?table(target):add(identity('unknown-table',nameKey(file,name)),'unknown',name+' · table unresolved','unmapped')
+  const key=nameKey(file,name)
+  const target=tables.get(entityId)||one(catalog.get(key))
+  const candidate=!target&&modelCandidate(key,name)
+  const db=target?table(target):candidate||add(identity('unknown-table',key),'unknown',name+' · table unresolved','unmapped')
   const exact=target&&(target.name===name||target.name.charAt(0).toLowerCase()+target.name.slice(1)===name)
-  const status=!target?'unmapped':!exact?'candidate':target.record&&!target.verified?'recorded':certainty
+  const status=candidate?'candidate':!target?'unmapped':!exact?'candidate':target.record&&!target.verified?'recorded':certainty
   edge(node,db,'storage',status,action||'query')
  }
  let matches=2000000

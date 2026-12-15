@@ -55,6 +55,7 @@ export function storageContracts({model={},scan={},owner=()=>'.',emit,limit,extr
   else limit('Storage query link limit reached.')
  }
  for(const row of [...bounded(db.entities,1024),...bounded(db.declarations,1024)]){
+  if(row.dropHistory)continue
   const {path}=location(row.source)
   if(!path||!table(row.name))continue
   const name=key(row.product??owner(path),row.name)
