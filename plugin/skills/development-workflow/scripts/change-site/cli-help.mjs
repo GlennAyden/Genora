@@ -46,7 +46,7 @@ const commands={
  'context usage':['Write','<source> <approved-log.jsonl> --task <ID> --from <ordinal> --to <ordinal>','Save usage counters for an approved range.'],
  export:['Write','<source> (--export-preview | --out <new-folder> [--plan <file>])','Preview the selection first. Default exports are internal and may contain private content.'],
  redact:['Write','<source> <input.png> <masked.png> <x,y,width,height> [...]','Save a separate redacted image.'],
- scan:['Write','<code-folder> (<new.json> | --apply <source> | --forget-cache) [--incremental] [--product <root|all>] [--scope-manifest <file>] [--decisions <file>] [--deep <operation-id>] [--compare <scan.json>]','Preview routes, features, APIs, tests and stack. Apply only screens to an empty canvas.'],
+ scan:['Write','<code-folder> (<new.json> [--canvas <new.html>] | --apply <source> | --forget-cache) [--incremental] [--product <root|all>] [--scope-manifest <file>] [--decisions <file>] [--deep <operation-id>] [--compare <scan.json>]','Preview routes, features, APIs, tests and stack. Optionally export an offline full-stack canvas outside the project. Apply only screens to an empty canvas.'],
  baseline:['Write','<source> (--dry-run | --apply [--replace] | <new.json>) <files...>','Provide files after the selected mode. Preview with --dry-run.'],
  capture:['Write','<source> <loopback-http-url> --apply <screen-IDs...> [--revision <ID>]','Capture web screens. Legacy models also accept an output JSON path instead of --apply.'],
  choose:['Preview','<source> B (--screen <ID> | --exploration <ID>) | --pick <ID>=A [--pick <ID>=B]','Review the scope before adding --confirm --ticket <ticket> to save a selection.'],

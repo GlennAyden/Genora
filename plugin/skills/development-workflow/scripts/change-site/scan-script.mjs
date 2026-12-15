@@ -1,3 +1,4 @@
+import {isQueryOperation} from './data-actions.mjs'
 import {scopedFunctions} from './scan-local-bindings.mjs'
 import {conditions} from './scan-conditions.mjs'
 import {callInputs,bindInputs} from './scan-inputs.mjs'
@@ -13,7 +14,6 @@ import {scriptCode} from './scan-test-signals.mjs'
 export const digest=body=>createHash('sha256').update(body).digest('hex')
 const identifier=/^[a-zA-Z_$][\w$]{0,95}$/
 const verb=/^(?:GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)$/
-const dataAccess=/^(?:findUnique(?:OrThrow)?|findFirst(?:OrThrow)?|findMany|findOne|create(?:Many)?|update(?:Many)?|delete(?:Many)?|upsert|aggregate|count|groupBy|select|insert)$/
 export function tokenize(body,offsets){
  const literals=new Map(),patterns=new Map(),templates=new Map(),words=[],lines=[],match=new Map(),stack=[]
  const code=scriptCode(body,null,(token,offset)=>{
@@ -378,7 +378,7 @@ export function scriptFacts(path,body,resolver,registered){
   }
   if(!valid(name)||w[i+1]!=='('||w[i-1]==='function'||w[i-1]==='new')continue
   const member=w[i-1]==='.'||w[i-1]==='?.'
-  if(member&&dataAccess.test(name)&&valid(w[i-2])&&(w[i-3]==='.'||/^(?:db|prisma|database|tx|repository)$/i.test(w[i-2]))){
+  if(member&&isQueryOperation(name)&&valid(w[i-2])&&(w[i-3]==='.'||/^(?:db|prisma|database|tx|repository)$/i.test(w[i-2]))){
    if(fn.data.length<48){
     fn.data.push({line,entity:w[i-2],operation:name,...context,...queryFields(tokens,i)})
     sites.set(offsets[i],{row:fn.data.at(-1),caller:fn,effect:true})

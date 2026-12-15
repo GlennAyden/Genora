@@ -31,6 +31,17 @@ Untuk proyek terdokumentasi jalankan `node open.mjs content import "<sumber>" --
 - Tinjau `sourceParity` untuk bukti sumber dengan tautan blob GitHub dan SHA-256. Genora membandingkan byte lokal tanpa mengambil data dari jaringan. Status `equivalent` menandakan kecocokan teks UTF-8 setelah konversi LF/CRLF saja. Pertahankan hash asli dan identitas revisi. Ketidaksesuaian hash atau revisi perlu diselidiki. Kecocokan hash saja tidak membuktikan asal checkout.
 - Untuk menelusuri dampak, gunakan `node open.mjs content impact "<sumber>" --file product.md` atau ID dokumen yang sama. Bila jalur ambigu, pilih ID yang sesuai. Daftar kosong dengan peringatan pemetaan tidak memastikan perubahan bebas dampak.
 
+## Peta full-stack
+
+Dari generator, jalankan `node open.mjs scan "<kode>" "<luar>/scan.json" --canvas "<luar>/flow.html"` untuk meninjau kode tanpa membuat proyek. Pilih dua berkas baru di luar repositori. HTML memakai komponen yang sama dengan Studio dan bisa dibuka luring. Simpan secara privat karena peta memuat nama, rute, lokasi kode dan kolom. Opsi `--apply` tetap hanya untuk layar pada kanvas kosong. Jangan gabungkan dengan `--canvas`.
+
+Di Studio, buka **Engineering → Integration → Full-stack canvas**, atau **Related work** pada detail layar. Cari simbol, berkas, ID atau kolom. Gunakan **Upstream** untuk mencari pemanggil dan **Downstream** untuk menelusuri tujuan. Tautan `?view=Integration&eng_tab=flow&eng_id=<ID>` membuka fokus tertentu. Peta besar menampilkan sebagian jaringan di sekitar pilihan. Pencarian mencakup seluruh inventaris yang terbaca.
+
+- **Observed** menunjukkan bukti statis. **Recorded** berasal dari data proyek. **Candidate** memerlukan konfirmasi. **Unmapped** menyatakan sasaran tidak terhubung. Tidak satu pun memastikan perilaku saat aplikasi berjalan.
+- Laporan scan menyediakan `flow.nodes`, `flow.edges`, `flow.paths` dan `flow.limits`. Usulan `executionPath` memisahkan render, tindakan pengguna serta cabang hasil. Langkah pada satu usulan mengikuti relasi dalam graf. Urutan runtime dan kelengkapan transaksi perlu diperiksa tersendiri. Gunakan ID entitas yang terdaftar bila mengadopsi usulan di Engineering. Jangan menimpa jalur terdokumentasi atau membuat endpoint HTTP fiktif untuk Server Action.
+- Untuk halaman server, bedakan pembacaan awal dengan pengiriman formulir. Bandingkan ekspor halaman, directive, binding event JSX, panggilan fungsi dan model. Periksa cabang yang relevan. Handler dinamis dan modul di luar cakupan mungkin tidak terhubung.
+- Peta Studio menggunakan catatan dan sumber terpetakan. Pemindaian eksplisit dapat menemukan lebih banyak berkas. Perhatikan batas parser pada bagian Simbol dan perubahan perilaku. Proyek lama mempertahankan jalur resmi. Jika data belum cukup, gunakan pemindaian baca saja. Tinjau relasi kembali setelah perubahan kode.
+
 ## Lingkup salinan dan hasil build
 
 Untuk salinan yang sengaja disaring, sertakan `--scope-manifest <file.json>` saat menjalankan `scan`, `content import --code` dan `content accept --code`. Gunakan berkas JSON lokal dengan bentuk `{"version":1,"kind":"snapshot","excluded":["src/optional.js"]}`. Daftarkan hanya jalur relatif yang aman dan benar-benar dikecualikan. Daftar kosong menandai salinan terbatas tanpa menyebut jalur apa pun. Manifest tidak menambahkan hak baca, tidak mengunggah isi dan tidak menyingkirkan berkas yang ditemukan.

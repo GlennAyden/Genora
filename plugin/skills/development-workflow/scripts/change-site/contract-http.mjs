@@ -36,7 +36,7 @@ function matchRoute(template,observed){
  const pieces=pathKey(template).split('/'),actual=pathKey(observed).split('/')
  return pieces.length===actual.length&&pieces.every((s,i)=>s===actual[i]||s===':'&&actual[i])
 }
-function candidates(options,route,method){
+export function httpCandidates(options,route,method){
  const matches=options.filter(o=>matchRoute(o.route||o.path,route))
  const precise=matches.filter(o=>pathKey(o.route||o.path)===pathKey(route))
  const selected=precise.length?precise:matches
@@ -102,7 +102,7 @@ export function httpContracts({model,scan,observations,owner,emit,limit}){
   if(!use(contracts.length))break
   const direct=operationsBySource.get(observed.path)||operationsBySource.get(observed.handlerPath)||[]
   const local=direct.length?direct:contracts.filter(e=>group(e)===owner(observed.path))
-  const {matched,selected}=candidates(local,observed.route,observed.method)
+  const {matched,selected}=httpCandidates(local,observed.route,observed.method)
   const detail=observed.handlerPath&&observed.responseLine?
    {path:observed.handlerPath,line:observed.responseLine,registrationPath:observed.path,registrationLine:observed.line}:
    {path:observed.path,line:observed.responseLine||observed.line}
@@ -139,9 +139,9 @@ export function httpContracts({model,scan,observations,owner,emit,limit}){
   if(!use(contracts.length+handlers.length))break
   const product=owner(req.path)
   const local=contracts.filter(e=>group(e)===product)
-  const {matched,selected}=candidates(local,req.route,req.method)
+  const {matched,selected}=httpCandidates(local,req.route,req.method)
   const routes=handlers.filter(h=>owner(h.path)===product)
-  const found=candidates(routes,req.route,req.method)
+  const found=httpCandidates(routes,req.route,req.method)
   const row={path:req.path,line:req.line,ids:[]}
   const direct=operationsBySource.get(req.path)||[]
   // A browser resolves ./api against the deployed page or <base> URL.

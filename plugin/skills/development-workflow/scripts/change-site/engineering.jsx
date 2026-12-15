@@ -13,7 +13,9 @@ import {readEngineering,engineeringTabs,initialTab,integrationLink} from './engi
 import {Contracts,Services,Implementations,Handoff} from './engineering-records.jsx'
 import {SystemMap,Architecture,CheckSummary,languages,operationTitle} from './engineering-map.jsx'
 import {StackMap} from './full-stack.jsx'
+import {lazyGraph} from './lazy-graph.jsx'
 import './engineering.css'
+const FlowCanvas=lazyGraph(()=>import('./flow-canvas.jsx').then(({FlowCanvas})=>({default:FlowCanvas})),'full-stack canvas')
 
 const reset={feature:'',target:'',kind:'',status:'',q:'',screen:'',id:''}
 
@@ -113,7 +115,7 @@ function useIntegration(m){
   const root=document.querySelector('.eng-integration')
   if(!root||history.state?.studioOrigin?.mode==='Integrasi')return
   const focusId=state.id||history.state?.engClosed
-  if(!focusId||tab==='architecture')return
+  if(!focusId||tab==='architecture'||tab==='flow')return
   const record=Array.from(root.querySelectorAll('[data-eng-id]')).find(x=>x.dataset.engId===focusId)
   const row=record?.querySelector('.eng-row')||record
   row?.focus({preventScroll:true})
@@ -129,7 +131,7 @@ export function Integration({m}){
  const model=useMemo(()=>engineeringModel(m,state),[m,feature,screen,kind,target,status,q])
  const filter=useMemo(()=>featureRouteScope(m),[m,feature,screen])
  const props={m,model,state}
- const rows={architecture:model.endpoints,implementations:model.implementations,contracts:model.endpoints,data:[...model.services,...model.entities],handoff:model.screens}[tab]
+ const rows={flow:m.content?.flow?.nodes||[],architecture:model.endpoints,implementations:model.implementations,contracts:model.endpoints,data:[...model.services,...model.entities],handoff:model.screens}[tab]
  const missing=state.id&&!rows.some(row=>row.id===state.id)
  const invalid={}
  if(target&&!all.targets.some(x=>x.id===target))invalid.target=''
@@ -153,7 +155,8 @@ export function Integration({m}){
   <RouteScope filter={filter} view="Integration" clear={integrationLink(state,{screen:'',feature:'',id:''})}/>
   {!filter?.missing&&<>
    <div className="eng-tabs" role="navigation" aria-label="Integration sections">{tabs.map(([key,label])=>
-    <a key={key} aria-current={tab===key?'page':undefined} href={integrationLink(state,{tab:key,id:''})}>{label}</a>)}</div>
+    <a key={key} aria-current={tab===key?'page':undefined} href={key==='flow'?integrationLink({tab:key,id:state.id||state.screen}):integrationLink(state,{tab:key,id:''})}>{label}</a>)}</div>
+   {tab==='flow'?<FlowCanvas m={m} flow={m.content?.flow} focus={state.id} onFocus={id=>update({id})}/>:<>
    <Filters state={state} all={all} update={update}/>
    <div className="eng-count" role="status">
     {!!all.endpoints.length&&<span>{model.endpoints.length} of {all.endpoints.length} {all.endpoints.length===1?'operation':'operations'}</span>}
@@ -171,6 +174,7 @@ export function Integration({m}){
    {tab==='contracts'&&<Contracts {...props}/>}
    {tab==='data'&&<Services {...props}/>}
    {tab==='handoff'&&<Handoff {...props}/>}
+   </>}
   </>}
  </section>
 }

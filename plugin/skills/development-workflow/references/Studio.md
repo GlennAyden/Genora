@@ -1,8 +1,8 @@
-# Genora Studio 4.3.1 · panduan proyek
+# Genora Studio 4.4.0 · panduan proyek
 
 Baru menggunakan Studio? Mulai dari [tugas pertama](FirstSteps.md).
 
-## Delivery · 4.3.1
+## Delivery · 4.4.0
 
 Buka Delivery untuk progres dan hambatan. Di `?view=Tasks`, Board mengelompokkan status, Roadmap mengikuti urutan milestone di sumber, dan List membandingkan kolom. Progres milestone mencakup seluruh tugas dalam lingkup proyek atau fitur aktif, sedangkan jumlah yang ditampilkan mengikuti filter. Hitungan selesai memakai Done di luar Cancelled. Jangan mengasumsikan penyelesaian langkah tanpa status atau menyimpulkan alasan hambatan dari prasyarat.
 
@@ -19,6 +19,8 @@ Gunakan [pustaka standar](../../../standards/README.md) sebagai acuan pengisian.
 Gunakan Search Studio (Ctrl+K atau ⌘K) untuk membuka halaman, dokumen dan ID yang terdaftar. Tekan Escape untuk menutup pencarian. Gunakan Tab lalu Skip to content untuk melewati navigasi. Antarmuka memakai bahasa Inggris. Teks Markdown, nama dan nilai dari proyek tetap mengikuti sumbernya.
 
 Di setiap domain, pilih Review this domain untuk membuka daftar periksa dalam Studio. Contoh untuk Engineering adalah `studio.html?view=Review&domain=Engineering`. Gunakan tautan Studio untuk navigasi baru. Ekspor tetap menyediakan `review.html` untuk membuka bookmark lama, termasuk parameter lingkup dan fragmen. Health menampilkan temuan dari data proyek secara terpisah dari penilaian manual di Review.
+
+Untuk menelusuri alur dari tombol sampai tabel atau sebaliknya, buka Engineering → Integration → [Full-stack canvas](../../studio-content/references/Import.md#peta-full-stack).
 
 Engineering menampilkan inventaris dan hubungan tercatat per operasi. Buka Integration untuk menelusuri Architecture, Implementations, Contracts, Services & Data atau Handoff sesuai profil. Filter fitur, platform, jenis, status dan pencarian operasi mempertahankan konteks lewat URL. Pilih Reset untuk kembali ke cakupan proyek. Jangan masukkan rahasia dalam pencarian. Tautan lama Integrasi dan lingkup dari Features atau Screens tetap diterima.
 
@@ -111,7 +113,7 @@ Baca Product dan domain terdampak saja. Cocokkan alur dan kelayakan, sepakati ko
 
 ## Menjalankan Studio
 
-Gunakan Node.js 22.12 atau lebih baru. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Ikuti [panduan instalasi](Installation.md) untuk penyiapan lewat npm atau kit luring. Runtime dan hasil statis terpisah di ~/.genora/4.3.1. Gunakan Ctrl+C untuk menghentikan server terminal.
+Gunakan Node.js 22.12 atau lebih baru. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Ikuti [panduan instalasi](Installation.md) untuk penyiapan lewat npm atau kit luring. Runtime dan hasil statis terpisah di ~/.genora/4.4.0. Gunakan Ctrl+C untuk menghentikan server terminal.
 
 ```powershell
 node open.mjs C:/proyek/.room --read-only --port 0
@@ -176,7 +178,7 @@ Scan hanya mencari kandidat rute file umum dan path literal. Tinjau kode, guard,
 
 Ikuti [Rules 05](<Rules/05 - Desain Visual dan Audit UI.md>) untuk pemetaan, eksplorasi dan revisi. Gunakan [pemilihan desain](../../studio-content/references/Selection.md) untuk identitas aset, pilihan visual, pendaftaran dan persetujuan prototipe kode, serah terima serta pembandingan visual. Tambahkan `--read-only` pada server untuk audit. Ekspor statik tidak dapat menyimpan persetujuan.
 
-## Navigasi Studio 4.3.1
+## Navigasi Studio 4.4.0
 
 Antarmuka, nama menu, kontrol dan parameter `view` yang diterbitkan memakai bahasa Inggris. Tautan lama tetap terbaca. Gunakan `?view=Explore`, `?view=FeaturePassport&feature=FEAT-001` atau `?view=Changes&change=CHG-001&section=validation` sesuai tujuan. `Validation` adalah domain, sedangkan `Testing` membuka detail pengujian. Pertahankan bahasa sumber untuk judul, isi Markdown, istilah proyek, identitas layar, keputusan, bukti dan penanda bagian dokumen. Jangan menerjemahkan data tersimpan untuk mengikuti bahasa menu.
 
@@ -197,7 +199,7 @@ Gunakan stage di INDEX.md dan lastValidation di validation.md. Overview menampil
 
 Buka Explore → Utilities → Token usage. Sources menautkan dokumen berdasarkan ID dan menghitung persentase dari seluruh hasil filter sebelum paginasi. Tasks membandingkan riwayat estimasi per tugas dengan pemakaian aktual yang diimpor. Ikuti [protokol konteks](Context.md) untuk memilih sumber, menyimpan pengukuran dan membaca batas telemetri. Pada Validasi, jika perubahan PNG terlokalisasi, gunakan tautan potongan area aktual dan cek acuan lengkap bila diperlukan.
 
-## Sinkronisasi lokal 4.3.1
+## Sinkronisasi lokal 4.4.0
 
 Jalankan node open.mjs "<proyek>/.room" sekali. Pertahankan server selama peninjauan. Setelah simpan, node:fs memantau perubahan, menunggu 220 ms, membangun salinan baru dan mengganti hasil hanya jika valid. Tab aktif memeriksa revisi lokal tiap 800 ms, tab latar tiap 3 detik atau saat kembali aktif. Waktu total bergantung ukuran proyek dan komputer. Tidak ada inferensi AI. Instalasi awal dependensi melalui npm dapat memerlukan jaringan. Ekspor statis build.mjs tidak memantau sumber.
 
@@ -215,7 +217,7 @@ Markdown biasa memperbarui dokumen, pencarian, indeks dan estimasi penggunaan. U
 
 Kanvas memakai ID, parent, actions, label, status dan views yang ditulis eksplisit. Jangan simpulkan hubungan dari prosa. Kesalahan JSON, dua sumber layar aktif atau target hilang menahan pratinjau terakhir. Perbaiki dan simpan ulang. Periksa log terminal. Saat memuat ulang, halaman aktif dipertahankan jika masih ada, kontrol sementara dapat kembali ke nilai awal. Periksa revisi sumber dan aset pada checklist serta draf sebelum memakai kembali bukti. Ekspor draf penting sebelum mengubah sumber.
 
-## Pedoman dan serah terima 4.3.1
+## Pedoman dan serah terima 4.4.0
 Setiap domain memiliki Pedoman implementasi yang dibuka per topik. Buka Engineering → Integration untuk melihat jejak tindakan serta kebutuhan database, kualitas, deployment dan operasi. Gunakan [kontrak fitur](Handoff.md). Data terisi bukan pengesahan. Lihat [daftar pedoman](Guidelines.md).
 
 ## Indeks saat pratinjau

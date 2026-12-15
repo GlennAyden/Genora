@@ -1,7 +1,7 @@
 // Only derived, sizeable detail indexes are candidates. No migration of the input.
 export function splitDetails(model,emit){
  const content={...model.content},details={}
- for(const key of ['registry','passports']){
+ for(const key of ['registry','passports','flow']){
   if(!content[key])continue
   const payload=JSON.stringify(content[key])
   if(payload.length<48000)continue
@@ -16,6 +16,7 @@ export function neededDetails(mode){
  if(canvasModes.includes(mode))return []
  if(['Overview','Review','Dokumen','Usage'].includes(mode))return []
  if(['search','Relasi','Simulasi','Memori','Teknis','Kesehatan','Jelajah'].includes(mode))return ['registry']
+ if(mode==='Integrasi')return ['registry','passports','flow']
  return ['registry','passports']
 }
 export function assetPolicy(path){

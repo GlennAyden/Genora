@@ -193,6 +193,8 @@ export function syntaxSymbols(context){
   }else if(calls.length<maxCalls)calls.push({...site,to:target.id})
   else limits.add('Resolved call limit reached.')
  }
+ // Share the same lexical checks with JSX event mapping without serializing compiler nodes.
+ context.onResolver?.(resolveExpression)
  if(incomplete)limits.add('Call graph incomplete. Review uninspected assignments and declarations.')
  return result()
 }

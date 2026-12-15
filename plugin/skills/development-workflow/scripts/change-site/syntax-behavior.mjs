@@ -111,6 +111,19 @@ function responseStatus(ts,x){
   return http(call.arguments[0])
 }
 
+export function explicitOutcome(ts,x){
+ const status=responseStatus(ts,x)
+ if(status!==undefined){
+  const path=status>=400?'failure':status>=300?'redirect':status>=200?'success':'informational'
+  return {kind:'response',status,path}
+ }
+ if(x&&ts.isCallExpression(x)&&ts.isPropertyAccessExpression(x.expression)){
+  const receiver=x.expression.expression,method=x.expression.name.text
+  if(ts.isIdentifier(receiver)&&receiver.text==='Promise'&&['reject','resolve'].includes(method))
+   return {kind:method,path:method==='reject'?'failure':'success'}
+ }
+}
+
 // Classify explicit syntax in this scope. HTTP outcomes are static response
 // hints. No branch reachability or runtime execution is inferred here.
 export function syntaxBehavior(ts,node){
@@ -131,15 +144,10 @@ export function syntaxBehavior(ts,node){
    result(x.whenFalse,x.whenFalse,implicit)
    return
   }
-  const status=responseStatus(ts,x)
-  if(status!==undefined){
-   const path=status>=400?'failure':status>=300?'redirect':status>=200?'success':'informational'
-   return record(outcomes,n,'response',{status,path})
-  }
-  if(x&&ts.isCallExpression(x)&&ts.isPropertyAccessExpression(x.expression)){
-   const receiver=x.expression.expression,method=x.expression.name.text
-   if(ts.isIdentifier(receiver)&&receiver.text==='Promise'&&['reject','resolve'].includes(method))
-    return record(outcomes,n,method,{path:method==='reject'?'failure':'success'})
+  const observed=explicitOutcome(ts,x)
+  if(observed){
+   const {kind,...extra}=observed
+   return record(outcomes,n,kind,extra)
   }
   if(!implicit)record(outcomes,n,'return',{path:'unknown'})
  }

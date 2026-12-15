@@ -239,6 +239,7 @@ export function contractObservations(ctx,scan={}){
    const member=call(n)
    if(global(n.expression,'fetch')||member==='fetch'&&['globalThis','window','self'].some(id=>global(n.expression.expression,id))){
     if(!adapters.internal(fn,n))fetchSite(path,n)
+    else ctx.ignoredRequests?.add(n)
    }else if(member==='json')respond(n,fn)
    else if(member){
     if(['status','writeHead'].includes(member)&&fn?.parameters[1]&&receiver(n.expression.expression)===fn.parameters[1]&&

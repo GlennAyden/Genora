@@ -15,6 +15,7 @@ import {operationLinks,routeKey as key} from './scan-operations.mjs'
 import {scopeSummary} from './scope-audit.mjs'
 import {discoverDatabase} from './db-discovery.mjs'
 import {backendPaths} from './backend-paths.mjs'
+import {flowInspection} from './source-flow.mjs'
 import {entityInventory} from './import-inventory.mjs'
 import {scanProfile} from './scan-profile.mjs'
 import {featureCandidates,routeGroup} from './feature-candidates.mjs'
@@ -192,12 +193,13 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
   }
   const database=()=>discoverDatabase(root,files,owner)
   scan.database=session?session.database(database):database()
-  let context
+  const flow=flowInspection()
   scan.syntax=syntaxAnalysis(root,files,{priority:syntaxPriority(priority,model,trace.graph),
-   resolver:baseResolver,inspect:ctx=>{context=ctx}})
+   resolver:baseResolver,inspect:flow.inspect})
   scan.backend=backendPaths(scan)
   const paired=contractSources(root,files,model,recordedInventory)
-  scan.contracts=contracts({model:paired.model,scan,owner,context})
+  scan.contracts=contracts({model:paired.model,scan,owner,context:flow.context,observe:flow.observe})
+  scan.flow=flow.project({model:paired.model,scan,owner})
   if(paired.mappings.length)scan.contracts.sourceMappings=paired.mappings
   for(const reason of paired.limits)if(!scan.contracts.limits.includes(reason))scan.contracts.limits.push(reason)
   for(const limit of [...scan.database.limits,...scan.backend.limits])if(!scan.limits.includes(limit))scan.limits.push(limit)

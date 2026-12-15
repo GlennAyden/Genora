@@ -7,7 +7,8 @@ import {basename,dirname,isAbsolute,join,relative} from 'node:path'
 
 // Repository discovery is advisory. Only declared cases and runs can satisfy a gate.
 const maxFiles=2000,maxEntries=20000,maxDepth=16,maxReports=16,maxBytes=8*1024*1024
-const output=/^(?:generated|target|out|dist|build|bin|obj|deriveddata|coverage|reports?|__snapshots__|__fixtures__|__mocks__)$/i
+const output=/^(?:generated|target|out|dist|build|bin|obj|deriveddata|coverage|__snapshots__|__fixtures__|__mocks__)$/i
+const reportDir=/^reports?$/i
 const excluded=name=>excludedSourceName(name)||output.test(name)||/^(?:private|credentials?|secrets?|backups?)(?:[._-]|$)/i.test(name)
 const source=/\.(?:[cm]?[jt]sx?|py|dart|go|rs|java|kt|kts|swift|cs|fs|rb|php|c|cc|cpp|sql)$/i
 function candidate(path){
@@ -65,7 +66,18 @@ function readText({file,stat},bytes=false){
 export {candidate as testCandidate, maxFiles as maxTestFiles}
 export const sourceFile=path=>source.test(path)
 export function discoveryPath(path){
- return !!path&&path===pathOf(path)&&!generatedPath(path)&&!path.split('/').some(excluded)
+ if(!path||path!==pathOf(path)||generatedPath(path))return false
+ const parts=path.split('/')
+ if(parts.some(excluded))return false
+ // A report directory can be a URL segment. Only admit actual route
+ // modules below a router, never reports/app/... or arbitrary report assets.
+ const report=parts.findIndex(name=>reportDir.test(name))
+ if(report<0)return true
+ const router=parts.slice(0,report).findLast(name=>name==='app'||name==='pages')
+ if(!router||/(?:^|\/)(?:__tests__|tests?|spec|fixtures?|e2e|playwright-report|test-results)(?:[-_.][^/]*)?\//i.test(path))return false
+ const file=parts.at(-1)
+ return router==='app'?/^(?:page|route)\.[jt]sx?$/.test(file):
+  /^(?:[\w-]+|\[(?:\.\.\.)?[\w-]+\]|\[\[\.\.\.[\w-]+\]\])\.[jt]sx?$/.test(file)&&!candidate(file)
 }
 export function discoveryReader(root,{bytes=false,byteLimit=maxBytes}={}){
  const base=realpathSync.native(root)
@@ -235,7 +247,7 @@ export function testSources(root,m,watched=new Set(),{discoverTests=false}={}){
    for(let e;(e=handle.readSync());){
     if(++count>maxEntries){limit('Pencarian dibatasi hingga '+maxEntries+' entri direktori.');return}
     if(full()){stop();return}
-    if(excluded(e.name)||e.isSymbolicLink())continue
+    if(excluded(e.name)||reportDir.test(e.name)||e.isSymbolicLink())continue
     const file=join(dir,e.name)
     if(e.isDirectory()){
      const next=prefix+e.name+'/'

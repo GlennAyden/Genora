@@ -28,7 +28,9 @@ else if(cmd==='init'){
 }
 else if(cmd==='scan'){
  const root=realpathSync(path)
- const {values,positionals}=parseArgs({args,allowPositionals:true,options:{...traceOptions,incremental:{type:'boolean'},'forget-cache':{type:'boolean'},product:{type:'string',multiple:true},decisions:{type:'string'},apply:{type:'string'}}})
+ const {values,positionals}=parseArgs({args,allowPositionals:true,options:{...traceOptions,canvas:{type:'string'},incremental:{type:'boolean'},'forget-cache':{type:'boolean'},product:{type:'string',multiple:true},decisions:{type:'string'},apply:{type:'string'}}})
+ if(values.canvas!==undefined&&(values.apply!==undefined||values['forget-cache']||positionals.length!==1))
+  throw Error('Use --canvas only with a new JSON scan report.')
  if(values['forget-cache']){
   if(positionals.length||values.apply||values.incremental)throw Error('Use --forget-cache without output or --apply.')
   const {forgetScan}=await import('./scan-incremental.mjs')
@@ -50,7 +52,14 @@ else if(cmd==='scan'){
   input.model.screens=input.model.standardsVersion?screens.map(s=>({...s,status:'Planned'})):screens
   input.saveScreens()
  }else{
+  let canvas,file
+  if(values.canvas!==undefined){
+   const {flowDestination,renderFlow}=await import('./flow-export.mjs')
+   file=flowDestination(root,values.canvas,positionals[0])
+   canvas=await renderFlow(report.flow)
+  }
   write(positionals[0],report)
+  if(file)writeFileSync(file,canvas,{flag:'wx'})
   if(opts.session&&!opts.session.commit())console.error('Report saved without a reusable baseline.')
  }
 }else if(cmd==='baseline'){

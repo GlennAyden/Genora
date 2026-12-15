@@ -62,7 +62,9 @@ export function syntaxAnalysis(root,paths,{priority=[],resolver,inspect}={}){
   for(const limit of ctx.limits)limits.add(limit)
   for(const path of ctx.files.keys())languages.get(extname(path).toLowerCase()).parsed++
   inspected=ctx.files.size
-  const parsed=syntaxSymbols({...ctx,onSymbol(row,node){
+  const nodes=inspect?new Map():undefined
+  const parsed=syntaxSymbols({...ctx,onResolver(resolve){ctx.resolveExpression=resolve},onSymbol(row,node){
+   nodes?.set(row.id,node)
    // Do not roll up the same function branches under its class or module.
    visited+=node.end-node.pos
    if(visited>24*1024*1024){
@@ -85,7 +87,7 @@ export function syntaxAnalysis(root,paths,{priority=[],resolver,inspect}={}){
   for(const limit of parsed.limits)limits.add(limit)
   const {symbols,calls,unresolved}=parsed
   graph={symbols,calls,unresolved,...consumers(parsed)}
-  inspect?.(ctx,graph)
+  inspect?.(ctx,graph,nodes)
  }catch{
   inspected=0
   for(const language of languages.values())language.parsed=0

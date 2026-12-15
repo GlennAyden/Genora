@@ -1,3 +1,4 @@
+import {integrationLink} from './engineering-route.mjs'
 import {FilterReset} from './studio-ui.jsx'
 import {FullScreen} from './full-screen.jsx'
 import React,{useState,useLayoutEffect,useRef,useMemo} from 'react'
@@ -55,6 +56,7 @@ export function ScreenLinks({m,a,v={},device,state,mode,foldable=false}){
    <summary>{player?'Testing & related work':'Related work'}</summary>
    {player&&links}
    <div className="xp-actions">
+    {!!(m.content?.flow?.nodes?.length||m.studioDetails?.flow)&&<a href={integrationLink({tab:'flow',id:a.id})}>Full-stack canvas{arrow}</a>}
     {['Integration','Testing'].map(view=><a key={view} href={url(view)+'&scope=screen'}>{view}{arrow}</a>)}
     <a href={screenLink('Assets','',{as_screen:a.id})}>Assets{arrow}</a>
     {a.featureIds?.map(id=><a key={id} href={screenLink('Tasks','',{feature:id})}>Tasks · {named(m.features,id)}{arrow}</a>)}

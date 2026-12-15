@@ -57,6 +57,16 @@ Use `node open.mjs project detect "<repo>"` before choosing a workflow. On an em
 
 Use [project handoff](skills/development-workflow/references/Context.md#serah-terima-lintas-sesi) to pass a bounded summary between sessions. Review [documented paths](standards/08-api-database/standard.md#penelusuran-operasi) in Integration, check the [target matrix](skills/studio-content/references/Platforms.md#matriks-pemeriksaan) and run `project check` on the affected feature before refreshing the index. [Incremental scans](skills/studio-content/references/Update.md#pemeriksaan-inkremental) can reuse parsed module facts in a local cache. Keep private reports and caches out of version control.
 
+## Trace a full-stack flow
+
+Open **Engineering → Integration → Full-stack canvas**. Select a UI event to follow its handler and storage calls, or select a table to look up its callers. For a code-only review use two new paths outside the project.
+
+```sh
+node open.mjs scan "<repo>" "<outside>/scan.json" --canvas "<outside>/flow.html"
+```
+
+Open the HTML locally. This offline map includes internal names and source locations. See [scope and suggested paths](skills/studio-content/references/Import.md#peta-full-stack) for the limits of static observations.
+
 ## Bring an existing project into Studio
 
 - **Only source code is available.** Run `node open.mjs scan "<repo>" "<outside>/scan.json"` with a new report path outside the repository. Review the inventory before creating project records.

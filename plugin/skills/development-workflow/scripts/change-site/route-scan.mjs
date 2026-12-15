@@ -1,4 +1,4 @@
-import {discoveryReader,testCandidate} from './test-sources.mjs'
+import {discoveryPath,discoveryReader,testCandidate} from './test-sources.mjs'
 import {walkSources} from './route-scan-files.mjs'
 import {configPath,viteRoots,mountedPages} from './scan-mounts.mjs'
 import {hostingConfigs} from './scan-hosting.mjs'
@@ -86,7 +86,7 @@ import {vercelEndpoints} from './scan-vercel.mjs'
 import {workerScanner} from './scan-worker.mjs'
 import {navigationScanner} from './scan-navigation.mjs'
 
-export function scanRoutes(root,{onFile,priority,include=()=>true,onSharedHosting,product=()=>'.',callbacks=new Map()}={}){
+export function scanRoutes(root,{onFile,priority,include=discoveryPath,onSharedHosting,product=()=>'.',callbacks=new Map()}={}){
  const identity=(route,source)=>product(source)+'\0'+route
  const routes=new Map(),pages=[],routers=new Set(),candidates=[],limits=new Set()
  const handlers=[],hints=new Map(),redirects=new Map(),declared=new Set()

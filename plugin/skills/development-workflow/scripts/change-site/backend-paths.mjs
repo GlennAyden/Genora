@@ -1,3 +1,4 @@
+import {queryAction} from './data-actions.mjs'
 import {keyOf,bounds} from './scan-walk.mjs'
 import {sourceAllowed} from './source-policy.mjs'
 
@@ -10,10 +11,6 @@ const pathOK=p=>typeof p==='string'&&p.length<=320&&!/[#\r\n]/.test(p)&&sourceAl
 const location=(path,line)=>path+(Number.isSafeInteger(line)&&line>0?':'+line:'')
 const httpError=n=>Number.isInteger(n)&&n>=400&&n<600
 const conditional=r=>r.conditional||r.conditionLine||r.when?.length?'Conditional ':''
-const verbs=new Map([
- ...['findUnique','findUniqueOrThrow','findFirst','findFirstOrThrow','findMany','findOne','aggregate','count','groupBy','select'].map(k=>[k,'read']),
- ['insert','create'],['create','create'],['createMany','create'],['update','update'],['updateMany','update'],['delete','delete'],['deleteMany','delete']
-])
 const client=/^(?:db|prisma|database|tx|repository|constructor|prototype|__proto__)$/i
 
 export function backendPaths(scan){
@@ -27,7 +24,7 @@ export function backendPaths(scan){
   functions.set(key,f)
  }
  for(const key of ambiguous)functions.delete(key)
- const declared=new Map((scan.declarations||[]).map(x=>[x.id,x.status]))
+ const declared=new Map((scan.declarations||[]).map(x=>[x.id,x]))
  const inferred=new Map((scan.operations||[]).map(x=>[x.id,x.method]))
  const ids=new Set()
  let remaining=maxTotal,visits=100000
@@ -54,7 +51,10 @@ export function backendPaths(scan){
    remaining--
   }
   const entry=functions.get(row.entry)
-  if(declared.has(row.id)&&declared.get(row.id)!=='matched'){
+  // A server page can be a render entry without being an HTTP handler.
+  const page=declared.get(row.id)?.status==='page'&&row.entryVia==='page'&&entry&&
+   declared.get(row.id).source===entry.path&&/\/page\.[jt]sx?$/.test('/'+entry.path)
+  if(!page&&declared.has(row.id)&&declared.get(row.id).status!=='matched'){
    output.limits.push('No unique HTTP declaration. Review the operation source.')
    return true
   }
@@ -65,11 +65,12 @@ export function backendPaths(scan){
   if(row.limits?.length)notes.add('Partial static path. Inspect call graph limits and frontier.')
   const via=row.registration,guard=row.methodGuard
   const verb=inferred.get(row.id)||entry.symbol
-  if(via&&pathOK(via.entry))add('request','Registered HTTP route',location(via.entry,via.entryLine))
+  if(page)output.entryKind='page'
+  else if(via&&pathOK(via.entry))add('request','Registered HTTP route',location(via.entry,via.entryLine))
   else if(method.test(verb))add('request',verb+' entry',location(entry.path,entry.line))
   if(guard&&pathOK(guard.path))add('middleware','Method or route guard',location(guard.path,guard.line))
   if(row.entryVia==='middleware')add('middleware','Handler wrapper',location(entry.path,entry.line))
-  add('handler','Entry handler',location(entry.path,entry.line),{to:row.entry})
+  add('handler',page?'Page render':'Entry handler',location(entry.path,entry.line),{to:row.entry})
   if(httpError(via?.throwStatus))add('error','Explicit HTTP rejection '+via.throwStatus,location(entry.path,entry.line))
   if(row.limits?.some(x=>/Shared method without action selector|Selector not proven|outside validated schema|Request selector not proven/.test(x))){
    output.limits=[...notes,'No proven selector. Branch effects withheld.']
@@ -106,7 +107,7 @@ export function backendPaths(scan){
    }
    for(const d of active('data')){
     if(d.nested){notes.add('Nested fields do not establish a physical table.');continue}
-    const action=verbs.get(d.operation)
+    const action=queryAction(d.operation)
     if((!action&&d.operation!=='upsert')||client.test(d.entity)||!/^[A-Za-z_$][\w$]{0,95}$/.test(d.entity||'')){
      notes.add('Data target or operation not established.')
      continue

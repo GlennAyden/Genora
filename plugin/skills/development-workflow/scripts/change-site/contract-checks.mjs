@@ -7,10 +7,11 @@ import {httpContracts} from './contract-http.mjs'
 import {policyContracts} from './contract-policies.mjs'
 import {storageContracts} from './contract-storage.mjs'
 import {contractObservations} from './contract-observations.mjs'
+import {flowInspection} from './source-flow.mjs'
 
 // Static cross-checks only. Evidence stays attached to its original source,
 // and contradictory declarations stay distinct from incomplete observation.
-export function contracts({model,scan,owner=()=>'.',context,scope='selected inventory'}){
+export function contracts({model,scan,owner=()=>'.',context,observe,scope='selected inventory'}){
  const findings=[],seen=new Set(),limits=new Set()
  const limit=message=>limits.add(message)
  let omitted=0
@@ -25,6 +26,7 @@ export function contracts({model,scan,owner=()=>'.',context,scope='selected inve
  if(context)try{observations=contractObservations(context,scan)}
  catch{limit('The HTTP and environment extractor could not inspect this source set.')}
  for(const message of [...observations.limits,...scan.syntax?.limits||[],...scan.database?.limits||[],...scan.backend?.limits||[]])limit(message)
+ observe?.(observations)
  const input={model,scan,owner,context,observations,emit,limit}
  const http=httpContracts(input)
  const handlers=http.filter(row=>row.role==='handler')
@@ -53,9 +55,9 @@ export function mappedAnalysis(model,inv){
  const root=dirname(inv.root)
  const paths=inv.entries.filter(x=>x.type==='code'&&sourceAllowed(x.source,'checkpoint')).map(x=>x.source)
  const scope=scanScope(paths,model,['all'])
- let context
- const syntax=syntaxAnalysis(root,paths,{inspect:ctx=>{context=ctx}})
+ const flow=flowInspection()
+ const syntax=syntaxAnalysis(root,paths,{inspect:flow.inspect})
  const scan={syntax,mappedArchitecture:inv.architecture,database:discoverDatabase(root,paths,scope.owner),backend:{operations:[],limits:[]}}
- const result=contracts({model,scan,owner:scope.owner,context,scope:'mapped sources only'})
- return {contracts:result,syntax}
+ const result=contracts({model,scan,owner:scope.owner,context:flow.context,observe:flow.observe,scope:'mapped sources only'})
+ return {contracts:result,syntax,flow:flow.project({model,scan,owner:scope.owner})}
 }

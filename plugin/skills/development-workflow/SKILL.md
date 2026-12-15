@@ -7,7 +7,7 @@ description: Gunakan untuk pengembangan aplikasi, perencanaan teknis, fitur, per
 
 Baca hanya [standar bersama](../../standards/README.md) yang relevan. Dari generator gunakan `node open.mjs standard list` lalu `node open.mjs standard 09` untuk satu topik. Periksa kesiapan sebelum implementasi serta bukti per lingkungan sebelum menyimpulkan hasil. Pertahankan kompatibilitas sumber lama.
 
-## Versi 4.3.1 · alur adaptif
+## Versi 4.4.0 · alur adaptif
 
 Pada awal sesi pengembangan identifikasi proyek dengan `node open.mjs project detect "<root>"` atau `project route "<root>" --task "<tujuan>"` dari direktori generator. Ikuti [aktivasi dan kelengkapan](references/Studio.md#aktivasi-proyek). Jangan menjalankan operasi tulis dari hasil klasifikasi saja. Jika proyek aktif, gunakan ID dan sumber di proyek itu. Sebelum menyelesaikan perubahan fitur, jalankan `project check` untuk fitur terdampak sebelum memperbarui indeks, lalu tinjau alasan dan bukti. Gunakan [pemeriksaan penyelesaian](<references/Rules/04 - Batch Testing dan Perbaikan.md#bukti-penyelesaian-di-genora>) sesuai skala.
 

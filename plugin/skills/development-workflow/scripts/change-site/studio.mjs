@@ -7,6 +7,7 @@ import {join,relative,dirname,isAbsolute,resolve,basename} from 'node:path'
 import {build} from 'esbuild'
 import {workflowCompliance} from './workflow-compliance.mjs'
 import {assessDocuments} from './project-quality.mjs'
+import {sourceFlow} from './source-flow.mjs'
 import {recordedImportGate} from './import-readiness.mjs'
 import {releaseSummary} from './overview-readiness.mjs'
 import {reviewStats,initialReview} from './review-state.mjs'
@@ -84,8 +85,9 @@ export async function studio(file,out,docs,dir,review,usage,m,source,context){
  m.content.screenEvidence=screenEvidence(m)
  projectDocuments(m,docs,source,context)
  if(m.content.importChecks&&context?.inv&&Array.isArray(review?.groups)){
-  const {quality,observed,contracts,syntax,impact}=assessDocuments(m,context.inv,{delta:context.inv.delta,changes:m.content.changes})
+  const {quality,observed,contracts,syntax,impact,flow}=assessDocuments(m,context.inv,{delta:context.inv.delta,changes:m.content.changes})
   if(contracts)m.content.contracts=contracts
+  if(flow?.nodes.length)m.content.flow=flow
   m.content.workflow=workflowCompliance(m,context.inv,{quality,impact,contracts})
   if(impact&&impact!==m.content.testing?.impact)m.content.reviewedImpact=impact
   if(syntax)m.content.syntaxCoverage=syntax.coverage
@@ -102,6 +104,10 @@ export async function studio(file,out,docs,dir,review,usage,m,source,context){
  m.drift=Object.entries(m.baseline||{}).filter(([key,val])=>hash(readFileSync(local(root,key)))!==val).map(([key])=>key)
  let result
  if(!existsSync(join(out,'assets/studio.js')))result=await build({metafile:true,entryPoints:[join(dir,'studio.jsx')],bundle:true,minify:true,format:'esm',splitting:true,outdir:join(out,'assets'),chunkNames:'canvas-[hash]',define:{'process.env.NODE_ENV':'"production"'}})
+ if(!m.content.flow&&m.endpoints?.some(op=>op.executionPath?.length)){
+  const documented=sourceFlow({model:m,paths:false})
+  if(documented.nodes.length)m.content.flow=documented
+ }
  const initial=splitDetails(m,payload=>{
   const path='assets/detail-'+hash(payload)+'.json'
   writeFileSync(join(out,path),payload)
