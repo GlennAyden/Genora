@@ -1,3 +1,5 @@
+import {operationEvidence} from './flow-operation.mjs'
+import {flowBindings} from './flow-bindings.mjs'
 import {createHash} from 'node:crypto'
 import {syntaxFlow} from './syntax-flow.mjs'
 import {queryAction} from './data-actions.mjs'
@@ -7,8 +9,8 @@ import {executionPaths} from './flow-paths.mjs'
 
 // The compiler, nodes and expressions stay local to the existing syntax pass.
 // Do not add compiler objects, JSX text or request bodies to a report/cache.
-export function flowFacts(ctx,graph,nodes){
- try{return syntaxFlow(ctx,graph,nodes)}
+export function flowFacts(ctx,graph,nodes,observations){
+ try{return syntaxFlow(ctx,graph,nodes,observations)}
  catch{return {limits:['Some source relationships could not be inspected.']}}
 }
 
@@ -38,7 +40,7 @@ const confidence=(...rows)=>rows.includes('unmapped')?'unmapped':rows.includes('
 
 // Nodes are canonical within this projection. Keep documented links distinct
 // from the links resolved in the syntax tree. Never merge by a display label.
-export function sourceFlow({model={},scan={},facts={},observations={},owner=()=>'.',paths=true}={}){
+export function sourceFlow({model={},scan={},facts={},observations={},extraSteps,owner=()=>'.',paths=true}={}){
  const syntax=scan.syntax||{}
  const limits=new Set([...list(facts.limits),...list(syntax.limits)])
  const nodes=new Map(),edges=new Map(),starts=new Set()
@@ -60,7 +62,17 @@ export function sourceFlow({model={},scan={},facts={},observations={},owner=()=>
  const definitions=by([...symbols.values()].filter(s=>!s.declarationOnly&&s.kind!=='module'),s=>ref(s.path,s.name))
  const roles=new Map(list(facts.roles).map(s=>[s.id,s]))
  const entries=by(list(facts.roles).filter(r=>r.entry||r.defaultComponent),r=>symbols.get(r.id)?.path)
+ // A recorded screen may point to a named JSX export rather than a page.
+ // A file alone cannot disambiguate siblings or establish runtime mounting.
+ const namedComponents=by([...roles.values()].filter(r=>
+  ['component','client-component','server-component'].includes(r.role)&&symbols.get(r.id)?.exported),
+  r=>symbols.get(r.id).path)
  const active=[],visited=new Set()
+ const focused=!!model.endpoints?.length
+ const selectedFiles=new Set([...list(model.screens),...list(model.components),...list(model.bindings)]
+  .map(row=>pathOf(row.source)).filter(Boolean))
+ const inScope=id=>!focused||selectedFiles.has(symbols.get(id)?.path)
+ if(focused&&scan.operations?.length)limits.add('Showing mapped operations. The full discovery report retains other repository routes.')
  function fn(id){
   const s=symbols.get(id)
   if(!s||s.declarationOnly||s.kind==='module')return
@@ -77,65 +89,29 @@ export function sourceFlow({model={},scan={},facts={},observations={},owner=()=>
  function screen(s,recorded){
   const path=sourceOf(s)
   const key=ref(s.route,owner(path))
-  if(!recorded&&seenScreens.has(key))return
+  if(!recorded&&(seenScreens.has(key)||focused&&model.screens?.length))return
   if(recorded)seenScreens.add(key)
   const file=path||sourceOf(one(inferred.get(key))||{})
   const id=add(s.id,'screen',label(s.name)||label(s.route)||s.id,recorded?'recorded':'observed',
    {recordId:s.id,...file?{source:file}:{},...s.route?{detail:label(s.route)}:{}})
   if(!id)return
   screens.set(id,s);starts.add(id)
+  if(file)selectedFiles.add(file)
   const entry=one(entries.get(file))
   if(entry)edge(id,fn(entry.id),'render')
+  else if(recorded&&path&&!entries.has(file)){
+   const named=one(namedComponents.get(file))
+   if(named)edge(id,fn(named.id),'render','candidate')
+  }
  }
  for(const s of list(model.screens))screen(s,true)
  for(const s of list(scan.screens))screen(s,false)
- const candidates=[...list(model.endpoints),...list(scan.operations)]
+ const candidates=focused?model.endpoints:list(scan.operations)
  const recordedOps=new Set(list(model.endpoints).map(s=>s.id))
  const methods=by(candidates,e=>ref(sourceOf(e),e.method?.toUpperCase()))
  const operationTargets=new Map()
  const declarations=new Map(list(scan.declarations).map(s=>[s.id,s]))
  const registered=new Map(list(scan.callGraph?.entries).map(s=>[s.id,s]))
- const apiRoutes=[],bindings=new Map()
- for(const op of candidates){
-  const record=recordedOps.has(op.id),file=sourceOf(op),verb=op.method?.toUpperCase()
-  const page=one(entries.get(file))
-  if(page?.entry&&verb==='GET'){
-   const id=fn(page.id)
-   if(id){operationTargets.set(op.id,id);starts.add(id)}
-   continue
-  }
-  const url=typeof op.path==='string'&&/^\/[^?#\s]*$/.test(op.path)?op.path:''
-  const id=add(op.id,'api',label(verb&&url?verb+' '+url:op.name)||op.id,record?'recorded':'observed',
-   {recordId:op.id,...file?{source:file}:{},detail:op.kind==='api'?'API operation':'Operation'})
-  if(!id)continue
-  starts.add(id);operationTargets.set(op.id,id)
-  if(verb&&url)apiRoutes.push({id,path:url,method:verb,file})
-  const trace=registered.get(op.id),decl=declarations.get(op.id)
-  const conflict=decl&&decl.status!=='matched'
-  const loc=trace?.entry?.lastIndexOf('#')
-  const target=loc>0?one(definitions.get(ref(trace.entry.slice(0,loc),trace.entry.slice(loc+1)))):
-   one(definitions.get(ref(file,verb)))
-  const multi=(methods.get(ref(file,verb))||[]).length>1
-  if(target&&!conflict&&!multi&&(!record||trace||roles.get(target.id)?.role==='handler')){
-   edge(id,fn(target.id),'handle')
-  }else if(!op.executionPath?.length){
-   const hole=add(identity('handler',id),'unknown',multi?'Shared handler':'Handler not mapped','unmapped')
-   edge(id,hole,'handle','unmapped')
-  }
- }
- for(const b of list(model.bindings))if(b.actionId&&b.screenId)bindings.set(ref(b.screenId,b.actionId),b)
- for(const [id,s] of screens)for(const act of [...list(s.actions),...list(s.operations)]){
-  const target=operationTargets.get(act.endpointId)
-  const b=bindings.get(ref(id,act.id))
-  if(!target&&!b)continue
-  const event=add(act.id||identity('action',id,act.label),'event',label(act.label)||act.id,'recorded',{recordId:act.id})
-  edge(id,event,'event','recorded')
-  if(target)edge(event,target,'dispatch','recorded')
-  if(b?.handler){
-   const hit=one(definitions.get(ref(sourceOf(b),b.handler)))
-   if(hit)edge(event,fn(hit.id),'binding','recorded')
-  }
- }
  const tables=new Map(),catalog=new Map()
  const nameKey=(path,name)=>ref(owner(path),name.toLowerCase())
  function registerTable(entity,record){
@@ -162,6 +138,50 @@ export function sourceFlow({model={},scan={},facts={},observations={},owner=()=>
   return add(t.id,'table',t.name,t.record?'recorded':'observed',{
    ...(t.file?{source:at(t.file,t.line)}:{}),...(t.record?{recordId:t.id}:{}),columns:t.fields})
  }
+ const apiRoutes=[],direct=[]
+ const evidence=operationEvidence(scan,facts,{nodes,add,edge,identity,ref,by,one,pathOf,at,tableFor,extraSteps})
+ for(const op of candidates){
+  const record=recordedOps.has(op.id),file=sourceOf(op),verb=op.method?.toUpperCase()
+  const page=one(entries.get(file))
+  if(page?.entry&&verb==='GET'){
+   const id=add(op.id,'handler',label(op.name)||op.id,'recorded',{recordId:op.id,source:file,detail:'Page operation'})
+   if(id){
+    operationTargets.set(op.id,id);starts.add(id)
+    edge(id,fn(page.id),'render','recorded')
+   }
+   continue
+  }
+  const url=typeof op.path==='string'&&/^\/[^?#\s]*$/.test(op.path)?op.path:''
+  const id=add(op.id,'api',label(verb&&url?verb+' '+url:op.name)||op.id,record?'recorded':'observed',
+   {recordId:op.id,...file?{source:file}:{},detail:op.kind==='api'?'API operation':'Operation'})
+  if(!id)continue
+  starts.add(id);operationTargets.set(op.id,id)
+  if(verb&&url)apiRoutes.push({id,path:url,method:verb,file})
+  const trace=registered.get(op.id),decl=declarations.get(op.id)
+  const conflict=decl&&decl.status!=='matched'
+  const registration=evidence.registration(file,verb,url)
+  const loc=trace?.entry?.lastIndexOf('#')
+  const target=registration?symbols.get(registration.id):loc>0?
+   one(definitions.get(ref(trace.entry.slice(0,loc),trace.entry.slice(loc+1)))):
+   one(definitions.get(ref(file,verb)))
+  const multi=(methods.get(ref(file,verb))||[]).length>1
+  // A wrapper or selector needs the per-operation reachable set. Sharing
+  // one handler vertex across selectors would introduce false data paths.
+  if(record&&!conflict&&trace&&(multi||!target||trace.entryVia==='middleware'||registration?.confidence==='candidate')&&
+    evidence.attach(op,id,trace,registration))continue
+  if(target&&!conflict&&!multi&&(!record||trace||registration||roles.get(target.id)?.role==='handler')){
+   const handler=fn(target.id)
+   edge(id,handler,'handle',registration?.confidence||'observed')
+   if(record&&handler&&trace)direct.push({op,id,trace,registration,handler})
+  }else if(!op.executionPath?.length){
+   const reason=op.source&&!file?'Source outside scan scope':
+    decl?.status==='catch-all'?'Catch-all route needs review':multi?'Shared handler':'Handler not mapped'
+   const hole=add(identity('handler',id),'unknown',reason,'unmapped')
+   edge(id,hole,'handle','unmapped')
+  }
+ }
+ const actions=flowBindings(model,screens,operationTargets,{fn,add,edge,definitions,ref,sourceOf,label,identity,one,ops:candidates})
+ for(const id of actions)starts.add(id)
  // Preserve the owner's ordered executionPath. Never use the sequence of
  // unrelated static observations as a substitute for documented order.
  for(const op of list(model.endpoints)){
@@ -205,14 +225,18 @@ export function sourceFlow({model={},scan={},facts={},observations={},owner=()=>
  function queryNode(id,q,file){
   const action=queryAction(q.operation)
   const source=at(file,q.line)
-  const target=one(catalog.get(nameKey(file,q.entity)))
   const title=q.entity+'.'+q.operation
   const node=add(identity('query',id,q.line,q.column),'query',title,q.confidence,
    {source,columns:q.columns,detail:action||'Data access',...action?{action}:{}})
   link(id,q,node,'query',q.confidence)
-  const db=target?table(target):add(identity('unknown-table',nameKey(file,q.entity)),'unknown',q.entity+' · table unresolved','unmapped')
-  const exact=target&&(target.name===q.entity||target.name.charAt(0).toLowerCase()+target.name.slice(1)===q.entity)
-  const status=!target?'unmapped':!exact?'candidate':target.record&&!target.verified?'recorded':q.confidence
+  tableFor(node,q.entity,file,action,q.confidence)
+ }
+ function tableFor(node,name,file,action,certainty,entityId){
+  if(!node)return
+  const target=tables.get(entityId)||one(catalog.get(nameKey(file,name)))
+  const db=target?table(target):add(identity('unknown-table',nameKey(file,name)),'unknown',name+' · table unresolved','unmapped')
+  const exact=target&&(target.name===name||target.name.charAt(0).toLowerCase()+target.name.slice(1)===name)
+  const status=!target?'unmapped':!exact?'candidate':target.record&&!target.verified?'recorded':certainty
   edge(node,db,'storage',status,action||'query')
  }
  let matches=2000000
@@ -230,13 +254,13 @@ export function sourceFlow({model={},scan={},facts={},observations={},owner=()=>
   }
  }
  // Start from actions and real page symbols even on a code-only scan.
- for(const role of roles.values())if(role.entry||role.role==='server-action'){
+ for(const role of roles.values())if((role.entry||role.role==='server-action')&&inScope(role.id)){
   const id=fn(role.id)
   if(id)starts.add(id)
  }
- for(const key of events.keys())fn(key)
- for(const key of queries.keys())fn(key)
- for(const role of roles.values())if(role.role==='handler')fn(role.id)
+ for(const key of events.keys())if(inScope(key))fn(key)
+ for(const key of queries.keys())if(inScope(key))fn(key)
+ for(const role of roles.values())if(role.role==='handler'&&inScope(role.id))fn(role.id)
  // Follow actual call sites only. Parent scope and declaration order are
  // not calls, particularly with inline form actions in a page function.
  for(const id of active){
@@ -260,8 +284,9 @@ export function sourceFlow({model={},scan={},facts={},observations={},owner=()=>
   for(const q of queries.get(id)||[])queryNode(id,q,file)
   for(const r of requestSites.get(id)||[])requestNode(id,r,file)
  }
- for(const t of tables.values())table(t)
- for(const id of queries.keys())if(!nodes.has(id))limits.add('Some queries lack a function in the selected scope.')
+ evidence.complete(direct,edges,limits)
+ for(const t of tables.values())if(!focused||t.record)table(t)
+ for(const id of queries.keys())if(inScope(id)&&!nodes.has(id))limits.add('Some queries lack a function in the selected scope.')
  const result={nodes:[...nodes.values()],edges:[...edges.values()]}
  if(paths)result.paths=executionPaths(nodes,result.edges,starts,limits,confidence)
  result.limits=[...limits]
@@ -272,13 +297,15 @@ export function sourceFlow({model={},scan={},facts={},observations={},owner=()=>
 // inspection. Keep the compiler graph alive only until contracts are read.
 export function flowInspection(){
  let context,nodes,observations
+ const extraSteps=new Map()
  return {
+  extraSteps,
   get context(){return context},
   inspect(ctx,_graph,refs){context=ctx;nodes=refs;ctx.ignoredRequests=new WeakSet()},
   observe(result){observations=result},
   project(input){
-   const facts=context?flowFacts(context,input.scan.syntax,nodes):{}
-   return sourceFlow({...input,facts,observations})
+   const facts=context?flowFacts(context,input.scan.syntax,nodes,observations):{}
+   return sourceFlow({...input,facts,observations,extraSteps})
   }
  }
 }

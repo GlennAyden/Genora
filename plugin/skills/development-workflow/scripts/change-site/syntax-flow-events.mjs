@@ -13,13 +13,57 @@ function directive(ts,body){
  }
 }
 
-export function flowRoles(ctx,nodes,limits){
+// Handler names are not identities. An anonymous middleware callback is
+// identified by its defining module and exact syntax offset, even if several
+// verbs are registered on the same line. Project registration metadata only.
+export function registeredHandlers(ctx,active,nodes,observations,limits){
+ const rows=observations?.handlers
+ if(!Array.isArray(rows)||!rows.length)return []
+ if(rows.length>4096){
+  limits.add('HTTP handler registration budget exceeded. Narrow the scan scope.')
+  return []
+ }
+ const positions=new Map(),registrations=new Map()
+ const position=(path,start)=>path+'\0'+start
+ for(const s of active){
+  const n=nodes.get(s.id),file=ctx.files.get(s.path)
+  if(!file||n.getSourceFile()!==file)continue
+  const k=position(s.path,n.getStart(file))
+  positions.set(k,positions.has(k)?null:s.id)
+ }
+ for(const r of rows){
+  if(!r||!ctx.files.has(r.path)||!verb.test(r.method)||typeof r.route!=='string'||
+     !r.route.startsWith('/')||r.route.length>512||/[?#\x00-\x20]/.test(r.route)){
+   limits.add('Some HTTP registrations lack an inspected route or source.')
+   continue
+  }
+  const {path,method,route,line,registerStart,handlerStart}=r
+  const group=JSON.stringify([path,method,route])
+  const id=Number.isSafeInteger(handlerStart)&&positions.get(position(r.handlerPath??path,handlerStart))
+  if(!id||!Number.isSafeInteger(line)||line<1){
+   limits.add('Some HTTP handler locations are unavailable in the syntax inventory.')
+   registrations.set(group,null)
+   continue
+  }
+  const confidence=r.policyOnly||r.confidence==='candidate'?'candidate':'observed'
+  const prior=registrations.get(group)
+  if(prior===null)continue
+  if(!prior)registrations.set(group,{registerStart,item:{id,path,method,route,line,confidence}})
+  else if(prior.item.id!==id||prior.registerStart!==registerStart||prior.item.line!==line){
+   limits.add('Multiple HTTP registrations share a route and method. Review the handler manually.')
+   registrations.set(group,null)
+  }else if(confidence==='candidate')prior.item.confidence=confidence
+ }
+ return [...registrations.values()].filter(Boolean).map(r=>r.item)
+}
+
+export function flowRoles(ctx,nodes,limits,registered=[]){
  const {ts,files}=ctx
  function resolveExpression(n){
   try{return ctx.resolveExpression(n)}
   catch{limits.add('Some component or event bindings could not be resolved.')}
  }
- const defaults=new Set(),mode=new Map(),handlers=new Set()
+ const defaults=new Set(),mode=new Map(),handlers=new Set(registered.map(row=>row.id))
  for(const [path,file] of files){
   mode.set(path,directive(ts,file))
   for(const s of file.statements){

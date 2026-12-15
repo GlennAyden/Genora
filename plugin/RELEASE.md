@@ -1,6 +1,6 @@
 # Genora 4.4.0 · versi kerja
 
-Versi 4.4.0 menambahkan [Full-stack canvas](skills/studio-content/references/Import.md#peta-full-stack) untuk menelusuri komponen, aksi, layanan dan data dalam satu berkas atau lintas modul. Usulan jalur tetap terpisah dari dokumentasi resmi. Tidak diperlukan migrasi.
+Versi 4.4.0 menambahkan [Full-stack canvas](skills/studio-content/references/Import.md#peta-full-stack) untuk menelusuri komponen, aksi, layanan dan data dalam satu berkas atau lintas modul. Pada proyek yang dipetakan, Canvas mengikuti hubungan tindakan dua arah dan membedakan kueri tiap operasi yang memakai handler bersama. Usulan jalur tetap terpisah dari dokumentasi resmi. Tidak diperlukan migrasi.
 
 Versi 4.3.1 memperbaiki bukti dampak perubahan. Memilih operasi atau menemukan URL yang mungkin terkait tidak lagi dianggap sebagai bukti pemanggilan fungsi. Saran pengujian tetap tersedia. Bila pembacaan status Git melewati batas waktu, Genora memeriksa ulang konfigurasi filter dan mencoba sekali lagi. Kegagalan berulang tetap memerlukan tinjauan.
 

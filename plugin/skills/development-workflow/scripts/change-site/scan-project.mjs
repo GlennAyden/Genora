@@ -196,9 +196,9 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
   const flow=flowInspection()
   scan.syntax=syntaxAnalysis(root,files,{priority:syntaxPriority(priority,model,trace.graph),
    resolver:baseResolver,inspect:flow.inspect})
-  scan.backend=backendPaths(scan)
+  scan.backend=backendPaths(scan,flow.extraSteps)
   const paired=contractSources(root,files,model,recordedInventory)
-  scan.contracts=contracts({model:paired.model,scan,owner,context:flow.context,observe:flow.observe})
+  scan.contracts=contracts({model:paired.model,scan,owner,context:flow.context,observe:flow.observe,extraSteps:flow.extraSteps})
   scan.flow=flow.project({model:paired.model,scan,owner})
   if(paired.mappings.length)scan.contracts.sourceMappings=paired.mappings
   for(const reason of paired.limits)if(!scan.contracts.limits.includes(reason))scan.contracts.limits.push(reason)

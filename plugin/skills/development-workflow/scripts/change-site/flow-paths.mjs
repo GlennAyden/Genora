@@ -17,42 +17,70 @@ export function executionPaths(nodes,edges,starts,limits,confidence){
  for(const edge of edges){
   if(edge.kind==='documented'||edge.kind==='reference')continue
   if(!next.has(edge.from))next.set(edge.from,[])
-  next.get(edge.from).push(edge)
+  // A UI trigger starts a new invocation. Rendering a form never runs its
+  // action, nor does the presence of a trigger make the form a leaf.
+  const to=nodes.get(edge.to)
+  if(to&&to.kind!=='event')next.get(edge.from).push(edge)
   if(['dispatch','render','binding'].includes(edge.kind))bound.add(edge.to)
  }
  let remaining=12000,visits=40000
  const capped=()=>out.length>=1200||remaining<=0||visits<=0
- function walk(node,trail,arms,level){
-  if(capped())return
-  visits--
+ // Yield once per visit, including dead ends. A dense cyclic branch must
+ // not spend all the work budget before another operation gets a turn.
+ function* walk(node,trail,arms,level,downstream=next.get(node.id)){
   if(trail.length>=48||trail.includes(node.id)){
    limits.add('Cyclic or deep paths shortened. Inspect the graph for all recorded edges.')
+   yield
    return
   }
   const ids=[...trail,node.id]
-  const downstream=next.get(node.id)||[]
-  // A UI trigger starts a new invocation. Rendering a form never runs its action.
-  if(downstream.length){
+  if(downstream){
+   yield
    for(const e of downstream){
-    if(capped())break
     const to=nodes.get(e.to)
-    if(!to||to.kind==='event')continue
-    walk(to,ids,e.label&&e.kind!=='storage'?[...arms,{at:node.id,arm:e.label}]:arms,confidence(level,e.confidence,to.confidence))
+    yield* walk(to,ids,e.label&&e.kind!=='storage'?[...arms,{at:node.id,arm:e.label}]:arms,confidence(level,e.confidence,to.confidence))
    }
    return
   }
-  if(ids.length<2||node.kind==='component')return
-  if(remaining<ids.length){remaining=0;return}
+  if(ids.length<2||node.kind==='component'){
+   yield
+   return
+  }
   const entity=node.kind==='table'?node:undefined
   const executionPath=ids.map(id=>step(nodes.get(id),entity)).filter(Boolean)
-  remaining-=ids.length
-  out.push({from:ids[0],to:node.id,nodes:ids,confidence:level,...arms.length?{conditions:arms}:{},executionPath})
+  yield {from:ids[0],to:node.id,nodes:ids,confidence:level,...arms.length?{conditions:arms}:{},executionPath}
  }
+ let pending=[]
  for(const id of starts){
-  if(capped())break
   const n=nodes.get(id)
   if(!n||bound.has(id)&&n.kind!=='event')continue
-  walk(n,[],[],n.confidence)
+  // Two operations on the same button deserve independent turns while
+  // retaining the real trigger and edge in both paths.
+  if(n.kind==='event'){
+   for(const e of next.get(id)||[])pending.push(walk(n,[],[],n.confidence,[e]))
+  }else pending.push(walk(n,[],[],n.confidence))
+ }
+ while(pending.length&&!capped()){
+  const share=Math.max(1,Math.min(48,Math.floor(visits/pending.length)))
+  const more=[]
+  for(const cursor of pending){
+   if(capped())break
+   for(let work=0;work<share;work++){
+    const {value,done}=cursor.next()
+    if(done)break
+    visits--
+    if(value){
+     if(value.nodes.length>remaining){remaining=0;break}
+     remaining-=value.nodes.length
+     out.push(value)
+    }
+    if(value||work===share-1){
+     more.push(cursor)
+     break
+    }
+   }
+  }
+  pending=more
  }
  if(capped())limits.add('Execution path budget reached. The canvas retains the individual connections.')
  return out

@@ -5,13 +5,14 @@ import {contractObservations} from './contract-observations.mjs'
 import {syntaxSymbols} from './syntax-symbols.mjs'
 import {syntaxProgram} from './syntax-program.mjs'
 
-function inspect(files){
+function inspect(files,adjust){
  const ctx=syntaxProgram(new Map(Object.entries(files))),nodes=new Map()
  assert.equal(ctx.files.size,Object.keys(files).length,JSON.stringify(ctx.limits))
  const graph=syntaxSymbols({...ctx,onSymbol(row,n){nodes.set(row.id,n)},onResolver(resolve){ctx.resolveExpression=resolve}})
  ctx.ignoredRequests=new WeakSet()
- contractObservations(ctx)
- const flow=syntaxFlow(ctx,graph,nodes)
+ const observations=contractObservations(ctx)
+ adjust?.(observations)
+ const flow=syntaxFlow(ctx,graph,nodes,observations)
  const id=name=>graph.symbols.find(s=>s.name===name)?.id
  const role=name=>flow.roles.find(r=>r.id===id(name))?.role
  assert.doesNotMatch(JSON.stringify(flow),/PRIVATE_|https?:|\"text\"|\"message\"/)
@@ -162,4 +163,51 @@ test('a function that happens to fetch a URL stays one request even when called 
   "export default function Page(){return <button onClick={()=>refresh(2)}/>}"
  ].join('\n')})
  assert.deepEqual(x.requests.map(r=>r.from),[x.id('refresh')])
+})
+
+test('guard aliases and generic wrappers bind the exact anonymous callback without asserting runtime dispatch',()=>{
+ const path='app/api/orders/[id]/route.ts'
+ const flow=inspect({
+  'guard.ts':'export function withApiGuard(callback,opts){return callback}',
+  [path]:[
+   "import {withApiGuard as guard} from '../../../../guard'",
+   "import {db} from '../../../../db'",
+   'export const POST=guard(async req=>db.order.create({data:{id:1}}),{requireAdmin:true}); '+
+   'export const PUT=guard<{id:string}>(async ({params})=>db.order.update({where:{id:params.id}}),{requireAdmin:true})'
+  ].join('\n')
+ })
+ assert.deepEqual(flow.handlers.map(r=>[r.method,r.path,r.line,r.route,r.confidence]),[
+  ['POST',path,3,'/api/orders/:id','candidate'],['PUT',path,3,'/api/orders/:id','candidate']
+ ])
+ assert.notEqual(flow.handlers[0].id,flow.handlers[1].id)
+ assert.deepEqual(flow.handlers.map(r=>flow.queries.find(q=>q.from===r.id)?.operation),['create','update'])
+ assert.ok(flow.handlers.every(r=>flow.roles.some(s=>s.id===r.id&&s.role==='handler')))
+ assert.ok(flow.handlers.every(r=>flow.graph.symbols.some(s=>s.id===r.id&&s.name==='<anonymous>')))
+ assert.doesNotMatch(JSON.stringify(flow.handlers),/requireAdmin|params|registerStart|handlerStart/)
+})
+
+test('a registered imported handler preserves both locations and multiple responses resolve once',()=>{
+ const flow=inspect({
+  'routes.ts':"import {list as show} from './handlers';\nrouter.get('/api/items',show)",
+  'handlers.ts':"export function list(req,res){if(req.invalid)return res.status(400).json({error:true});return res.json({ok:true})}"
+ })
+ assert.deepEqual(flow.handlers,[{id:flow.id('list'),path:'routes.ts',method:'GET',route:'/api/items',line:2,confidence:'observed'}])
+ assert.equal(flow.role('list'),'handler')
+})
+
+test('ambiguous registrations, missing positions and unknown wrappers do not attach to a same-name function',()=>{
+ const duplicate=inspect({'routes.ts':[
+  "router.get('/api/items',(_req,res)=>res.json({ok:true}))",
+  "router.get('/api/items',(_req,res)=>res.json({ok:false}))"
+ ].join('\n')})
+ assert.deepEqual(duplicate.handlers,[])
+ assert.ok(duplicate.limits.some(s=>s.includes('Multiple HTTP registrations')))
+ const path='app/api/items/route.ts'
+ const missing=inspect({[path]:'export function GET(){return Response.json({ok:true})}'},report=>{
+  report.handlers[0].handlerStart++
+ })
+ assert.deepEqual(missing.handlers,[])
+ assert.ok(missing.limits.some(s=>s.includes('handler locations')))
+ const unknown=inspect({[path]:'export const POST=unknownFactory(async()=>fetch("/api/items"))'})
+ assert.deepEqual(unknown.handlers,[])
 })

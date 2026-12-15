@@ -1625,7 +1625,7 @@
       },
       {
         "target": "RELEASE.md",
-        "sha256": "35639de53e7165058cc5c64de073e2e3cb89ec333f8ecaa0d270242919ef9c00"
+        "sha256": "eed810318025c54633bf7eba896468845981229b76e3a49b54f38a77add8b5ca"
       },
       {
         "target": "THIRD-PARTY.md",
@@ -2089,11 +2089,11 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/backend-paths.mjs",
-        "sha256": "50b7cd329e9a72b87215d769e9980ee502d6a074dac9f33d1160050372190325"
+        "sha256": "22a97b83ef00c97d13d7defc2be63f3aa8ce5e2e82bd2a15117d9cd47f4aa6e4"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/backend-paths.test.mjs",
-        "sha256": "832e71fa30cb20b3a35b6b0b56449444840966fb30d5ab86c40fa64782d2d390"
+        "sha256": "6e5fe9c1c43c02bbe6ba5c60d114189420181ab6e7d7eb7e39b21286d4ae3df3"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/book-example.mjs",
@@ -2345,7 +2345,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/contract-checks.mjs",
-        "sha256": "b6fc57661547b26fb5373df7efb24d2e7adfb8a984da4ac058157941ebc48a20"
+        "sha256": "21fa9839519c5b465cfcb39e7fbfa16e41c3c88985e1a3afcde377c26a42eff6"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/contract-http.mjs",
@@ -2389,7 +2389,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/contract-sources.mjs",
-        "sha256": "1712239705f03cd5bfdc6a2344b223020d08d34de91862b8ab12e1be59061da1"
+        "sha256": "08d96d0738f757008ceb7500f93db19b994252eab294183254a06e2b98dbd6ae"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/contract-sources.test.mjs",
@@ -2397,7 +2397,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/contract-storage.mjs",
-        "sha256": "23b08f4f99b790a16cda74d9d29645adef302703865414a2b6a5de01c6b1cb6b"
+        "sha256": "fa9d5ff5109cf035bfc867d8e98ed5066d9ae6f757b0fcff8267a290beaba7a8"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/contract-storage.test.mjs",
@@ -3168,6 +3168,14 @@
         "sha256": "c7437db19b8c7e3196e541948ff4e17e526d0bde01d7b2b4ed8208cf1bc29c31"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/flow-bindings.mjs",
+        "sha256": "7180c162fa1bc05e9dd1dda2fb442ec7ca3a740c69c5098406192020667be4b2"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/flow-bindings.test.mjs",
+        "sha256": "fcbaf63ec0c3e7b111d48f9f7939b7d2e5080b64b9598de1271df5a155863e0e"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/flow-canvas.css",
         "sha256": "010a1a9e975f4d866d0fafb1060a5f6edab1e06c96be53be3a52a98963e22f96"
       },
@@ -3188,8 +3196,20 @@
         "sha256": "b6470cd04fa7cf8acf3f0e762b34fac80bb1f9e20af23ff9e664dc64cbaac305"
       },
       {
+        "target": "skills/development-workflow/scripts/change-site/flow-operation.mjs",
+        "sha256": "d02a10e8621d268b44e6ef7ebc87de597c2acf7ba5c6d3e98cec0f6bbda27e57"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/flow-operation.test.mjs",
+        "sha256": "f6f91f77545c68808e85f73273c18edf143b69503aadf8adac085bb799a1df73"
+      },
+      {
         "target": "skills/development-workflow/scripts/change-site/flow-paths.mjs",
-        "sha256": "0472bd127eaca7c9d24b39a3ed771e2e8225097eb23e74e502d9c38a5d514728"
+        "sha256": "292734830e509a7ad6a84c5c20e4e0d37b65f55ba31e14a6089b68c75487e4d7"
+      },
+      {
+        "target": "skills/development-workflow/scripts/change-site/flow-paths.test.mjs",
+        "sha256": "ae3dbc0c51f6bdb08e84ca910376268c6a97ee095db851f2f70b145f562d46e5"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/flow-standalone.jsx",
@@ -4245,7 +4265,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/scan-operations.mjs",
-        "sha256": "1b744552a0be1d91c3811ef104d38d3cc56e3203022ee62ec0a27ca55ee408c0"
+        "sha256": "907c6cccecf9cb4238723c439554b87f5a0c660c013d4c14fbb2ce04491b18bf"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/scan-profile.mjs",
@@ -4257,7 +4277,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/scan-project.mjs",
-        "sha256": "58bf38868e87fe8ea8cd8cf290855ea39525b844267bdb56288b2bc51efe48d6"
+        "sha256": "6b72c9ec4646bd3b4d16bc7fb554b072f996ee257112e2aff721a5deac8de725"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/scan-regression.mjs",
@@ -4485,7 +4505,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/source-flow.mjs",
-        "sha256": "cf37f3b277b81df9a7e46bc1a71ba0e8df8e4a2fae53fbad4fdd4dfd6d31beb4"
+        "sha256": "10c90f074f82ae3c4c2622527479d6fd54487dfc0b90957e3fa512c7cdaf5e9c"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/source-flow.test.mjs",
@@ -4629,7 +4649,7 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/syntax-flow-events.mjs",
-        "sha256": "336010a7979014169529274ae5d5e1951848c947cd8e0c098a44f4499545b5c6"
+        "sha256": "f3e64cde965760c91cc9bfb1c83bcf97099cc2bde463f06cec4aab6097bed2a3"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/syntax-flow-storage.mjs",
@@ -4637,11 +4657,11 @@
       },
       {
         "target": "skills/development-workflow/scripts/change-site/syntax-flow.mjs",
-        "sha256": "4d07ab99ffa161e46b9235950b563e60869c0822179b810442b6e10619a2cd8f"
+        "sha256": "70cdd958456895f133bbec2498ee542701a346876c8f0aaaf8ac942994aff7af"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/syntax-flow.test.mjs",
-        "sha256": "5c3a7d43b68cab83f2681bc5d3229b50a4a544662b3481b6d3fbbe07b0916fcf"
+        "sha256": "2ac9fb6dd4a7aa1e475baa75036d895651b12f33c592307efefeb0b487b5fe6f"
       },
       {
         "target": "skills/development-workflow/scripts/change-site/syntax-program.mjs",
@@ -4917,7 +4937,7 @@
       },
       {
         "target": "skills/studio-content/references/Import.md",
-        "sha256": "78e07d366695e3b77f809e924c940bd41e94206099a662202be454c28a6cc06d"
+        "sha256": "868e0627973ba9c8f1d2ec4fafb0b8fd9745be032b234bfc68a8710d65198fb2"
       },
       {
         "target": "skills/studio-content/references/Model.md",

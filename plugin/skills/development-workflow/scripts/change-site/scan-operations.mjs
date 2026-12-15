@@ -5,39 +5,57 @@ function add(map,key,values){
  if(!map.has(key))map.set(key,new Set())
  for(const value of values||[])if(value)map.get(key).add(value)
 }
+
+// Feature matching gives a direct ID priority. The canvas also needs
+// every recorded consumer of that action, including secondary services.
+export function operationReferences(ops){
+ const byId=new Map(),reverse=new Map(),duplicates=new Set()
+ for(const e of ops){
+  if(byId.has(e.id))duplicates.add(e.id)
+  byId.set(e.id,e)
+  if(Array.isArray(e.actionIds))for(const id of e.actionIds)if(id)add(reverse,id,[e])
+ }
+ return (action,{includeReverse=false}={})=>{
+  const raw=typeof action.api==='string'?action.api.trim():''
+  const refs=[...raw.matchAll(/(?:^|[\s,;])(?:(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+)?(\/(?!\/)[^\s,;]+)/gi)]
+   .map(([,verb,path])=>({path:routeKey(path),method:(verb||(typeof action.method==='string'?action.method:'')).toUpperCase()}))
+  const direct=action.endpointId,identified=direct?[byId.get(direct)]:[]
+  if(!direct||includeReverse)for(const endpoint of reverse.get(action.id)||[])
+   if(!direct||endpoint.id!==direct)identified.push(endpoint)
+  const links=identified.map(endpoint=>{
+   // A partial label is not a complete list. Flag direct contradictions
+   // and wrong methods on matching paths without discarding other links.
+   const id=endpoint?.id||direct
+   const relevant=refs.filter(r=>!endpoint?.path||r.path===routeKey(endpoint.path))
+   const wrongVerb=relevant.length&&typeof endpoint?.method==='string'&&endpoint.method&&
+    relevant.every(r=>r.method&&r.method!==endpoint.method.toUpperCase())
+   const conflict=!endpoint||includeReverse&&duplicates.has(id)||!!wrongVerb||!!(direct&&direct===id&&refs.length&&!relevant.length)
+   return {id,conflict}
+  })
+  return {refs,links}
+ }
+}
 export function operationLinks(ops,product){
  const byId=new Map(),byMethod=new Map(),paths=new Map(),registered=new Map()
  const methodKey=(owner,method,path)=>JSON.stringify([owner,typeof method==='string'?method.toUpperCase():null,routeKey(path)])
  const pathKey=(owner,path)=>JSON.stringify([owner,routeKey(path)])
  const conflicts=[]
- const reverse=new Map()
- for(const e of ops)for(const id of e.actionIds||[])add(reverse,id,[e])
+ const resolve=operationReferences(ops)
  for(const e of ops)if(e.path&&e.method)add(registered,methodKey(product(e),e.method,e.path),[e.id])
  function observe(screen,ids){
   const owner=product(screen)
   for(const action of [...screen.actions||[],...screen.operations||[]]){
-   const raw=typeof action.api==='string'?action.api.trim():''
-   const refs=[...raw.matchAll(/(?:^|[\s,;])(?:(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+)?(\/(?!\/)[^\s,;]+)/gi)]
-    .map(([,verb,path])=>({path:routeKey(path),method:(verb||(typeof action.method==='string'?action.method:'')).toUpperCase()}))
-   const identified=action.endpointId?[opsById.get(action.endpointId)]:[...reverse.get(action.id)||[]]
-   for(const endpoint of identified){
-    // One interaction may use several services. A partial label is not a
-    // complete list. Flag only direct contradictions of an explicit link.
-    const relevant=refs.filter(r=>!endpoint?.path||r.path===routeKey(endpoint.path))
-    const wrongVerb=relevant.length&&endpoint?.method&&relevant.every(r=>r.method&&r.method!==endpoint.method.toUpperCase())
-    if(!endpoint||wrongVerb||action.endpointId&&refs.length&&!relevant.length){
-     conflicts.push({screenId:screen.id,actionId:action.id,endpointId:endpoint?.id||action.endpointId})
-     continue
-    }
-    add(byId,endpoint.id,ids)
+   const {refs,links}=resolve(action)
+   for(const {id,conflict} of links){
+    if(conflict)conflicts.push({screenId:screen.id,actionId:action.id,endpointId:id})
+    else add(byId,id,ids)
    }
    for(const {path,method} of refs){
     add(paths,pathKey(owner,path),[method])
-    if(method&&!identified.length)add(byMethod,methodKey(owner,method,path),ids)
+    if(method&&!links.length)add(byMethod,methodKey(owner,method,path),ids)
    }
   }
  }
- const opsById=new Map(ops.map(e=>[e.id,e]))
  function match(e,near,scoped){
   if(e.featureIds?.length)return {featureIds:e.featureIds,basis:'recorded'}
   const explicit=new Set(byId.get(e.id))

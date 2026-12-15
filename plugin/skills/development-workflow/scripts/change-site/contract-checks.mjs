@@ -7,11 +7,14 @@ import {httpContracts} from './contract-http.mjs'
 import {policyContracts} from './contract-policies.mjs'
 import {storageContracts} from './contract-storage.mjs'
 import {contractObservations} from './contract-observations.mjs'
+import {traceProject} from './scan-trace.mjs'
+import {createResolver} from './scan-dependencies.mjs'
+import {backendPaths} from './backend-paths.mjs'
 import {flowInspection} from './source-flow.mjs'
 
 // Static cross-checks only. Evidence stays attached to its original source,
 // and contradictory declarations stay distinct from incomplete observation.
-export function contracts({model,scan,owner=()=>'.',context,observe,scope='selected inventory'}){
+export function contracts({model,scan,owner=()=>'.',context,observe,extraSteps,scope='selected inventory'}){
  const findings=[],seen=new Set(),limits=new Set()
  const limit=message=>limits.add(message)
  let omitted=0
@@ -37,7 +40,7 @@ export function contracts({model,scan,owner=()=>'.',context,observe,scope='selec
  const candidateShapes=unique(successful.filter(r=>r.confidence==='candidate'))
  if(candidateShapes)limit('Returned helper shapes are static candidates. Verify the final response from the registered route.')
  if(linkedOperations>successShapes)limit('Some linked handlers only expose a registration, an error branch or an unresolved success shape.')
- const storage=storageContracts(input)
+ const storage=storageContracts({...input,extraSteps})
  const policy=policyContracts(input)
  const conflicts=findings.filter(x=>x.level==='conflict').length
  const measured=observations.requests.length+observations.handlers.length+observations.environment.length+
@@ -55,9 +58,25 @@ export function mappedAnalysis(model,inv){
  const root=dirname(inv.root)
  const paths=inv.entries.filter(x=>x.type==='code'&&sourceAllowed(x.source,'checkpoint')).map(x=>x.source)
  const scope=scanScope(paths,model,['all'])
+ // Restrict the resolver to the sources already registered in this room.
+ // A pinned checkout may have a revision directory in front of src/.
+ const owner=path=>{
+  const product=scope.owner(path)
+  const pin=/^([^/]+-[a-f0-9]{7,40})\/(?:src|prisma)\//i.exec(path)
+  return product==='.'&&pin?pin[1]:product
+ }
+ const resolver=createResolver(root,paths,{...scope,owner})
  const flow=flowInspection()
- const syntax=syntaxAnalysis(root,paths,{inspect:flow.inspect})
+ const syntax=syntaxAnalysis(root,paths,{resolver,inspect:flow.inspect})
  const scan={syntax,mappedArchitecture:inv.architecture,database:discoverDatabase(root,paths,scope.owner),backend:{operations:[],limits:[]}}
  const result=contracts({model,scan,owner:scope.owner,context:flow.context,observe:flow.observe,scope:'mapped sources only'})
+ // Additional static paths are display evidence only. The existing
+ // contract checks and project gates retain their own comparison scope.
+ if(model.endpoints?.length&&paths.length){
+  const trace=traceProject(root,scope,resolver,model,[],[],[],[])
+  scan.callGraph=trace.graph
+  scan.backend=backendPaths(scan,flow.extraSteps)
+ }
+ scan.contracts=result
  return {contracts:result,syntax,flow:flow.project({model,scan,owner:scope.owner})}
 }

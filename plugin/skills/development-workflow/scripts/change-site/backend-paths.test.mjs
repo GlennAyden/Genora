@@ -64,3 +64,43 @@ test('bounded cycle and long paths report truncation, even for highly connected 
  assert.equal(results.operations[0].steps.length,80)
  assert.ok(results.operations[0].limits.length)
 })
+
+test('a saturated operation keeps direct queries and complete service paths only for its active selector',()=>{
+ const bridge='lib/update.ts#prepare',helper='lib/update.ts#format'
+ const calls=Array.from({length:94},(_,i)=>({to:helper,line:10+i}))
+ calls.push({to:child,line:111},{to:bridge,line:112})
+ const handler={...root,calls,data:[{entity:'product',operation:'findUnique',line:115},
+  {entity:'product',operation:'delete',line:116}]}
+ const operation={...entry,reachable:[head,helper,bridge,child,other],
+  effects:[{from:head,data:[0]},{from:child,data:[1],conditionalData:[1]},{from:other,data:[0]}],
+  excluded:[{from:head,to:child,line:111}]}
+ const scan={callGraph:{entries:[operation],functions:[handler,fn,erase,
+  {path:'lib/update.ts',symbol:'format',calls:[{to:head,line:30}]},
+  {path:'lib/update.ts',symbol:'prepare',calls:[{to:child,line:31}]}]}}
+ const row=backendPaths(scan).operations[0]
+ assert.deepEqual(row,backendPaths(scan).operations[0])
+ assert.equal(row.steps.length,80)
+ assert.ok(row.limits.includes('Operation step limit reached.'))
+ assert.deepEqual(row.steps.slice(0,3).map(s=>s.kind),['request','middleware','handler'])
+ assert.deepEqual(row.steps.filter(s=>s.kind==='query').map(s=>[s.label,s.from,s.to]),[
+  ['product.findUnique','product',head],['Conditional order.update',child,'order']])
+ assert.deepEqual(row.steps.filter(s=>s.kind==='service'&&s.to!==helper).map(s=>[s.from,s.to]),
+  [[head,bridge],[bridge,child]])
+})
+
+test('adding evidence to the canvas does not displace error branches in an existing mixed summary',()=>{
+ const handler={...root,calls:[{to:child,line:4}],data:[{operation:'count',entity:'order',line:5}],
+  rules:[{kind:'throw',line:7,status:400},{kind:'early return',line:10}]}
+ const data=Array.from({length:90},(_,i)=>({operation:'count',entity:'order',line:12+i}))
+ const op={...entry,reachable:[head,child],effects:[{from:head,rules:[0,1],data:[0]},{from:child,data:data.map((_,i)=>i)}]}
+ const scan={callGraph:{entries:[op],functions:[handler,{...fn,calls:[],data}]}}
+ const extra=new Map(),report=backendPaths(scan,extra)
+ assert.deepEqual(report,backendPaths(scan))
+ const {steps}=report.operations[0]
+ assert.equal(steps.length,80)
+ assert.ok(steps.some(s=>s.kind==='error'&&s.label.includes('400')))
+ assert.ok(steps.some(s=>s.kind==='response'))
+ const all=[...steps,...extra.get(op.id)]
+ assert.equal(all.filter(s=>s.kind==='query').length,91)
+ assert.equal(new Set(all.map(s=>JSON.stringify(s))).size,all.length)
+})

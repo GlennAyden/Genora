@@ -1,5 +1,5 @@
 import {explicitOutcome} from './syntax-behavior.mjs'
-import {flowRoles} from './syntax-flow-events.mjs'
+import {flowRoles,registeredHandlers} from './syntax-flow-events.mjs'
 import {storageObserver} from './syntax-flow-storage.mjs'
 
 const activity=new Set(['function','arrow','method','constructor'])
@@ -8,13 +8,16 @@ const key=(from,line,column)=>from+':'+line+':'+column
 // Reuse the program, symbols and lexical resolver from syntaxSymbols.
 // Keep declarations and expressions in memory. Emit bounded locations,
 // typed control-flow hints and symbol IDs only.
-export function syntaxFlow(ctx,graph,nodes){
+export function syntaxFlow(ctx,graph,nodes,observations){
  const {ts,checker}=ctx,K=ts.SyntaxKind
  const limits=new Set(),roles=[],events=[],queries=[],branches=[],conditions=[],requests=[],callbacks=[]
- const result=()=>({roles,events,queries,branches,conditions,requests,callbacks,limits:[...limits]})
+ let handlers=[]
+ const result=()=>({roles,events,queries,branches,conditions,requests,callbacks,handlers,limits:[...limits]})
  if(!nodes?.size)return result()
  if(!ctx.resolveExpression){limits.add('No lexical resolver available for UI events.');return result()}
- const {role,event}=flowRoles(ctx,nodes,limits)
+ const active=graph.symbols.filter(s=>activity.has(s.kind)&&!s.declarationOnly&&nodes.get(s.id)?.body)
+ handlers=registeredHandlers(ctx,active,nodes,observations,limits)
+ const {role,event}=flowRoles(ctx,nodes,limits,handlers)
  const query=storageObserver(ctx,limits),rendering=new Set()
  const clientOwners=new Set(),potential=new Map()
  const byNode=new WeakMap([...nodes].map(([id,node])=>[node,id]))
@@ -179,7 +182,6 @@ export function syntaxFlow(ctx,graph,nodes){
   }
   visit(node.body,[],0,ts.isArrowFunction(node)&&!ts.isBlock(node.body))
  }
- const active=graph.symbols.filter(s=>activity.has(s.kind)&&!s.declarationOnly&&nodes.get(s.id)?.body)
  for(const s of active){
   if(budget<0)break
   try{inspect(s,nodes.get(s.id))}

@@ -1,4 +1,5 @@
 import {sourceAllowed} from './source-policy.mjs'
+import {maxExtraSteps} from './backend-paths.mjs'
 
 const id=x=>typeof x==='string'&&/^[\w-]{1,160}$/.test(x)
 const identifier=x=>typeof x==='string'&&/^[a-z_][a-z0-9_$]{0,95}$/i.test(x)
@@ -38,7 +39,7 @@ function mismatch(a,b){
   .some(pair=>pair.includes(a)&&pair.includes(b))
 }
 
-export function storageContracts({model={},scan={},owner=()=>'.',emit,limit}){
+export function storageContracts({model={},scan={},owner=()=>'.',emit,limit,extraSteps}){
  const db=scan.database||{},links=[],tables=new Map(),byName=new Map(),docs=new Map(),entities=new Map()
  const recorded=[],byOperation=new Map(),sqlSteps=new Map(),covered=new Set(),fieldMaps=new Map(),origins=new Map()
  let remaining=80000
@@ -192,9 +193,16 @@ export function storageContracts({model={},scan={},owner=()=>'.',emit,limit}){
    confidence:!q.conditional&&exact&&crud(q.action)&&(!backendId||orm(declaration))?'observed':'candidate'})
  }
  for(const statement of bounded(db.statements,4096))query(statement)
- for(const op of bounded(scan.backend?.operations,2000)){
+ const operations=bounded(scan.backend?.operations,2000)
+ for(const op of operations){
   if(!id(op.id))continue
   for(const step of bounded(op.steps,80))if(step.kind==='query')query(step,op.id)
+ }
+ // Keep the existing summary checks first. The additional evidence is
+ // already scoped to this operation, deduplicated and bounded by the walker.
+ if(extraSteps?.size)for(const op of operations){
+  if(!id(op.id))continue
+  for(const step of bounded(extraSteps.get(op.id),maxExtraSteps))if(step.kind==='query')query(step,op.id)
  }
  for(const step of recorded)if(!covered.has(step)){
   link({...step,columns:[],confidence:'recorded'})
