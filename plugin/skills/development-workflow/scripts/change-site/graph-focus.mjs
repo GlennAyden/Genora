@@ -6,7 +6,7 @@ export function neighbourhood(edges,active,hierarchy=false){
   if(!incoming&&!outgoing)continue
   const peer=outgoing?edge.target:edge.source
   near.add(peer)
-  const direction=incoming&&outgoing?'Loop':hierarchy?(incoming?'Parent':'Child'):(incoming?'Incoming':'Outgoing')
+  const direction=incoming&&outgoing?'Loop':hierarchy&&edge.data?.hierarchy!==false?(incoming?'Parent':'Child'):(incoming?'Incoming':'Outgoing')
   const actions=edge.data?.actions||[]
   if(!actions.length)connections.push({id:edge.id,peer,direction,label:edge.label})
   else actions.forEach((action,i)=>connections.push({id:edge.id+'-'+i,peer,direction,label:action.label,action:outgoing?action:undefined}))

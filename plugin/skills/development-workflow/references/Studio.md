@@ -1,8 +1,8 @@
-# Genora Studio 4.1.0 · panduan proyek
+# Genora Studio 4.2.0 · panduan proyek
 
 Baru menggunakan Studio? Mulai dari [tugas pertama](FirstSteps.md).
 
-## Delivery · 4.1.0
+## Delivery · 4.2.0
 
 Buka Delivery untuk progres dan hambatan. Di `?view=Tasks`, Board mengelompokkan status, Roadmap mengikuti urutan milestone di sumber, dan List membandingkan kolom. Progres milestone mencakup seluruh tugas dalam lingkup proyek atau fitur aktif, sedangkan jumlah yang ditampilkan mengikuti filter. Hitungan selesai memakai Done di luar Cancelled. Jangan mengasumsikan penyelesaian langkah tanpa status atau menyimpulkan alasan hambatan dari prasyarat.
 
@@ -111,7 +111,7 @@ Baca Product dan domain terdampak saja. Cocokkan alur dan kelayakan, sepakati ko
 
 ## Menjalankan Studio
 
-Gunakan Node.js 22.12 atau lebih baru. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Ikuti [panduan instalasi](Installation.md) untuk penyiapan lewat npm atau kit luring. Runtime dan hasil statis terpisah di ~/.genora/4.1.0. Gunakan Ctrl+C untuk menghentikan server terminal.
+Gunakan Node.js 22.12 atau lebih baru. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Ikuti [panduan instalasi](Installation.md) untuk penyiapan lewat npm atau kit luring. Runtime dan hasil statis terpisah di ~/.genora/4.2.0. Gunakan Ctrl+C untuk menghentikan server terminal.
 
 ```powershell
 node open.mjs C:/proyek/.room --read-only --port 0
@@ -176,7 +176,7 @@ Scan hanya mencari kandidat rute file umum dan path literal. Tinjau kode, guard,
 
 Ikuti [Rules 05](<Rules/05 - Desain Visual dan Audit UI.md>) untuk pemetaan, eksplorasi dan revisi. Gunakan [pemilihan desain](../../studio-content/references/Selection.md) untuk identitas aset, pilihan visual, pendaftaran dan persetujuan prototipe kode, serah terima serta pembandingan visual. Tambahkan `--read-only` pada server untuk audit. Ekspor statik tidak dapat menyimpan persetujuan.
 
-## Navigasi Studio 4.1.0
+## Navigasi Studio 4.2.0
 
 Antarmuka, nama menu, kontrol dan parameter `view` yang diterbitkan memakai bahasa Inggris. Tautan lama tetap terbaca. Gunakan `?view=Explore`, `?view=FeaturePassport&feature=FEAT-001` atau `?view=Changes&change=CHG-001&section=validation` sesuai tujuan. `Validation` adalah domain, sedangkan `Testing` membuka detail pengujian. Pertahankan bahasa sumber untuk judul, isi Markdown, istilah proyek, identitas layar, keputusan, bukti dan penanda bagian dokumen. Jangan menerjemahkan data tersimpan untuk mengikuti bahasa menu.
 
@@ -197,7 +197,7 @@ Gunakan stage di INDEX.md dan lastValidation di validation.md. Overview menampil
 
 Buka Explore → Utilities → Token usage. Sources menautkan dokumen berdasarkan ID dan menghitung persentase dari seluruh hasil filter sebelum paginasi. Tasks membandingkan riwayat estimasi per tugas dengan pemakaian aktual yang diimpor. Ikuti [protokol konteks](Context.md) untuk memilih sumber, menyimpan pengukuran dan membaca batas telemetri. Pada Validasi, jika perubahan PNG terlokalisasi, gunakan tautan potongan area aktual dan cek acuan lengkap bila diperlukan.
 
-## Sinkronisasi lokal 4.1.0
+## Sinkronisasi lokal 4.2.0
 
 Jalankan node open.mjs "<proyek>/.room" sekali. Pertahankan server selama peninjauan. Setelah simpan, node:fs memantau perubahan, menunggu 220 ms, membangun salinan baru dan mengganti hasil hanya jika valid. Tab aktif memeriksa revisi lokal tiap 800 ms, tab latar tiap 3 detik atau saat kembali aktif. Waktu total bergantung ukuran proyek dan komputer. Tidak ada inferensi AI. Instalasi awal dependensi melalui npm dapat memerlukan jaringan. Ekspor statis build.mjs tidak memantau sumber.
 
@@ -215,7 +215,7 @@ Markdown biasa memperbarui dokumen, pencarian, indeks dan estimasi penggunaan. U
 
 Kanvas memakai ID, parent, actions, label, status dan views yang ditulis eksplisit. Jangan simpulkan hubungan dari prosa. Kesalahan JSON, dua sumber layar aktif atau target hilang menahan pratinjau terakhir. Perbaiki dan simpan ulang. Periksa log terminal. Saat memuat ulang, halaman aktif dipertahankan jika masih ada, kontrol sementara dapat kembali ke nilai awal. Periksa revisi sumber dan aset pada checklist serta draf sebelum memakai kembali bukti. Ekspor draf penting sebelum mengubah sumber.
 
-## Pedoman dan serah terima 4.1.0
+## Pedoman dan serah terima 4.2.0
 Setiap domain memiliki Pedoman implementasi yang dibuka per topik. Buka Engineering → Integration untuk melihat jejak tindakan serta kebutuhan database, kualitas, deployment dan operasi. Gunakan [kontrak fitur](Handoff.md). Data terisi bukan pengesahan. Lihat [daftar pedoman](Guidelines.md).
 
 ## Indeks saat pratinjau

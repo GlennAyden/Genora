@@ -209,11 +209,14 @@ export function screenEvidence(m){
     run.evidenceIds.every(id=>m.content.evidenceState?.[id]==='Valid'))passed.add(targets.get(row.caseId))
  }
  const code=new Set((m.evidence||[]).filter(e=>e.kind==='source'&&valid(m,e)).map(e=>e.targetId))
- const totals={screens:screens.length,code:0,design:0,prototype:0,implemented:0,runtime:0,visual:0}
+ const totals={screens:screens.length,sourceMapped:0,code:0,design:0,prototype:0,implemented:0,runtime:0,visual:0}
  for(const s of screens){
   const stage=phase(m,s)
   const recorded=!m.schemaVersion&&s.evidence&&/\.(?:[cm]?[jt]sx?|vue|svelte|html?|dart|kt|swift|cs|py|rs)(?:#|:|$)/i.test(s.source||'')
-  if(s.status==='Done'&&(recorded||code.has(s.id)))totals.code++
+  if(recorded||code.has(s.id)){
+   totals.sourceMapped++
+   if(s.status==='Done')totals.code++
+  }
   if(stages.indexOf(stage)>=stages.indexOf('Approved'))totals.design++
   if(prototypeApproved(s))totals.prototype++
   if(stage==='Implemented'||stage==='Verified')totals.implemented++

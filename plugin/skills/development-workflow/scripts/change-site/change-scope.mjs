@@ -33,9 +33,13 @@ export function changeScope(m,inv,ids=[]){
  const tasks=[...roots].some(id=>type(id)==='tasks')
  const sharedService=[...roots].some(k=>type(k)==='services')
  const features=new Set([...roots].filter(id=>type(id)==='features'))
+ const steps=new Set([...roots].filter(id=>type(id)==='flows').flatMap(id=>nodes.get(id).item.actionIds))
  const focus=new Set(roots),context=new Set()
  for(const id of focus){
   for(const {from,field} of incoming.get(id)||[]){
+   // Reviewing one flow does not change a shared step in every other flow.
+   // Selecting the step itself still reaches all its consumers.
+   if(field==='actionIds'&&type(from)==='flows'&&steps.has(id)&&!roots.has(id)&&!roots.has(nodes.get(id).parent))continue
    if(type(from)==='implementations'&&type(id)!=='features'&&!roots.has(id)&&!roots.has(from)&&!features.size&&!sharedService)continue
    if(field==='taskIds'){context.add(from);continue}
    if(field==='evidenceIds'&&roots.has(id)){context.add(from);continue}

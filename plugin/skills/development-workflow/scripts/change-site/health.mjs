@@ -46,11 +46,11 @@ export function health(m,inv){
   ...t.matrix.filter(x=>x.required).map(x=>({...row(x.featureId,x.kind+' · '+statusLabel(x.status),x.status==='Lulus'?'verified':x.status==='Gagal'?'issue':'review'),caseIds:x.caseIds,kind:x.kind})),
   ...c.findings.filter(f=>f.state==='Open').map(f=>row(f.id,f.name,'issue')),
   ...c.staleEvidence.map(id=>row(id,'Update the evidence')),
-  ...(!t.matrix.some(x=>x.required)?[row(null,'No test requirements mapped','unknown')]:[])])
+  ...(!t.matrix.some(x=>x.required)?[row(null,'No required test types specified','unknown')]:[])])
  group('Documentation','Documents checked · '+(inv.docs?.length||0)+' · content, local Markdown links, and docId revisions',[
   ...docReview(inv,delta),...c.features.filter(f=>!f.docId&&!f.documentation).map(f=>row(f.id,'Missing feature documentation reference','unknown'))])
  group('Architecture',a?'Files checked · '+a.importsChecked+' · Skipped · '+a.skipped.length+' · Unresolved non-relative imports · '+a.nonRelative:'Scope not defined',
- a?[...a.issues.filter(x=>x.kind!=='regression').map(x=>row(x.targetId,diagnostic(x.message),'issue')),...a.skipped.map(x=>row(null,diagnostic(String(x)),'unknown'))]:[row(null,'No inspection profile','unknown')])
+ a?[...(a.importsChecked===0?[row(null,'No source files inspected','unknown')]:[]),...a.issues.filter(x=>x.kind!=='regression').map(x=>row(x.targetId,diagnostic(x.message),'issue')),...a.skipped.map(x=>row(null,diagnostic(String(x)),'unknown'))]:[row(null,'No inspection profile','unknown')])
  const consistency=[]
  for(const s of m.screens){
   if(s.prototypeState==='stale')consistency.push(row(s.id,'Prototype revision differs from the baseline','issue'))

@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {semantics,compare,docReview} from './health.mjs'
+import {semantics,compare,docReview,health} from './health.mjs'
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
@@ -18,4 +18,17 @@ test('doctor compares public fields and distinguishes a stale document candidate
   assert.equal(rows.length,2)
   assert.ok(rows.every(r=>r.level==='review'))
  }finally{rmSync(root,{recursive:true})}
+})
+test('health separates planned cases without mandatory types from missing architecture inspection',()=>{
+ const content={
+  architecture:{importsChecked:0,skipped:[],issues:[],nonRelative:0},
+  testing:{caseInfo:{'TC-A':{}},matrix:[]},registry:{delta:{changed:[]},issues:[],entries:[]},
+  warnings:[],findings:[],features:[],staleEvidence:[],memory:{conflicts:[]},technical:[]
+ }
+ const group=name=>health({screens:[],content},{}).groups.find(g=>g.name===name)
+ assert.match(group('Testing').scope,/Mapped tests · 1/)
+ assert.equal(group('Testing').items[0].message,'No required test types specified')
+ assert.equal(group('Architecture').items[0].level,'unknown')
+ content.architecture.importsChecked=1
+ assert.deepEqual(group('Architecture').items,[])
 })

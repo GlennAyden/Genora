@@ -165,6 +165,7 @@ function Files({files,cases,onPick,limits,reports,g,discovery,runs}){
   <summary>Test file inventory · {unavailable&&!visible.length?status:[visible.length,status].filter(x=>x!=='').join(' · ')}</summary>
   <p className="tc-muted">{visible.length>0&&<>{visible.length} files · {unmapped} unmapped · </>}{cases.size} registered cases · {runs} recorded runs</p>
   {!g&&discovery?.declarations!=null&&<p>Estimated node:test declarations · {discovery.declarations} across {discovery.inspected} files. Static count only. Dynamic or aliased tests may be missed.</p>}
+  {!g&&discovery?.scriptTests?.inspected>0&&<p>JS/TS sample · {discovery.scriptTests.declarations} declaration patterns in {discovery.scriptTests.inspected} files, including {discovery.scriptTests.parameterized} parameterized templates. {discovery.scriptTests.staticRows} literal rows · {discovery.scriptTests.dynamicTables} tables of unknown size. Static signals may overlap node:test. No execution inferred.</p>}
   {!g&&!!discovery?.skipped&&<p>{discovery.skipped} files skipped during declaration counting due to read or size limits.</p>}
   {discovery?.canOptIn&&<p>Open Studio with <code>--discover-tests</code> to {unavailable?'scan this legacy project and ':''}estimate node:test declarations without running tests.</p>}
   {!g&&reports.filter(x=>x.tool==='jest').map((r,i)=><div key={i} className="tc-item">

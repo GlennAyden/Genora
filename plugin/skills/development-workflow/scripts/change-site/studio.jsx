@@ -35,18 +35,34 @@ const roles=unique([...m.screens.flatMap(a=>a.roles||[]),...(m.flows||[]).map(f=
 
 const flowModes=['User flow','Wireflow','Prototipe']
 
-function Details({a,links,mode,v,d,s}){
+function Details({a,links,mode,v,d,s,collapsed,toggle}){
+ const player=mode==='Prototipe'
  return <aside id="xp-inspector" tabIndex={-1} aria-label="Screen details">
-  {mode==='Prototipe'&&<button className="pp-return" onClick={()=>document.getElementById('xp-details-button')?.focus()}>↑ Back to player</button>}
-  <small>{a.id} / {statusLabel(a.status||'Perlu definisi')}</small>
-  {mode==='Prototipe'?<>
+  {player?<><button className="pp-return" onClick={()=>document.getElementById('xp-details-button')?.focus()}>↑ Back to player</button>
+   <small>{a.id} / {statusLabel(a.status||'Perlu definisi')}</small>
    <h2>Screen details</h2>
    {a.goal&&<p>{a.goal}</p>}
    <small>{[...a.roles||[],d,s,v.orientation,v.theme].filter(Boolean).join(' · ')}</small>
-   {a.route&&<p><code>{a.route}</code></p>}
-  </>:<><h2>{a.name}</h2><code>{a.route}</code><p>{a.goal}</p><small>{a.roles?.join(' · ')}</small></>}
-  {mode!=='Prototipe'&&<><hr/><h3>Actions</h3>{links||<p>No actions mapped.</p>}</>}<hr/>
-  <ScreenLinks {...{m,a,v,mode,device:d,state:s}}/>
+   {a.route&&<p><code>{a.route}</code></p>}<hr/>
+   <ScreenLinks {...{m,a,v,mode,device:d,state:s}}/>
+  </>:<>
+   <button type="button" className="xp-fold" aria-expanded={!collapsed} aria-controls="xp-inspector-content"
+    aria-label={(collapsed?'Expand':'Collapse')+' screen details'} title={collapsed?'Expand screen details':'Collapse screen details'} onClick={()=>toggle(!collapsed)}>
+    <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+     <rect x="2" y="3" width="16" height="14" rx="2.5"/><path d="M13 3v14"/><path d={collapsed?'M9 7l-3 3 3 3':'M6 7l3 3-3 3'}/>
+    </svg>
+    <span>{collapsed?'Details':'Screen details'}</span>
+   </button>
+   <div id="xp-inspector-content" hidden={collapsed}>
+    <div className="xp-identity">
+     <small>{a.id} · {statusLabel(a.status||'Perlu definisi')}</small>
+     <h2 tabIndex={-1}>{a.name}</h2>{a.route&&<code>{a.route}</code>}
+     {a.goal&&<p>{a.goal}</p>}{!!a.roles?.length&&<small>{a.roles.join(' · ')}</small>}
+    </div>
+    <details open><summary>Actions</summary>{links||<p>No actions mapped.</p>}</details>
+    <ScreenLinks {...{m,a,v,mode,device:d,state:s}} foldable/>
+   </div>
+  </>}
  </aside>
 }
 const readSelection=()=>canvasSelection(m,readScreen(location.search),new URLSearchParams(location.search),roles)
@@ -55,11 +71,33 @@ function App(){
  const page=usePage(m),{mode,go}=page
  const loading=useDetails(mode)
  const requestedView=new URLSearchParams(location.search).get('view')
- const {workspace,back}=useExperienceNavigation(mode,m)
+ const {workspace,back}=useExperienceNavigation(mode,m,!!loading)
  useWorkspaceHistory(mode,workspace,!!loading)
  const [steps,saveSteps]=useState(()=>history.state?.prototypeSteps||[])
  const [expanded,expand]=useState(false)
  const graph=graphModes.includes(mode)
+ const panelKey='genora-inspector:'+JSON.stringify([m.id||m.title,location.pathname])
+ const [collapsed,collapse]=useState(()=>{
+  try{return sessionStorage.getItem(panelKey)==='closed'}catch{return false}
+ })
+ function toggle(value){
+  collapse(value)
+  try{sessionStorage.setItem(panelKey,value?'closed':'open')}catch{}
+ }
+ function showDetails(afterAction=false){
+  if(graph&&collapsed)toggle(false)
+  requestAnimationFrame(()=>{
+   const panel=workspace.current?.querySelector('#xp-inspector')
+   if(!panel)return
+   if(!graph)return panel.focus()
+   const heading=panel.querySelector('.xp-identity h2')
+   if(!heading)return
+   panel.scrollTop=0
+   const target=afterAction?heading:panel
+   target.focus({preventScroll:true})
+   target.scrollIntoView({block:afterAction?'nearest':'start',inline:'nearest'})
+  })
+ }
  const flowMode=flowModes.includes(mode)
  const canvas=graph||['Desain','Peta layar','Prototipe'].includes(mode)
  const filter=useMemo(()=>mode==='Validasi'&&!loading?featureRouteScope(m):null,[mode,!!loading])
@@ -145,8 +183,11 @@ function App(){
  }
  const player=mode==='Prototipe',smart=mode==='Desain'||player
  const select=(title,items,value,change)=>smart&&items.length<2?null:<select className="xp-secondary" aria-label={title} value={value} onChange={e=>change(e.target.value)}>{items.map(x=><option key={x}>{x}</option>)}</select>
- const links=!player&&actions.length?<div className="links">{actions.map((t,i)=><button key={t.id||i} onClick={()=>navigate(t)}>{t.label} →</button>)}</div>:null
- const detail=<Details {...{a,links,mode,v,d,s}}/>
+ const links=!player&&actions.length?<div className="links">{actions.map((t,i)=><button key={t.id||i} onClick={()=>{
+  navigate(t)
+  showDetails(true)
+ }}><span>{t.label}</span><span aria-hidden="true">→</span></button>)}</div>:null
+ const detail=<Details {...{a,links,mode,v,d,s,collapsed,toggle}}/>
  const directVariant=mode==='Wireflow'&&choices.length>1
  const selection=[role,d,s,!directVariant&&(v.orientation||v.theme)&&variantLabel(v)].filter(Boolean).join(' · ')
  const testing=mode==='Validasi'
@@ -154,7 +195,7 @@ function App(){
   {graph?<CanvasTabs mode={mode} go={go}/>:testing?<h2>Visual comparison</h2>:<h1>{viewLabel(mode)}</h1>}
   {withScreens&&<>
    <button className="xp-more xp-filters" aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?'Hide filters':'Filters'}</button>
-   {(graph||mode==='Prototipe')&&<button className="xp-more" id="xp-details-button" onClick={()=>document.getElementById('xp-inspector')?.focus()}>Details ↓</button>}
+   {(graph||mode==='Prototipe')&&<button className="xp-more" id="xp-details-button" aria-controls="xp-inspector" onClick={()=>showDetails()}>Details ↓</button>}
    {!filter&&(!smart||roles.length>0)&&<select className="xp-secondary" aria-label="Role" value={role} onChange={e=>changeRole(e.target.value)}>
     <option value="">All roles</option>{roles.map(x=><option key={x}>{x}</option>)}
    </select>}
@@ -185,7 +226,7 @@ function App(){
    {!!m.screens.length&&<button onClick={()=>changeRole('')}>Reset filters</button>}
   </section>
   if(mode==='Peta layar')return <Screens {...{m,current,pick}}/>
-  if(graph)return <>{controls}<main aria-label={viewLabel(mode)}><h1 className="gw-sr">{viewLabel(mode)}</h1>
+  if(graph)return <>{controls}<main className="xp-canvas" data-collapsed={collapsed} aria-label={viewLabel(mode)}><h1 className="gw-sr">{viewLabel(mode)}</h1>
     <Graph {...{m,list,mode,d,s,flow,role:role||'All roles',select:pick,active:a.id,variant:v,navigate}}/>
    {detail}
   </main></>

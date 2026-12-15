@@ -24,22 +24,32 @@ export function resumePrototype(m){
  if(saved?.parent)url.searchParams.set('xp_from',saved.parent)
  history.replaceState({...history.state,prototypeSteps:saved?.steps||[]},'',url)
 }
-export function useExperienceNavigation(mode,m){
+export function useExperienceNavigation(mode,m,pending=false){
  const workspace=useRef(null)
  useLayoutEffect(()=>{
+  if(pending)return
   const passport=mode==='Paspor'&&!!new URLSearchParams(location.search).get('feature')
   if(!passport&&!origins.includes(mode))return
   const root=workspace.current
   const links=()=>[...root.querySelectorAll('a[href]:not(.xp-return a)')]
+  // The lazy graph can add links ahead of the inspector after initial render.
+  // Keep legacy numeric return positions and scope new inspector links locally.
+  const canvasPanel='.xp-canvas #xp-inspector'
+  const panelLinks=panel=>[...panel.querySelectorAll('a[href]')]
+  const scrollPanel='#xp-detail,'+canvasPanel
   const params=new URLSearchParams(location.search)
   const point=history.state?.xpSpot||{focus:params.get('xp_focus'),y:params.get('xp_y'),panel:params.get('xp_scroll')}
   if(point.focus!=null&&!(passport&&location.hash&&!history.state?.xpSpot)){
-   const link=links()[Number(point.focus)]
+   const inspector=root.querySelector(canvasPanel)
+   const local=/^inspector-(\d+)$/.exec(point.focus)
+   const link=local&&inspector?panelLinks(inspector)[Number(local[1])]:links()[Number(point.focus)]
    if(link){
     for(let n=link.closest('details');n;n=n.parentElement?.closest('details'))n.open=true
-    link.focus({preventScroll:true})
+    const target=link.closest('#xp-inspector-content[hidden]')?inspector.querySelector('.xp-fold'):link
+    target.focus({preventScroll:true})
     window.scrollTo(0,Number(point.y)||0)
-    if(point.panel)link.closest('#xp-detail')?.scrollTo(0,Number(point.panel)||0)
+    if(point.panel)link.closest(scrollPanel)?.scrollTo(0,Number(point.panel)||0)
+    if(inspector?.contains(target))target.scrollIntoView({block:'nearest',inline:'nearest'})
    }
   }
   function remember(event){
@@ -49,8 +59,10 @@ export function useExperienceNavigation(mode,m){
    if(url.origin!==location.origin||url.pathname!==location.pathname||a.closest('.tool-focus,.xp-notice'))return
    if(passport&&url.searchParams.get('view')!=='Assets')return
    const state=clean(new URLSearchParams(location.search))
-   const spot={focus:links().indexOf(a),y:Math.round(window.scrollY)}
-   spot.panel=Math.round(a.closest('#xp-detail')?.scrollTop||0)
+   const inspector=a.closest(canvasPanel)
+   const focus=inspector?'inspector-'+panelLinks(inspector).indexOf(a):links().indexOf(a)
+   const spot={focus,y:Math.round(window.scrollY)}
+   spot.panel=Math.round(a.closest(scrollPanel)?.scrollTop||0)
    if(spot.panel)state.set('xp_scroll',String(spot.panel))
    else state.delete('xp_scroll')
    state.set('xp_focus',String(spot.focus));state.set('xp_y',String(spot.y))
@@ -64,7 +76,7 @@ export function useExperienceNavigation(mode,m){
   }
   root.addEventListener('click',remember,true)
   return ()=>root.removeEventListener('click',remember,true)
- },[mode,m])
+ },[mode,m,pending])
  const params=new URLSearchParams(location.search)
  const origin=mode==='Relasi'&&params.get('id')?null:experienceReturn(params)
  return {workspace,back:origin&&<div className="xp-return"><a href={origin.href}>{origin.label}</a></div>}

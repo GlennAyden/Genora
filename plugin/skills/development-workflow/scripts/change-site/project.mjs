@@ -21,7 +21,7 @@ const domains=Object.keys(owners).slice(1,-1)
 const read=f=>readFileSync(f,'utf8')
 // Read both generations. Save only the JSON body of an existing block.
 export const blockType=info=>/^(?:genora|gramework)-(data|canvas|baseline)$/.exec(info.trim())?.[1]
-const fence=(name,data)=>'~~~genora-'+name+'\n'+JSON.stringify(data,null,2)+'\n~~~\n'
+export const fence=(name,data)=>'~~~genora-'+name+'\n'+JSON.stringify(data,null,2)+'\n~~~\n'
 const title=s=>s[0].toUpperCase()+s.slice(1)
 export function init(folder,name,profile=[],report=console.log){
  if(profile.some(x=>!capabilities.includes(x))||new Set(profile).size!==profile.length)throw Error('Gunakan profil unik dari '+capabilities.join(', '))
@@ -107,7 +107,7 @@ export function project(folder,explicit,documents){
  const index=manifest.rows.find(d=>d.path.toLowerCase()==='index.md')
  const language=index&&contentLanguage(frontMatter(read(index.file)))
  const files=manifest.rows.map(d=>d.file)
- const inputs=new Map(),blocks=new Map(),history=[],historyPaths=[],origins=new Map(),events=[]
+ const dataBlocks=[],inputs=new Map(),blocks=new Map(),history=[],historyPaths=[],origins=new Map(),events=[]
  const remember=(item,file)=>{if(item?.id)origins.set(item.id,relative(root,file).replaceAll('\\','/'))}
  let heading
  for(const file of files){
@@ -137,6 +137,7 @@ export function project(folder,explicit,documents){
     continue
    }
    if(!data||Array.isArray(data)||typeof data!=='object')throw Error('Objek diperlukan di '+file)
+   dataBlocks.push({file,range,fields:Object.keys(data)})
    for(const [field,v] of Object.entries(data)){
     if(!owners[key].includes(field)||Object.hasOwn(model,field))throw Error('Pemilik salah atau data ganda '+field+' di '+file)
     if(field==='architectureVersion'||field==='schemaVersion'||field==='standardsVersion'){if(v!==1)throw Error('Versi skema tidak didukung')}
@@ -172,7 +173,7 @@ export function project(folder,explicit,documents){
   const {file,original,next}=prepare(type,data)
   replace(file,original,next)
  }
- return {model,root,language,manifest,files,inputs,origins,historyPaths,legacy,prepareScreens:()=>prepare('canvas',model.screens),hasCanvas:blocks.has('canvas'),
+ return {model,root,language,manifest,files,inputs,origins,historyPaths,legacy,dataBlocks,canvasBlock:blocks.get('canvas'),prepareScreens:()=>prepare('canvas',model.screens),hasCanvas:blocks.has('canvas'),
   outsideCanvas(file){
    const text=read(file),b=blocks.get('canvas')
    if(inputs.has(file)&&inputs.get(file)!==text)throw Error('Dokumen berubah')

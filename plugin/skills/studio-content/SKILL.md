@@ -18,7 +18,7 @@ Jalankan perintah dari [direktori generator](../development-workflow/scripts/cha
 | Mode | Pekerjaan |
 |---|---|
 | Create | Hanya untuk inisiasi yang diotorisasi. Jalankan `node open.mjs init "<proyek>/.room" "Nama" --capabilities web,api` pada folder baru. Pilih kemampuan sesuai proyek. Jika belum diketahui, hilangkan argumen kemampuan. Lengkapi sumber bertahap. |
-| Import | Jalankan `node open.mjs content import "<sumber>"` untuk inventaris hanya baca. Bandingkan hasilnya dengan kode dan keputusan pemilik. Bila diminta memasukkan hasil, petakan hanya temuan terkonfirmasi ke sumber yang diizinkan, lalu ikuti Update. |
+| Import | Jalankan `node open.mjs content import "<sumber>"` untuk inventaris hanya baca. Ikuti [impor proyek lama](references/Import.md) untuk pemindaian kode, konversi, pemetaan dan pemeriksaan akhir. Tinjau jalur pemanggil, aturan, bukti tes dan keputusan tersimpan sesuai [jejak kode](references/Import.md#jejak-kode-dan-keputusan-relasi). |
 | Update | Mulai dari `node open.mjs content lookup "<sumber>" FEAT-001` atau indeks proyek jika ID belum diketahui. Baca [alur pembaruan](references/Update.md). Periksa dampak terhadap indeks lama sebelum pengujian. Sinkronkan sekali setelah bukti final dicatat dan pembaruan diizinkan. |
 | Audit | Jalankan `node open.mjs content audit "<sumber>" --compact` untuk orientasi, lalu audit lengkap sesuai cakupan tanpa menulis proyek. Periksa juga kesesuaian terhadap kode dan bukti. Laporkan lokasi, objek, dampak dan usulan. Bila perlu pratinjau, jalankan `node open.mjs "<sumber>" --read-only --port 0` pada salinan sementara. Jangan gunakan update, --sync atau --apply saat audit. |
 
@@ -29,7 +29,7 @@ Jalankan perintah dari [direktori generator](../development-workflow/scripts/cha
 - Gunakan [profil kode](references/Model.md#profil-kode) untuk proyek yang mengaktifkannya. Untuk perbaikan bug, periksa hubungan temuan, tes regresi dan bukti sesuai [standar 10](../../standards/10-evidence/standard.md).
 - Baca [identitas dan pemetaan data](references/Model.md) ketika menulis model. Gunakan [contoh](references/Examples.md) hanya jika diperlukan. Standar kolom mengikuti [skema generator](../development-workflow/scripts/change-site/schema.json).
 - Pertahankan format, ID dan keputusan proyek lama. Jangan menambahkan `schemaVersion` ke sumber lama, membuat ulang proyek, memigrasikan model, menghapus aset atau memublikasikan hasil tanpa otorisasi terkait.
-- Bila proyek hanya memiliki kode, telusuri sumber relevan. Untuk kandidat rute gunakan `node open.mjs scan "<folder-kode>" "<file-baru-di-folder-sementara>.json"`. Periksa rute dinamis, otorisasi dan jalur gagal secara manual. Jangan menulis hasil mentah ke `.room`.
+- Untuk kode tanpa dokumentasi, mulai dengan [pemindaian repositori](references/Import.md).
 - Jangan memasukkan rahasia, data personal atau contoh fiktif ke dokumentasi proyek. Tandai hal yang belum diketahui. Tanyakan hanya keputusan material yang belum dapat ditentukan.
 - Untuk pratinjau dengan persetujuan desain yang diotorisasi gunakan `node open.mjs "<sumber>" --port 0`. Laporkan URL aktual, perubahan yang terjadi, hasil pemeriksaan dan keterbatasan. Pembaruan indeks tidak membuktikan implementasi berjalan.
 - Untuk mengisi dan meninjau Testing & Coverage, gunakan [standar 10](../../standards/10-evidence/standard.md#pengujian-dan-cakupan) dan pertahankan riwayat bukti.

@@ -38,7 +38,7 @@ import {screenEvidence} from './design-review.mjs'
 test('legacy code proof, pending work, runtime, and visual verification remain distinct',()=>{
  const s={id:'login',status:'Done',evidence:'route in local commit',source:'src/Router.jsx',views:[{device:'mobile'}]}
  const m={screens:[s,{...s,id:'account',status:'In progress'},{...s,id:'flow',source:'02-plan.md'}]}
- assert.deepEqual(screenEvidence(m),{screens:3,code:1,design:0,prototype:0,implemented:0,runtime:0,visual:0})
+ assert.deepEqual(screenEvidence(m),{screens:3,sourceMapped:2,code:1,design:0,prototype:0,implemented:0,runtime:0,visual:0})
  assert.equal(s.status,'Done')
 })
 

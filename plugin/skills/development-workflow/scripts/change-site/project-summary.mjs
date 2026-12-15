@@ -14,13 +14,17 @@ import {phase,screenEvidence} from './design-review.mjs'
 
 // CLI projections read the same Markdown, checklist and entity registry as the site.
 // Do not access browser storage, create a site, publish media or write the index.
-export function projectSummary(input,m,inv,mode,id,delta,options={}){
- const {root:source,manifest,historyPaths}=input
+export function reviewDocuments({root:source,manifest},m,inv,options={}){
  const md=new MarkdownIt({html:false,linkify:true})
  const {documents,localLink,warnings}=selectDocuments(md,source,{...options,base:manifest})
  documentRoutes(documents,inv,source,m.id)
  inspectLinks(documents,localLink)
- const referenceWarnings=[...warnings]
+ return {documents,warnings,referenceWarnings:[...warnings]}
+}
+
+export function projectSummary(input,m,inv,mode,id,delta,options={}){
+ const {root:source,historyPaths}=input
+ const {documents,warnings,referenceWarnings}=reviewDocuments(input,m,inv,options)
  projectDocuments(m,documents,source,{inv,historyPaths})
  const packages=m.content.changePages.items
  // Existing event/task identities and their original package links outrank folder aliases.

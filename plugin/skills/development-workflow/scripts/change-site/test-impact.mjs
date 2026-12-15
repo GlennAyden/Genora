@@ -33,6 +33,49 @@ export function dependencyFiles(architecture,path){
  return [...seen].sort()
 }
 
+// A screen pair in a test is a hint, not an assertion about which action it
+// exercises. Never put either screen back into the consumer traversal.
+function navigationCases(cases,nodes,roots,affected){
+ const actions=new Map(),outgoing=new Map(),indirect=new Set()
+ for(const id of roots){
+  const node=nodes.get(id)
+  if(node.type==='actions')actions.set(id,affected.get(id))
+  if(node.type==='flows')for(const step of node.item.actionIds||[])
+   if(!actions.has(step))actions.set(step,affected.get(id)+' → '+step)
+ }
+ if(!actions.size)return indirect
+ for(const [id,reason] of actions){
+  const {parent,item}=nodes.get(id)
+  if(!affected.has(id))affected.set(id,reason)
+  if(parent!==item.to)add(outgoing,parent,id)
+ }
+ for(const c of cases){
+  if(affected.has(c.id))continue
+  const refs=new Set([c.targetId,...c.relatedIds||[]])
+  const direct=[...refs].find(id=>actions.has(id))
+  if(direct){
+   affected.set(c.id,actions.get(direct)+' → '+c.id)
+   continue
+  }
+  // An explicitly different action or journey is stronger than a shared
+  // pair of screens. A single screen (including a self-loop) is insufficient.
+  if([...refs].some(id=>['actions','flows'].includes(nodes.get(id)?.type)))continue
+  const matches=[]
+  for(const from of refs)for(const id of outgoing.get(from)||[]){
+   const {to,device}=nodes.get(id).item
+   if(!refs.has(to))continue
+   const platform=nodes.get(from).item.platformId
+   if(Array.isArray(c.targets)&&c.targets.length&&!c.targets.some(t=>
+    (!platform||platform===t.targetId)&&(!device||device===t.device)))continue
+   matches.push(actions.get(id)+' ('+from+' → '+to+')')
+  }
+  if(!matches.length)continue
+  indirect.add(c.id)
+  affected.set(c.id,['Kandidat tidak langsung dari pasangan layar',...matches,...c.criterionIds||[],c.id].join(' · '))
+ }
+ return indirect
+}
+
 const sourceTypes=new Set(['bindings','services','entities','endpoints','screens','implementations','modules','features','components'])
 // Start with changed files and objects, never all of a change's contextual references.
 // Reuse changeScope for document links, parent IDs and existing business relations.
@@ -40,16 +83,30 @@ export function testImpact(m={},inv={},ids=[],paths=[]){
  const {nodes=new Map(),links=[],architecture}=inv
  const type=id=>nodes.get(id)?.type
  const limits=new Set(),owners=new Map(),files=new Map(),affected=new Map(),roots=new Set()
+ // Resolve Markdown against the same document IDs consumed by changeScope.
+ // Never guess a folder from a basename or conflate similarly named documents.
+ const documents=new Map(),documentPaths=new Set(),defined=new Map()
  const at=(id,value)=>{
   const path=file(value)
   if(path){add(owners,path,id);add(files,id,path)}
  }
  for(const entry of inv.entries||[]){
   if(!nodes.has(entry.id))continue
+  // A Markdown block owns its records even before a feature docId is
+  // approved. Only explicit file/ID queries use this ownership direction.
+  // Lookups by screen must never expand to neighboring definitions.
+  const source=file(entry.source)
+  if(source&&/\.md$/i.test(source)&&!nodes.get(entry.id).parent&&
+    (sourceTypes.has(type(entry.id))||['requirements','criteria','tasks','flows','cases','findings','events','targets'].includes(type(entry.id))))
+   add(defined,source,entry.id)
   at(entry.id,entry.code)
   for(const path of entry.codeFiles||[])at(entry.id,path)
  }
  for(const [id,{item,type}] of nodes){
+  if(type==='documents'){
+   const path=file(item.path)
+   if(path)add(documents,path.toLowerCase(),id)
+  }
   if(sourceTypes.has(type))at(id,item.source)
   if(type==='cases')at(id,item.testFile)
  }
@@ -60,16 +117,34 @@ export function testImpact(m={},inv={},ids=[],paths=[]){
   roots.add(id)
  }
  for(const id of ids)root(id,id)
- for(const id of roots){
-  const node=nodes.get(id)
-  if(node.type==='events')for(const target of node.item?.affectedIds||[])root(target,id+' → '+target)
- }
  const changed=new Map(),byId=new Set()
  for(const value of paths){
   const path=file(value)
   if(!path){limits.add('Lokasi perubahan tidak dapat ditelusuri.');continue}
+  if(/\.md$/i.test(path)){
+   const name=path.replace(/^\.room\//i,'').replace(/\/(?:\.\/|\/)+/g,'/')
+   const candidates=documents.get(name.toLowerCase())
+   if(candidates){
+    const exact=[...candidates].filter(id=>file(nodes.get(id).item.path)===name)
+    const hits=exact.length?exact:[...candidates]
+    documentPaths.add(path)
+    if(hits.length===1)root(hits[0],hits[0])
+    else limits.add('Dokumen ambigu · '+path+' · '+hits.join(', '))
+    if(!owners.has(path))continue
+   }
+  }
   if(!owners.has(path))limits.add('Berkas tanpa pemetaan · '+path)
   changed.set(path,path)
+ }
+ // Explicitly selected documents can be addressed by ID or by path.
+ // Use the registry's exact path after resolving ambiguous names.
+ for(const id of [...roots])if(type(id)==='documents'){
+  const source=file(nodes.get(id).item.path)
+  for(const target of defined.get(source)||[])root(target,id+' → '+target)
+ }
+ for(const id of roots){
+  const node=nodes.get(id)
+  if(node.type==='events')for(const target of node.item?.affectedIds||[])root(target,id+' → '+target)
  }
  for(const id of roots)for(const path of files.get(id)||[])if(!changed.has(path)){
   changed.set(path,affected.get(id)+' → '+path)
@@ -96,6 +171,8 @@ export function testImpact(m={},inv={},ids=[],paths=[]){
  for(const [id,reason] of affected){
   for(const target of next.get(id)||[])if(!affected.has(target))affected.set(target,reason+' → '+target)
  }
+ const indirect=navigationCases(m.cases||[],nodes,roots,affected)
+ if(indirect.size)limits.add('Periksa kandidat tidak langsung. Pasangan layar belum membuktikan aksi yang diuji.')
  // Contextual services and other consumers must not become new roots here.
  const featureIds=new Set(scope.features)
  const findingIds=new Set(scope.findings)
@@ -152,9 +229,17 @@ export function testImpact(m={},inv={},ids=[],paths=[]){
   const bugs=regressions.get(c.id)
   const route=affected.get(c.id)||'Relasi perubahan → '+c.id
   const reason=bugs?'Regresi '+[...bugs].join(', ')+' · '+route:route
-  items.push({caseId:c.id,reason})
+  items.push({caseId:c.id,reason,...(indirect.has(c.id)?{indirect:true}:{})})
  }
  items.sort((a,b)=>Number(regressions.has(b.caseId))-Number(regressions.has(a.caseId))||a.caseId.localeCompare(b.caseId,'en'))
  if(roots.size&&!items.length)limits.add('Tidak ada kasus terhubung yang dapat dipastikan. Periksa pemetaan pengujian.')
- return {items,featureIds:[...featureIds],findingIds:[...findingIds],limits:[...limits],paths:[...changed.keys()],ids:[...affected.keys()]}
+ // For a feature query, other owners of the same task, screen or case
+ // are context. Keep real consumers reached through the directed graph.
+ const featureQuery=roots.size>0&&[...roots].every(id=>type(id)==='features')
+ const contextFeatureIds=[]
+ if(featureQuery)for(const id of featureIds)if(!affected.has(id)){
+  contextFeatureIds.push(id)
+  featureIds.delete(id)
+ }
+ return {items,featureIds:[...featureIds],...(contextFeatureIds.length?{contextFeatureIds}:{}),findingIds:[...findingIds],limits:[...limits],paths:[...new Set([...changed.keys(),...documentPaths])],ids:[...affected.keys()]}
 }

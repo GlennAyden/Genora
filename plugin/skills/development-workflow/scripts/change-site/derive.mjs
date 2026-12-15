@@ -1,3 +1,4 @@
+import {importChecks} from './import-readiness.mjs'
 import {featureCandidates} from './feature-candidates.mjs'
 import {technical} from './technical.mjs'
 import {memory} from './memory.mjs'
@@ -70,5 +71,6 @@ export function derive(m,inv,changes=[]){
  m.content.memory=memory(m,inv)
  m.content.technical=technical(m,inv)
  m.content.health=health(m,inv)
+ m.content.importChecks=importChecks(m,inv)
  return m
 }

@@ -1,3 +1,6 @@
+import {canvasFrame,restorePositions} from './canvas-routing.mjs'
+import {canvasPlan} from './canvas-ranks.mjs'
+import {CanvasPaths,edgeTypes,RankGroups} from './canvas-edges.jsx'
 import {useResourceFilters} from './resource-filters.jsx'
 import {statusLabel} from './ui-labels.mjs'
 import React,{useMemo,useEffect,useRef,useState,useContext,createContext} from 'react'
@@ -15,21 +18,21 @@ function Screen({data:{a,d,s,wire,platform}}){
  const current=a.id===active
  const v=photo(a,d,s,current?variant?.id:null)
  const path=current?'current':near.has(a.id)?'near':'other'
- return <div className="screen" data-compact={compact} data-path={path} data-match={matches?matches.has(a.id):undefined}>
+ return <div className="screen" data-compact={compact} data-wire={wire} data-path={path} data-match={matches?matches.has(a.id):undefined}>
   <Handle type="target" position={Position.Left}/>
   <button aria-current={current?'true':undefined} onClick={()=>select(a.id,s)}>
    <small className="badge" data-status={a.status}>{a.id} · {statusLabel(a.status||'Perlu definisi')}</small>
    {platform&&<small className="gf-platform" title={platform}>{platform}</small>}
-   <strong>{a.name}</strong>
+   <strong title={a.name}>{a.name}</strong>
    {wire&&(v?.actual||v?.design?<img draggable="false" alt="" src={v.actual||v.design}/>:<em><span aria-hidden="true">▧</span>No preview yet</em>)}
-   <small>{wire?(v?.actual?'Capture · ':v?.design?'Design · ':''):''}{a.route}</small>
+   <small className="gf-route" title={a.route}>{wire?(v?.actual?'Capture · ':v?.design?'Design · ':''):''}{a.route}</small>
   </button>
   <Handle type="source" position={Position.Right}/>
  </div>
 }
 const types={screen:Screen}
 function ViewControls({active,storageKey,layout,camera,...explorer}){
- const {fitView,getNodes,setNodes,getNode,getViewport}=useReactFlow()
+ const {fitView,getNodes,setNodes,getNode,getViewport,setViewport}=useReactFlow()
  const width=useViewportStore(s=>s.width)
  const height=useViewportStore(s=>s.height)
  const frame=useRef(null)
@@ -65,22 +68,34 @@ function ViewControls({active,storageKey,layout,camera,...explorer}){
  }
  const ready=useNodesInitialized()
  const init=useRef(camera?active:null)
- const focus=()=>fitView({nodes:[{id:active}],minZoom:1,maxZoom:1})
+ const fitted=useRef(null)
+ function frameAll(nodes=getNodes()){
+  const view=canvasFrame(nodes,width,height)
+  if(view){fitted.current=view;setViewport(view)}
+ }
+ function focus(){
+  fitted.current=null
+  fitView({nodes:[{id:active}],minZoom:1,maxZoom:1})
+ }
  useEffect(()=>{
   if(!ready||!active||!width||!height)return
   // Only re-evaluate on mount, screen changes or pane resize. Never fight manual pan.
   const frameId=requestAnimationFrame(()=>{
-   if(init.current===active&&cameraContains(getNode(active),getViewport(),width,height))return
+   const current=getViewport()
+   const same=init.current===active
+   const keepFit=same&&fitted.current&&['x','y','zoom'].every(k=>Math.abs(fitted.current[k]-current[k])<.01)
+   const overview=!init.current&&!camera&&width>600&&!new URLSearchParams(location.search).get('screen')
    init.current=active
-   focus()
+   if(keepFit||overview)frameAll()
+   else if(!same||!cameraContains(getNode(active),current,width,height))focus()
   })
   return ()=>cancelAnimationFrame(frameId)
  },[ready,active,width,height,fitView,getNode,getViewport])
- return <Explorer {...explorer} active={active} focus={focus} reset={reset}/>
+ return <Explorer {...explorer} active={active} focus={focus} frameAll={frameAll} reset={reset}/>
 }
-function Explorer({model,list,connections,filters,setFilters,results,active,focus,reset,mapMode}){
- const {fitView,getNodes}=useReactFlow()
- const {select,navigate,matches}=useContext(Focus)
+function Explorer({model,list,connections,filters,setFilters,results,active,focus,frameAll,reset,mapMode}){
+ const {getNodes}=useReactFlow()
+ const {select,navigate,matches,showAll,setAll,extra}=useContext(Focus)
  const [panel,toggle]=useState('')
  const finder=useRef(null),paths=useRef(null)
  const screens=new Map(list.map(a=>[a.id,a]))
@@ -107,9 +122,15 @@ function Explorer({model,list,connections,filters,setFilters,results,active,focu
    <button ref={paths} aria-expanded={panel==='paths'} onClick={()=>toggle(panel==='paths'?'':'paths')}>Connections · {connections.length}</button>
   </div>
   <div role="group" aria-label="Canvas layout">
+   {extra>0&&<button aria-pressed={!showAll} title={showAll?'Hide cross-links and returns':extra+' more links including cross-links and loops'} onClick={()=>setAll(!showAll)}>{showAll?'Simplify map':'All connections'}</button>}
    <button onClick={focus}>Focus screen</button>
-   <button onClick={()=>fitView({padding:.1,maxZoom:1})}>Fit all</button>
+   <button onClick={()=>frameAll()}>Fit all</button>
    <button onClick={reset}>Reset layout</button>
+  </div>
+  <div className="gf-key" aria-label="Line styles">
+   <span title="Follows the selected flow or a path drawn from the available links">{mapMode==='hierarchy'?'Hierarchy':'Main flow'}</span>
+   <span>{mapMode==='hierarchy'?'Navigation':'Related'}</span>
+   {extra>0&&<small role="status">{showAll?'All links shown':extra+' more via All connections'}</small>}
   </div>
   {panel&&<div key={panel} className="gf-panel nodrag nopan nowheel" role="region" aria-label={pop?'Find screens':'Screen connections'}>
    <div className="gf-title"><strong>{pop?'Find screens':screens.get(active)?.name}</strong><button autoFocus={!pop} onClick={close}>Close</button></div>
@@ -120,12 +141,12 @@ function Explorer({model,list,connections,filters,setFilters,results,active,focu
     <div className="gf-title"><span role="status">{results.length} of {list.length} screens</span>
      {matches&&<button onClick={()=>setFilters(emptyFilters)}>Clear filters</button>}
     </div>
-    {matches&&results.length>0&&<button onClick={()=>{close();fitView({nodes:results.map(({id})=>({id})),padding:.18,maxZoom:1})}}>Fit matches</button>}
+    {matches&&results.length>0&&<button onClick={()=>{close();frameAll(getNodes().filter(n=>matches.has(n.id)))}}>Fit matches</button>}
     {results.map(a=><button key={a.id} className="gf-item" aria-current={active===a.id?'true':undefined} onClick={()=>choose(a.id)}>
      {a.name}<small>{[a.id,named(model.targets,a.platformId),a.route].filter(Boolean).join(' · ')}</small>
     </button>)}
    </>:<>
-    {connections.length>0&&<small>{mapMode==='navigation'?'Navigation only. No parent links in this view.':mapMode==='hierarchy'?'Dashed lines come from a parent. Solid lines lead to children.':'Dashed lines lead here. Solid lines lead away.'}</small>}
+    {connections.length>0&&<small>{mapMode==='navigation'?'Navigation only. No parent links in this view.':!showAll&&extra?'Includes connections outside the simplified map.':'All mapped connections for this screen.'}</small>}
     {!connections.length&&<span>No connections in this view.</span>}
     {connections.map(e=><button key={e.id} className="gf-item" onClick={()=>choose(e.peer,e.action)}>
      <small>{e.direction}{e.label?' · '+e.label:''}</small>{screens.get(e.peer)?.name} · {e.peer}
@@ -146,22 +167,27 @@ function readLayout(key,previous){
 
 export default function Graph({m,list,mode,d,s,select,role,active,flow,variant,navigate}){
  const wire=mode==='Wireflow'
+ const [showAll,setAll]=useState(true)
  const key=JSON.stringify(['genora-layout',m.id||m.title,mode,role,flow?.id])
  const previous=JSON.stringify([m.id||m.title,mode,role,list.map(a=>a.id)])
- const {nodes,edges,layout,mapMode}=useMemo(()=>{
+ const {nodes,edges,layout,groups,mapMode}=useMemo(()=>{
   const ordered=[...list].sort((a,b)=>a.id.localeCompare(b.id))
   const ids=targets(ordered)
   const mapMode=mode==='Sitemap'?sitemapMode(ordered,ids):null
-  const byPlatform=mapMode&&ordered.some(a=>a.platformId)
-  const gap=52,height=wire?245:byPlatform?130:105
+  const byPlatform=ordered.some(a=>a.platformId)
+  const gap=84,height=wire?246:byPlatform?146:120
   const routes=new Map()
   function add(source,target,label,action){
    if(!ids.has(source)||!ids.has(target))return
    const route=JSON.stringify([source,target])
    const edge=routes.get(route)
-   if(edge){if(!mapMode)edge.label+=' / '+label;edge.data.actions.push(action);return}
+   if(edge){
+    if(!mapMode)edge.label+=' / '+label
+    if(action)edge.data.actions.push(action)
+    return
+   }
    if(mapMode==='navigation')label='Navigation'
-   routes.set(route,{id:'e'+routes.size,source,target,label,data:{actions:action?[action]:[]},markerEnd:{type:MarkerType.ArrowClosed,color:'var(--edge)'},style:{stroke:'var(--edge)',strokeWidth:2},labelStyle:{fontSize:13,fill:'var(--text)',fontWeight:600},labelBgStyle:{fill:'var(--paper)',fillOpacity:1},labelBgBorderRadius:5})
+   routes.set(route,{id:'e'+routes.size,type:'canvas',source,target,label,data:{actions:action?[action]:[],hierarchy:mapMode==='hierarchy'&&!action},markerEnd:{type:MarkerType.ArrowClosed,color:'var(--edge)'},style:{stroke:'var(--edge)',strokeWidth:2},labelStyle:{fontSize:13,fill:'var(--text)',fontWeight:600},labelBgStyle:{fill:'var(--paper)',fillOpacity:1},labelBgBorderRadius:5})
   }
   const screenState=a=>states(a,d).includes(s)?s:initialState(a,d)
   for(const a of ordered){
@@ -170,39 +196,58 @@ export default function Graph({m,list,mode,d,s,select,role,active,flow,variant,n
   }
   const saved=readLayout(key,previous)
   const ranks=graphLayout(ordered.map(a=>a.id),routes.values(),{width:228,height,ranksep:138,nodesep:gap})
-  const layout=byPlatform?sitemapLayout(ordered,ranks,height+gap):ranks
+  const positions=byPlatform?sitemapLayout(ordered,ranks,height+gap):ranks
+  const names=new Map(ordered.filter(a=>a.platformId).map(a=>[a.platformId,named(m.targets,a.platformId)]))
+  const {layout,groups,paths}=canvasPlan(ordered,positions,[...routes.values()],{width:228,height,gap,
+   platform:byPlatform,names,flow,hierarchy:mapMode==='hierarchy'})
+  // Additional navigation must not change the recorded parent hierarchy.
+  // Merge parallel actions into the same directed edge, retaining every label.
+  if(mapMode==='hierarchy')for(const a of ordered){
+   for(const x of transitions(a,screenState(a),ids,null,d))add(a.id,x.to,x.label,x)
+  }
+  const platforms=new Map(ordered.map(a=>[a.id,a.platformId]))
+  for(const edge of routes.values()){
+   edge.data.platformLink=platforms.get(edge.source)!==platforms.get(edge.target)
+   edge.data.path=edge.data.hierarchy?'main':paths.get(edge.id)||'extra'
+   edge.hidden=!showAll&&edge.data.path==='extra'
+   edge.ariaLabel=[edge.source,edge.label,edge.target].filter(Boolean).join(' → ')
+  }
+  const positionsToShow=restorePositions(layout,saved,228,height,gap)
   const nodes=ordered.map(a=>{
    const platform=byPlatform?(named(m.targets,a.platformId)||'Platform not mapped'):null
-   const old=saved[a.id]
-   const valid=Number.isFinite(old?.x)&&Number.isFinite(old?.y)
-   return {id:a.id,type:'screen',zIndex:2,position:valid?old:layout.get(a.id),data:{a,d,s:screenState(a),wire,platform}}
+   return {id:a.id,type:'screen',zIndex:2,position:positionsToShow.get(a.id),data:{a,d,s:screenState(a),wire,platform}}
   })
-  return {nodes,edges:[...routes.values()],layout,mapMode}
+  return {nodes,edges:[...routes.values()],layout,groups,mapMode}
  },[key,d,s,previous])
  function savePosition(e,node){
   const saved=readLayout(key,previous)
   try{localStorage.setItem(key,JSON.stringify({...saved,[node.id]:node.position}))}catch{}
  }
  const viewKey=JSON.stringify([key,d,s,list.map(a=>a.id)])
- return <FocusedCanvas key={viewKey} {...{m,list,mode,mapMode,active,nodes,edges,layout,select,navigate,savePosition,viewKey,variant}} storageKey={key}/>
+ return <FocusedCanvas key={viewKey} {...{m,list,mode,mapMode,showAll,setAll,active,nodes,edges,layout,groups,select,navigate,savePosition,viewKey,variant}} storageKey={key}/>
 }
 
 const emptyFilters={query:'',feature:'',platform:''}
 function CompactLabels(){
- const {active}=useContext(Focus)
+ const {active,showAll}=useContext(Focus)
  const compact=useViewportStore(compactScale)
  const {setEdges}=useReactFlow()
  useEffect(()=>{
   setEdges(edges=>edges.map(e=>{
    const direct=e.source===active||e.target===active
    const direction=direct?e.source===active?'out':'in':'other'
-   return {...e,style:{...e.style,strokeWidth:direct?3:2},className:'gf-'+direction+(compact?' gf-compact':''),zIndex:direct?1:0}
+   const primary=e.data.path==='main'
+   const color=direct||primary?'var(--link)':'var(--edge)'
+   return {...e,hidden:!showAll&&e.data.path==='extra',markerEnd:{...e.markerEnd,color,width:direct?16:18,height:direct?16:18},
+    style:{...e.style,stroke:color,strokeWidth:direct?2.6:primary?2.2:1.8},className:'gf-'+e.data.path+' gf-'+direction+(compact?' gf-compact':''),zIndex:direct?1:0}
   }))
- },[active,compact,setEdges])
+ },[active,compact,showAll,setEdges])
  return null
 }
 
-function FocusedCanvas({m,list,mode,mapMode,active,nodes,edges,layout,select,navigate,savePosition,viewKey,variant,storageKey}){
+function FocusedCanvas({m,list,mode,mapMode,showAll,setAll,active,nodes,edges,layout,groups,select,navigate,savePosition,viewKey,variant,storageKey}){
+ const shown=useMemo(()=>showAll?edges:edges.filter(e=>e.data.path!=='extra'),[edges,showAll])
+ const extra=useMemo(()=>edges.filter(e=>e.data.path==='extra').length,[edges])
  const cameraKey='genora-camera:'+location.pathname+viewKey
  const [camera]=useState(()=>{
   try{return readCamera(sessionStorage.getItem(cameraKey),active)}catch{return undefined}
@@ -225,14 +270,15 @@ function FocusedCanvas({m,list,mode,mapMode,active,nodes,edges,layout,select,nav
  const results=useMemo(()=>canvasMatches(list,filters),[list,filters])
  const matches=filters.query.trim()||filters.platform||filters.feature?targets(results):null
  return <div className="graph" data-mode={mode} data-sitemap={mapMode}>
-  <Focus.Provider value={{near,active,matches,select,variant,navigate}}>
+  <Focus.Provider value={{near,active,matches,select,variant,navigate,showAll,setAll,extra}}>
    <ReactFlowProvider defaultNodes={nodes} defaultEdges={edges} initialMinZoom={0.07} initialMaxZoom={3}>
     <ViewControls {...{active,storageKey,layout,camera,list,connections,filters,setFilters,results,mapMode}} model={m}/>
-    <ReactFlow defaultViewport={camera} nodeTypes={types} elevateEdgesOnSelect={false} nodesConnectable={false} deleteKeyCode={null} minZoom={0.07} maxZoom={3} onNodeDragStop={savePosition} onViewportChange={remember}>
+    <CanvasPaths edges={shown}><ReactFlow edgeTypes={edgeTypes} defaultViewport={camera} nodeTypes={types} elevateEdgesOnSelect={false} nodesConnectable={false} deleteKeyCode={null} minZoom={0.07} maxZoom={3} onNodeDragStop={savePosition} onViewportChange={remember}>
+     <RankGroups {...{layout,groups}}/>
      <CompactLabels/>
      <Background gap={20} color="var(--dots)"/><Controls showFitView={false}/>
-     <MiniMap pannable zoomable nodeColor={n=>n.id===active||matches?.has(n.id)?'var(--link)':'var(--dots)'} maskColor="var(--mask)"/>
-    </ReactFlow>
+     <MiniMap style={{width:116,height:68}} pannable zoomable nodeColor={n=>n.id===active||matches?.has(n.id)?'var(--link)':'var(--dots)'} maskColor="var(--mask)"/>
+    </ReactFlow></CanvasPaths>
    </ReactFlowProvider>
   </Focus.Provider>
  </div>

@@ -1,8 +1,10 @@
+import {parseArgs} from 'node:util'
 import {nextSteps} from './first-steps.mjs'
 import {strictJSON} from './strict-json.mjs'
 import {readFileSync,writeFileSync,mkdirSync,realpathSync} from 'node:fs'
 import {join,dirname} from 'node:path'
-import {scanRoutes} from './route-scan.mjs'
+import {traceInput,traceOptions} from './scan-regression.mjs'
+import {scanProject} from './scan-project.mjs'
 import {inspectPrototype,hybrid} from './prototype-model.mjs'
 import {captureViews,validatePlatformViews} from './platform-views.mjs'
 import {schema} from './validate.mjs'
@@ -20,16 +22,20 @@ if(cmd==='init'){
 }
 else if(cmd==='scan'){
  const root=realpathSync(path)
- const input=args[0]==='--apply'?editable(args[1]):null
+ const {values,positionals}=parseArgs({args,allowPositionals:true,options:{...traceOptions,product:{type:'string',multiple:true},decisions:{type:'string'},apply:{type:'string'}}})
+ if(positionals.length!==(values.apply?0:1))throw Error('Choose a new report file or --apply <source>.')
+ if(values.apply&&(values.deep||values.compare!==undefined))throw Error('Use a report file to review deep or compared results before applying screens.')
+ const input=values.apply?editable(values.apply):null
  const prefix=input&&input.model.schemaVersion!==1?'r':'SCR-'
- const {routeEvidence,candidates}=scanRoutes(root)
- const screens=routeEvidence.map(({route,source})=>({id:prefix+hash(route).slice(0,10),name:route,route,source,status:'Kandidat',actions:[],views:[]}))
+ const decisions=values.decisions!==undefined?(await import('./scan-review.mjs')).readDecisions(values.decisions):undefined
+ const report=scanProject(root,{prefix,products:values.product,decisions,...traceInput(values)})
+ const {screens}=report
  if(input){
   if(input.model.screens.length)throw Error('Scan hanya dapat mengisi kanvas kosong')
   if(input.model.targets?.length)throw Error('Periksa kandidat rute lalu tetapkan platform dan ID layar sebelum mengisi kanvas')
-  input.model.screens=screens
+  input.model.screens=input.model.standardsVersion?screens.map(s=>({...s,status:'Planned'})):screens
   input.saveScreens()
- }else write(args[0],{title:'Inventaris rute',screens,routeEvidence,candidates})
+ }else write(positionals[0],report)
 }else if(cmd==='baseline'){
  const root=realpathSync(path)
  const flags=args.filter(x=>x.startsWith('--'))

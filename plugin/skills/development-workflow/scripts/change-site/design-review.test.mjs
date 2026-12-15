@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {PNG} from 'pngjs'
-import {compareView,phase,stages} from './design-review.mjs'
+import {compareView,phase,stages,screenEvidence} from './design-review.mjs'
 
 const hash=b=>createHash('sha256').update(b).digest('hex')
 function png(width=50,height=50,changed=false){
@@ -27,6 +27,20 @@ function sample(){
  const compare=()=>compareView(m,a,v,{read:file=>files[file],save:img=>hash(img)+'.png',hash})
  return {m,a,v,files,compare}
 }
+test('mapped source counts screens once without promoting imported code or tests to completed work',()=>{
+ const evidence=[
+  ['E1','SCR-A','source','Valid'],['E2','SCR-A','source','Valid'],
+  ['E3','SCR-B','source','Outdated'],['E4','SCR-C','source','Missing'],
+  ['E5','TC-1','source','Valid'],['E6','SCR-D','visual','Valid']
+ ]
+ const m={schemaVersion:1,screens:[{id:'SCR-A'},...['SCR-B','SCR-C','SCR-D'].map(id=>({id,status:'Done',source:'file.ts',route:'/page'}))],
+  evidence:evidence.map(([id,targetId,kind])=>({id,targetId,kind})),
+  content:{evidenceState:Object.fromEntries(evidence.map(([id,,,state])=>[id,state]))}}
+ const expected={screens:4,sourceMapped:1,code:0,design:0,prototype:0,implemented:0,runtime:0,visual:0}
+ assert.deepEqual(screenEvidence(m),expected)
+ m.screens[0].status='Done'
+ assert.deepEqual(screenEvidence(m),{...expected,code:1})
+})
 test('stage comes from current design, code and visual evidence independently',()=>{
  const {m,a,v,compare}=sample()
  const journey=[]

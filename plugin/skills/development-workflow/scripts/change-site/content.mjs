@@ -1,3 +1,4 @@
+import {traceInput,traceOptions} from './scan-regression.mjs'
 import {proofRows} from './evaluation.mjs'
 import {parseArgs} from 'node:util'
 import {basename} from 'node:path'
@@ -23,32 +24,45 @@ if(mode==='recover'||mode==='checkpoint'){
 const audit=mode==='audit'?parseArgs({args:tail,options:{
  compact:{type:'boolean'},section:{type:'string'},'discover-tests':{type:'boolean'},change:{type:'string',multiple:true},reference:{type:'string',multiple:true}
 }}).values:{}
+const importing=mode==='import'
+const accepting=mode==='accept'
+const options=importing||accepting?parseArgs({args:tail,options:{
+ ...traceOptions,code:{type:'string'},decisions:{type:'string'},product:{type:'string',multiple:true},
+ ...(importing?{stage:{type:'string'},confirm:{type:'string'}}:{})
+}}).values:{}
+if((options.deep||options.compare!==undefined||options.decisions!==undefined||options.product||options.code!==undefined)&&!options.code?.trim())throw Error('Provide --code <repository> for product discovery.')
+if((options.stage!==undefined||options.confirm!==undefined)&&(!options.stage||!options.confirm))throw Error('Use --stage <new .room> and --confirm <preview token> together.')
 const discoverTests=audit['discover-tests']
 const selection=mode==='lookup'?parseArgs({args:tail,allowPositionals:true,options:{compact:{type:'boolean'},filter:{type:'string'}}}):null
 if(audit.section!==undefined&&!audit.compact)throw Error('--section requires --compact')
 if(selection?.values.filter!==undefined&&!selection.values.compact)throw Error('--filter requires --compact')
-const [id,...extra]=mode==='audit'?[]:selection?.positionals??tail
+const [id,...extra]=mode==='audit'||importing||accepting?[]:selection?.positionals??tail
 const architecture=mode==='architecture'
 const updating=mode==='update'
 const flags=[id,...extra].filter(x=>x!==undefined)
 if(updating&&(!source||flags.some(x=>!['--dry-run','--allow-legacy-index'].includes(x))))
  throw Error('content update <folder> [--dry-run] [--allow-legacy-index]')
 if(architecture&&(!source||extra.length||id&&id!=='--strict'))throw Error('architecture <folder> [--strict]')
-if(!architecture&&!updating&&mode!=='impact'&&(!['import','lookup','audit'].includes(mode)||!source||extra.length||(mode==='lookup'?!id:!!id)))
- throw Error('content audit|import|update <folder> atau content lookup <folder> <ID>')
+if(!architecture&&!updating&&mode!=='impact'&&(!['import','accept','lookup','audit'].includes(mode)||!source||extra.length||(mode==='lookup'?!id:!!id)))
+ throw Error('content audit|import|accept|update <folder> atau content lookup <folder> <ID>')
 if(mode==='impact'&&(!source||!id))throw Error('content impact <folder> ID atau --file path')
 const input=project(source),model=input.render(),inv=inventory(input,model,{discoverTests})
 const {root}=input
 if(mode==='impact'){
  const ids=[],paths=[]
  const args=[id,...extra]
+ let code
  for(let i=0;i<args.length;i++){
   if(args[i]==='--file'){
    if(!args[i+1]||args[i+1].startsWith('--'))throw Error('Berikan lokasi setelah --file')
    paths.push(args[++i])
+  }else if(args[i]==='--code'){
+   if(code||!args[i+1]?.trim()||args[i+1].startsWith('--'))throw Error('Use --code <repository> once.')
+   code=args[++i]
   }else if(args[i].startsWith('--'))throw Error('Gunakan --file untuk lokasi berkas')
   else ids.push(args[i])
  }
+ if(!ids.length&&!paths.length)throw Error('Provide an ID or --file <path> for impact.')
  for(const event of model.events||[])if(ids.includes(event.id))paths.push(...event.changedFiles||[])
  const {testing,environmentResults,findings,features}=derive(model,inv).content
  const result=prioritize(model,inv,ids,paths,testing.caseInfo)
@@ -58,6 +72,12 @@ if(mode==='impact'){
   return {...row,sourceSignal:testing.caseInfo[row.caseId].sourceSignal,status:testing.caseInfo[row.caseId].status,kind:c.kind,testFile:c.testFile,testCommand:c.testCommand,
    required:evidence.filter(x=>x.caseId===row.caseId)}
  })
+ if(code){
+  const {codeImpact}=await import('./scan-impact.mjs')
+  result.codeImpact=codeImpact(code,input,testing.caseInfo,paths,ids)
+  result.revision=inv.revision
+  inv.verifySource()
+ }
  result.findings=findings.filter(x=>result.findingIds.includes(x.id))
  result.features=features.filter(x=>result.featureIds.includes(x.id)).map(x=>({id:x.id,readiness:x.readiness}))
  console.log(JSON.stringify(result,null,2))
@@ -98,14 +118,36 @@ if(mode==='impact'){
  if(model.standardsVersion)Object.assign(result,{standardsVersion:model.standardsVersion,environmentResults:content.environmentResults,evidenceState:content.evidenceState,findings:content.findings})
  if(model.standardsVersion)result.readiness=content.features.map(({id,lifecycle,readiness})=>({id,lifecycle,...readiness}))
  const referenceIssues=new Map()
- if(mode==='audit'){
+ const decisions=options.decisions!==undefined?(await import('./scan-review.mjs')).readDecisions(options.decisions):undefined
+ const scanOptions={...traceInput(options),decisions,products:options.product,caseInfo:content.testing.caseInfo}
+ if(mode==='audit'||mode==='accept'){
   const {projectSummary}=await import('./project-summary.mjs')
-  const {sourceScope,referenceWarnings,coverage,projectReadiness,warnings}=projectSummary(input,model,inv,mode,id,delta,{...audit,referenceIssues})
+  const {sourceScope,referenceWarnings,coverage,projectReadiness,warnings}=projectSummary(input,model,inv,'audit',id,delta,{...audit,referenceIssues})
+  const {importGate}=await import('./import-readiness.mjs')
+  const scan=accepting&&options.code?(await import('./scan-project.mjs')).scanProject(options.code,{model:input.render(),...scanOptions}):undefined
+  result.importReadiness=importGate(content.importChecks,referenceWarnings,scan)
+  if(mode==='accept'){
+   inv.verifySource()
+   if(result.importReadiness.status!=='accepted')process.exitCode=1
+  }
   Object.assign(result,{sourceScope,referenceWarnings,coverage,projectReadiness,warnings:[...new Set([...inv.warnings,...warnings])]})
   Object.assign(result,{featureCandidates:content.featureCandidates,testing:content.testing,passports:content.passports,assets:content.assets,technical:content.technical,memory:content.memory,health:content.health})
  }
  if(content.architecture)result.architecture=content.architecture
- if(mode==='import')Object.assign(result,{entries:inv.entries,links:inv.links})
+ if(importing){
+  const {importPlan}=await import('./import-plan.mjs')
+  const plan=importPlan(input,inv,options.code,scanOptions)
+  const {importGate}=await import('./import-readiness.mjs')
+  // Review the recorded input, never the prospective staged changes.
+  const {reviewDocuments}=await import('./project-summary.mjs')
+  const {referenceWarnings}=reviewDocuments(input,model,inv,{referenceIssues})
+  const importChecks=importGate(content.importChecks,referenceWarnings,options.code?plan.preview.scan:undefined)
+  Object.assign(result,{entries:inv.entries,links:inv.links,importPlan:plan.preview,importChecks})
+  if(options.stage){
+   const {stageImport}=await import('./import-stage.mjs')
+   result.staged=stageImport(input,inv,plan,options.stage,options.confirm)
+  }
+ }
  if(updating){
   const legacy=basename(root)!=='.room'||!!input.legacy||model.schemaVersion!==1
   const firstLegacy=legacy&&delta.newProject
@@ -118,6 +160,7 @@ if(mode==='impact'){
   if(preview)Object.assign(result,{filesWritten:0,blocked:inv.integrity.blocked,plannedFiles:targets,requiresLegacyApproval:firstLegacy})
   else Object.assign(result,{filesWritten:targets,historyReceipt:inv.historyReceipt})
  }
- console.log(audit.compact?JSON.stringify(compactAudit(result,referenceIssues,audit.section)):JSON.stringify(result,null,2))
+ if(mode==='accept')console.log(JSON.stringify({project:model.id,revision:inv.revision,integrity:inv.integrity.state,counts,coverage:result.coverage,...result.importReadiness},null,2))
+ else console.log(audit.compact?JSON.stringify(compactAudit(result,referenceIssues,audit.section)):JSON.stringify(result,null,2))
 }
 }

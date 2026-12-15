@@ -16,7 +16,7 @@ function imports(file,path){
 }
 
 // Resolve against declared paths only. An ambiguous stem is a gap, never a guessed import.
-function dependencyIndex(files){
+export function dependencyIndex(files){
  const exact=new Set(files.map(f=>f.path)),aliases=new Map()
  for(const path of exact){
   const stem=path.replace(/\.[cm]?[jt]sx?$/i,'')
@@ -27,6 +27,12 @@ function dependencyIndex(files){
   }
  }
  const dependencies=[],gaps=new Set(),seen=new Set()
+ function lookup(key){
+  if(exact.has(key))return {status:'resolved',path:key}
+  const options=aliases.get(key)
+  if(options?.size===1)return {status:'resolved',path:options.values().next().value}
+  return {status:options?'ambiguous':'missing'}
+ }
  function collect(from,deps){
   if(seen.has(from))return
   seen.add(from)
@@ -35,14 +41,13 @@ function dependencyIndex(files){
   for(const spec of deps||[]){
    if(!spec.startsWith('.'))continue
    const key=posix.normalize(posix.join(posix.dirname(from),spec)).replace(/\/$/,'')
-   const options=aliases.get(key)
-   const to=exact.has(key)?key:options?.size===1?[...options][0]:undefined
+   const {path:to}=lookup(key)
    if(to)matches.add(to)
    else gaps.add(from)
   }
   for(const to of matches)dependencies.push({from,to})
  }
- return {dependencies,gaps,collect,seen}
+ return {dependencies,gaps,collect,seen,lookup}
 }
 
 function profile(m,defaults){

@@ -11,9 +11,39 @@
 .workspace .graph .screen button {grid-template-columns:minmax(0,1fr)}
 .workspace .graph .screen[data-match=true] {opacity:1;box-shadow:0 0 0 4px var(--good)}
 .workspace .graph .screen button:focus-visible {outline-offset:-5px;outline:3px solid var(--ring)}
-.graph .gf-other .react-flow__edge-path {opacity:.54}
-.graph .gf-in .react-flow__edge-path {stroke-dasharray:7 4}
-.graph[data-sitemap=navigation] .react-flow__edge-path {stroke-dasharray:2 5;stroke-linecap:round}
+.graph .react-flow__handle{opacity:0}
+.graph .gf-rank{position:absolute;border-radius:18px;outline:1px dashed var(--input);background:color-mix(in srgb,var(--link) 3%,transparent);pointer-events:none;z-index:-1}
+.graph .gf-rank span{position:absolute;top:6px;left:18px;font-size:13px;line-height:20px;font-weight:600;color:var(--muted);background:var(--canvas);padding-inline:6px}
+.graph .gf-underlay{stroke:var(--canvas)}
+.graph .gf-related:not(:hover,:focus,.selected).gf-other .react-flow__edge-path{opacity:.72}
+.graph .gf-extra.gf-other:not(:hover,:focus,.selected) .react-flow__edge-path{opacity:.78}
+.graph :is(.gf-in,.gf-out,.gf-other) .react-flow__edge-path{stroke-linejoin:round;stroke-linecap:round}
+.graph .gf-other:not(:hover,:focus,:focus-within,.selected) circle{opacity:.45}
+.graph .react-flow__edge:is(:focus,:hover,.selected) .react-flow__edge-path{stroke:var(--link)!important;stroke-width:3px!important}
+.graph .gf-related .react-flow__edge-path{stroke-dasharray:6 5}
+.graph .gf-extra .react-flow__edge-path{stroke-dasharray:5 5}
+.graph .gf-rank[data-platform=true]{background:color-mix(in srgb,var(--link) 6%,var(--canvas));outline:none}
+.graph .gf-rank[data-platform=true]:nth-child(even){background:color-mix(in srgb,#c88848 8%,var(--canvas))}
+.graph .gf-rank[data-platform=true] span{background:none;top:10px;font-size:15px;line-height:21px;letter-spacing:.06em;text-transform:uppercase}
+.graph .gf-key{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:12px;line-height:18px;flex-wrap:wrap;align-self:center}
+.graph .gf-key span{display:inline-flex;align-items:center;gap:6px}
+.graph .gf-key span:before{content:"";width:22px;border-top:2px solid var(--link)}
+.graph .gf-key span+span:before{border-top:2px dashed var(--edge)}
+.graph .gf-key small{font-size:inherit}
+.graph .gf-tools button[aria-pressed=true]{background:var(--soft);color:var(--link)}
+.workspace .graph .screen[data-wire=true] button{gap:5px;padding:10px;grid-template-rows:130px auto auto auto}
+.workspace .graph .screen[data-wire=true] :is(img,em){grid-row:1;height:130px;margin:0 0 3px}
+.workspace .graph .screen[data-wire=true] em{font-size:13px;background:repeating-linear-gradient(-45deg,var(--canvas) 0 9px,transparent 9px 18px);border:1px dashed var(--input);border-radius:8px}
+.workspace .graph .screen[data-wire=true] strong{grid-row:2;line-height:1.2;font-size:16px;margin-top:4px}
+.workspace .graph .screen[data-wire=true] .badge{grid-row:3;justify-self:start}
+.workspace .graph .screen[data-wire=true] .gf-route{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workspace .graph .screen[data-wire=true] .gf-platform{font-size:11px}
+/* Keep titles legible in the fitted map without resizing cards on zoom. */
+.workspace .graph .screen[data-wire=true][data-compact=true] strong{font-size:19px;line-height:1.1}
+.workspace .graph .screen[data-wire=true][data-compact=true] em{font-size:15px}
+.graph .gf-compact.gf-extra .react-flow__edge-path,.graph .gf-compact.gf-related .react-flow__edge-path{stroke-width:2.4px!important;stroke-dasharray:8 6}
+@media(max-width:760px){.graph .gf-key{gap:8px}.graph .gf-key small{display:none}}
+
 .graph[data-mode=Wireflow] .gf-other:not(:hover,:focus) .react-flow__edge-textwrapper,
 .graph .gf-compact .react-flow__edge-textwrapper {display:none}
 /* Reserve the toolbar's actual height, including wrapped rows at narrow widths. */

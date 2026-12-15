@@ -1,8 +1,15 @@
-# Genora 4.1.0
+# Genora 4.2.0 · Project Intelligence & Traceability
 
-Kandidat dalam pengujian. Versi pada [manifest](.codex-plugin/plugin.json) menunjukkan isi checkout saat ini. Periksa tag dan commit sebelum memasang rilis dari GitHub.
+15 Desember 2026 · [Tag v4.2.0](https://github.com/GlennAyden/Genora/releases/tag/v4.2.0) · [Manifest plugin](.codex-plugin/plugin.json)
 
 ## Perubahan untuk pengguna
+
+- Genora dapat memindai proyek yang sudah berjalan. Telusuri layar, pemanggil API, fungsi, akses data dan tes dari kode serta dokumentasi yang tersedia. Peta lama tetap dapat dibuka tanpa migrasi.
+- Gunakan `node open.mjs content impact "<folder-dokumen>" --code "<repositori>" --file "<jalur-relatif>"` dari folder generator untuk mencari bagian yang terdampak dan tes yang perlu diulang. Lihat [panduan impor](skills/studio-content/references/Import.md) untuk meninjau sumber, pembanding dan batas pemindaian.
+- Pemeriksaan statis memisahkan masukan, hasil, render, respons browser dan hasil kelompok. Cocokkan bukti dengan revisi dan lingkungan uji sebelum menyatakan tes lulus.
+- Canvas menata layar dan garis penghubung, termasuk lompatan dan alur balik. Panel detail dapat dilipat. Health menunjukkan perubahan bukti dan batas penelusuran.
+
+## Dukungan yang dipertahankan
 
 - Studio menghubungkan fitur dengan kebutuhan, kode, tugas, perubahan dan bukti pengujian. Navigasi memakai bahasa Inggris. Dokumen tetap mengikuti bahasa sumber.
 - Proyek baru dapat dimulai dengan profil sesuai kebutuhan. Contoh web dan API bisa dicoba di direktori terpisah. Generator menolak pembuatan proyek di repositori, plugin atau cache Genora. Proyek lama tetap dapat dibaca tanpa migrasi otomatis.

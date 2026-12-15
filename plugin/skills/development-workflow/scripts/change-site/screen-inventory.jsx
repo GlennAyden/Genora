@@ -13,7 +13,7 @@ import {screenInventory,inventoryURL,inventorySelection,variantsByContext,previe
 import {Preview,Results} from './screen-results.jsx'
 import {ResourceLayout,ResourceSelect,useResourceFilters} from './resource-filters.jsx'
 
-export function ScreenLinks({m,a,v={},device,state,mode}){
+export function ScreenLinks({m,a,v={},device,state,mode,foldable=false}){
  const player=mode==='Prototipe'
  const scope=player?screenScope(m,a.id).scope:null
  const inlineReview=player&&!v.design&&!v.actual&&!v.prototypeImage
@@ -22,13 +22,20 @@ export function ScreenLinks({m,a,v={},device,state,mode}){
  const doc=specLink(m.docs,a.docId||a.doc)
  const criteria=screenCriteria(m,a)
  const changes=m.content?.changePages?.items?.filter(x=>x.scope?.screens?.includes(a.id))||[]
+ const arrow=foldable?<span aria-hidden="true">→</span>:' →'
+ const hasLinks=a.featureIds?.length||criteria.length||a.requirement||a.componentIds?.length||a.components?.length||doc||a.evidence
  const links=<>
-  {!!a.featureIds?.length&&<div className="xp-links">{a.featureIds.map(id=><a key={id} href={recordURL('features',id,m)}>Feature · {named(m.features,id)} →</a>)}</div>}
-  {criteria.length?<div className="xp-links">{criteria.map(c=><a key={c.id} href={requirementsURL(c.requirementId?{id:c.requirementId}:{q:c.id})}>Requirements · {c.id} →</a>)}</div>:a.requirement&&<p>{a.requirement}</p>}
-  {(a.componentIds?.length||a.components?.length)>0&&<a href={screenLink('Catalog','',{cat_screen:a.id})}>Components · {a.componentIds?.length?names(m.components,a.componentIds):a.components.join(' · ')} →</a>}
-  {doc&&<p><a href={doc}>Specification ↗</a></p>}
+  {!!a.featureIds?.length&&<div className="xp-links">{a.featureIds.map(id=><a key={id} href={recordURL('features',id,m)}>Feature · {named(m.features,id)}{arrow}</a>)}</div>}
+  {criteria.length?<div className="xp-links">{criteria.map(c=><a key={c.id} href={requirementsURL(c.requirementId?{id:c.requirementId}:{q:c.id})}>Requirements · {c.id}{arrow}</a>)}</div>:a.requirement&&<p>{a.requirement}</p>}
+  {(a.componentIds?.length||a.components?.length)>0&&<a href={screenLink('Catalog','',{cat_screen:a.id})}>Components · {a.componentIds?.length?names(m.components,a.componentIds):a.components.join(' · ')}{arrow}</a>}
+  {doc&&(foldable?<a href={doc}>Specification<span aria-hidden="true">↗</span></a>:<p><a href={doc}>Specification ↗</a></p>)}
   {!player&&a.evidence&&<p>{a.evidence}</p>}
  </>
+ const viewsMenu=<div className="xp-actions">
+   <a href={url('ScreenMap')}>Screens{arrow}</a>
+   {mode!=='Desain'&&<a href={url('Design')}>Design{arrow}</a>}
+   {mode!=='Prototipe'&&<a href={url('Prototype')}>Prototype{arrow}</a>}
+  </div>
  return <div className="xp-cross">
   {player&&<>
    <h3>Prototype review</h3>
@@ -36,23 +43,22 @@ export function ScreenLinks({m,a,v={},device,state,mode}){
    <p>{criteria.length||'No'} linked {criteria.length===1?'criterion':'criteria'} · {scope.cases.length||'No'} linked {scope.cases.length===1?'test':'tests'}</p>
    <small>{scope.evidence.length?scope.evidence.join(' · '):a.evidence?'Screen note available':'No linked evidence'}</small>
   </>}
-  {mode!=='Peta layar'&&!inlineReview&&<>
-  {!player&&<h3>Open view</h3>}
-  <div className="xp-actions">
-   <a href={url('ScreenMap')}>Screens →</a>
-   {mode!=='Desain'&&<a href={url('Design')}>Design →</a>}
-   {mode!=='Prototipe'&&<a href={url('Prototype')}>Prototype →</a>}
-  </div></>}
+  {mode!=='Peta layar'&&!inlineReview&&(foldable?
+   <details open><summary>Open view</summary>{viewsMenu}</details>:<>{!player&&<h3>Open view</h3>}{viewsMenu}</>)}
   {player&&a.evidence&&<p>{a.evidence}</p>}
-  {!player&&links}
+  {!player&&!foldable&&links}
+  {foldable&&!!hasLinks&&<details open>
+   <summary>Related links</summary>
+   <div className="xp-references">{links}</div>
+  </details>}
   <details className="xp-related">
    <summary>{player?'Testing & related work':'Related work'}</summary>
    {player&&links}
    <div className="xp-actions">
-    {['Integration','Testing'].map(view=><a key={view} href={url(view)+'&scope=screen'}>{view} →</a>)}
-    <a href={screenLink('Assets','',{as_screen:a.id})}>Assets →</a>
-    {a.featureIds?.map(id=><a key={id} href={screenLink('Tasks','',{feature:id})}>Tasks · {named(m.features,id)} →</a>)}
-    {changes.map(g=><a key={g.id} href={recordURL('changes',g.id,m)}>Change · {g.title||g.id} →</a>)}
+    {['Integration','Testing'].map(view=><a key={view} href={url(view)+'&scope=screen'}>{view}{arrow}</a>)}
+    <a href={screenLink('Assets','',{as_screen:a.id})}>Assets{arrow}</a>
+    {a.featureIds?.map(id=><a key={id} href={screenLink('Tasks','',{feature:id})}>Tasks · {named(m.features,id)}{arrow}</a>)}
+    {changes.map(g=><a key={g.id} href={recordURL('changes',g.id,m)}>Change · {g.title||g.id}{arrow}</a>)}
    </div>
    {!player&&!a.evidence&&<p>No screen evidence note.</p>}
   </details>
@@ -158,6 +164,7 @@ export function Screens({m,current,pick}){
  const variant=a=>a===selected?{device:chosen.device,state:chosen.state,variant:chosen.viewId}:{}
  const control=([key,label,empty,options])=>options.length>0&&<ResourceSelect key={key} {...{label,empty,options}} value={state[key]} change={value=>update({[key]:value})}/>
  const grid=state.layout==='grid'
+ const evidence=m.content.screenEvidence
  return <section className="xp-inventory product-summary" ref={root} onKeyDown={e=>{if(e.key==='Escape'&&!closed&&selected)dismiss()}}>
   <div className="xp-head">
    <h1>Screens</h1>
@@ -165,10 +172,10 @@ export function Screens({m,current,pick}){
     <FullScreen/>
    </div>
   </div>
-  {m.content.screenEvidence&&<details className="ps-note">
-   <summary>Code evidence · {m.content.screenEvidence.code} done · {m.content.screenEvidence.visual} visually verified</summary>
-   <p>{m.content.screenEvidence.design} approved designs · {m.content.screenEvidence.prototype} approved code prototypes · {m.content.screenEvidence.implemented} with implementation evidence after approval · {m.content.screenEvidence.runtime} with documented runtime passes</p>
-   <p>Legacy code evidence reflects recorded sources. A route alone cannot establish runtime behavior or visual parity. Counts are independent and apply across filters.</p>
+  {evidence&&<details className="ps-note">
+   <summary>Screen evidence · {evidence.sourceMapped!=null&&<>{evidence.sourceMapped} of {evidence.screens} mapped to source · </>}{evidence.code} mapped and marked Done · {evidence.visual} visually verified</summary>
+   <p>{evidence.design} approved designs · {evidence.prototype} approved code prototypes · {evidence.implemented} with implementation evidence after approval · {evidence.runtime} with documented runtime passes</p>
+   <p>{m.schemaVersion?'Source mapping requires valid source evidence for the screen.':'Legacy projects use recorded source references.'} A route alone cannot establish runtime behavior or visual parity. Counts cover all screens across filters.</p>
   </details>}
   <div className="si-gaps" role="group" aria-label="Coverage within current search and filters">
    {[{gap:'',label:'All screens',count:total},...gaps].map(({gap,label,count})=><button key={gap} aria-pressed={state.gap===gap} onClick={()=>update({gap:state.gap===gap?'':gap})}>{label} <b>{count}</b></button>)}

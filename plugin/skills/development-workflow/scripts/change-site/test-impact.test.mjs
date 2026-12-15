@@ -47,6 +47,76 @@ test('explicit related targets and criteria reach tests without following shared
  assert.deepEqual(cases(testImpact(m,inv,['AC-1'])),['TC-Z'])
  assert.deepEqual(cases(testImpact(m,inv,['API-B'])),['TC-B','TC-Z'])
 })
+function journeys(){
+ const action=(id,to)=>({id,label:id,to})
+ const base=pair()
+ return {...base,
+  requirements:[{id:'REQ-B',featureId:'FEAT-B',text:'Resume'}],
+  criteria:[{id:'AC-B',requirementId:'REQ-B',text:'Keep the current session'}],
+  screens:[
+   {id:'SCR-HOME',name:'Home',featureIds:['FEAT-A'],actions:[
+    action('ACT-SHORT','SCR-DETAIL'),action('ACT-OPEN','SCR-LIST'),action('ACT-OTHER','SCR-DETAIL')]},
+   {id:'SCR-LIST',name:'Sessions',featureIds:['FEAT-B'],actions:[action('ACT-RESUME','SCR-DETAIL')]},
+   {id:'SCR-DETAIL',name:'Session',actions:[action('ACT-DIALOG','SCR-DETAIL'),action('ACT-END','SCR-END')]},
+   {id:'SCR-END',name:'Close'}
+  ],
+  flows:[{id:'FLOW-A',name:'Resume',startId:'SCR-HOME',actionIds:['ACT-OPEN','ACT-RESUME','ACT-DIALOG','ACT-END']}],
+  cases:[
+   {...tc('TC-RESUME','SCR-LIST'),criterionIds:['AC-B'],relatedIds:['SCR-DETAIL','SCR-HOME']},
+   tc('TC-HOME','SCR-HOME'),tc('TC-LIST','SCR-LIST'),tc('TC-DETAIL','SCR-DETAIL'),tc('TC-END','SCR-END'),
+   {...tc('TC-OTHER','SCR-HOME'),relatedIds:['SCR-DETAIL','ACT-OTHER']},
+   {...tc('TC-DISTANT','SCR-HOME'),relatedIds:['SCR-END']}
+  ],
+  findings:[],events:[{...base.events[0],affectedIds:['ACT-SHORT']}]
+ }
+}
+test('action and flow retests require both screens of a step, even when both are secondary case references',()=>{
+ const m=journeys(),original=structuredClone(m),inv=validate(m)
+ for(const id of ['ACT-SHORT','ACT-RESUME','FLOW-A','CHG-1']){
+  const result=testImpact(m,inv,[id])
+  assert.deepEqual(cases(result),['TC-RESUME'])
+  assert.equal(result.items[0].indirect,true)
+  assert.ok(result.items[0].reason.includes(id))
+  assert.match(result.items[0].reason,/Kandidat tidak langsung.*ACT-(SHORT|RESUME).*SCR-(HOME|LIST) → SCR-DETAIL.*AC-B.*TC-RESUME/)
+  assert.ok(result.featureIds.includes('FEAT-B'))
+  assert.ok(result.limits.some(x=>/pasangan layar/i.test(x)))
+  assert.ok(!result.ids.includes('ACT-OTHER')&&!result.ids.includes('SCR-DETAIL'))
+ }
+ for(const id of ['ACT-DIALOG','ACT-END'])assert.deepEqual(cases(testImpact(m,inv,[id])),[])
+ assert.deepEqual(cases(testImpact(m,inv,['SCR-LIST'])),['TC-LIST','TC-RESUME'])
+ assert.deepEqual(m,original)
+})
+test('an indirect candidate retains its regression link without adding other cases on the bug target',()=>{
+ const m=journeys()
+ m.findings=[{id:'FND-B',name:'Expired session',severity:'High',priority:'P1',targetId:'SCR-LIST',regressionCaseId:'TC-RESUME'}]
+ const result=testImpact(m,validate(m),['ACT-SHORT'])
+ assert.deepEqual(cases(result),['TC-RESUME'])
+ assert.deepEqual(result.findingIds,['FND-B'])
+ assert.match(result.items[0].reason,/Regresi FND-B.*Kandidat tidak langsung/)
+})
+test('a selected flow follows explicit step mappings without crossing over to another flow sharing a step',()=>{
+ const m=journeys()
+ m.flows.push({id:'FLOW-B',name:'Another flow',startId:'SCR-LIST',actionIds:['ACT-RESUME']})
+ m.cases.push(tc('TC-FLOW','FLOW-B'))
+ m.cases[0].relatedIds.push('ACT-RESUME')
+ const inv=validate(m)
+ const selected=testImpact(m,inv,['FLOW-A'])
+ assert.deepEqual(selected.items,[{caseId:'TC-RESUME',reason:'FLOW-A → ACT-RESUME → TC-RESUME'}])
+ assert.deepEqual(cases(testImpact(m,inv,['ACT-RESUME'])),['TC-FLOW','TC-RESUME'])
+ assert.deepEqual(cases(testImpact(m,inv,['ACT-SHORT'])),[])
+})
+test('a screen pair on another device or platform does not imply action coverage',()=>{
+ const m=journeys()
+ m.targets=[{id:'TGT-A',name:'Phone',platform:'android',technology:'Kotlin'},
+  {id:'TGT-B',name:'Tablet',platform:'ios',technology:'Swift'}]
+ for(const s of m.screens)Object.assign(s,{platformId:'TGT-A',navigationKind:'screen'})
+ m.screens[0].views=[{id:'VIEW-M',device:'Mobile',state:'Default'}]
+ m.screens[0].actions[0].device='Mobile'
+ const target=(targetId,device)=>({targetId,device,environment:'local'})
+ m.cases=[target('TGT-A','Mobile'),target('TGT-A','Tablet'),target('TGT-B','Mobile')].map((row,i)=>({
+  ...tc('TC-'+i,'AC-B'),relatedIds:['SCR-HOME','SCR-DETAIL'],targets:[row]}))
+ assert.deepEqual(cases(testImpact(m,validate(m),['ACT-SHORT'])),['TC-0'])
+})
 test('legacy and unknown roots report mapping limits without inventing case counts',()=>{
  const m={screens:[{id:'home',name:'Home',source:'src/home.js'}]}
  const result=testImpact(m,validate(m),['unmapped'],['src/home.js','src/other.ts'])
@@ -96,4 +166,74 @@ test('relative imports and test imports change fingerprints transitively and reo
 test('cycles terminate, distinct imports yield one dependency per path and no self-hash',()=>{
  const architecture={dependencies:[{from:'a.ts',to:'b.ts'},{from:'b.ts',to:'a.ts'},{from:'a.ts',to:'b.ts'}]}
  assert.deepEqual(dependencyFiles(architecture,'a.ts'),['b.ts'])
+})
+
+test('document paths reuse the registry ID, including a legacy source and a room-relative anchor',()=>{
+ const m=pair()
+ m.features[0].docId='DOC-A'
+ const inv=validate(m,[{id:'DOC-A',path:'product.md'}])
+ const expected=testImpact(m,inv,['DOC-A'])
+ assert.ok(expected.items.length)
+ for(const path of ['product.md','.room/product.md','./.room\\product.md#section','PRODUCT.md']){
+  const result=testImpact(m,inv,[],[path])
+  assert.deepEqual({...result,paths:[]},expected)
+  assert.equal(result.paths.length,1)
+ }
+ const legacy={screens:[]}
+ const old=validate(legacy,[{id:'DOC-B',path:'system/01-brief.md'}])
+ assert.deepEqual(testImpact(legacy,old,[],['system\\01-brief.md']).ids,['DOC-B'])
+})
+test('document paths neither escape their root nor silently pick a case-folded collision',()=>{
+ const m=pair(),inv=validate(m,[{id:'DOC-A',path:'product.md'},{id:'DOC-B',path:'Product.md'}])
+ const ambiguous=testImpact(m,inv,[],['PRODUCT.md'])
+ assert.equal(ambiguous.ids.length,0)
+ assert.ok(ambiguous.limits.some(x=>/ambigu.*DOC-A.*DOC-B/.test(x)))
+ const unsafe=testImpact(m,inv,[],['../product.md','.room/../product.md','/product.md','D:\\product.md'])
+ assert.deepEqual(unsafe.ids,[])
+ assert.ok(unsafe.limits.length)
+ assert.deepEqual(testImpact(m,inv,[],['.room/Product.md']).ids,['DOC-B'])
+})
+
+test('Markdown impact follows owned definitions, never a sibling file or a neighboring screen by ID',()=>{
+ const m=pair()
+ m.screens=['A','B','C'].map(k=>({id:'SCR-'+k,name:k,featureIds:['FEAT-A']}))
+ m.cases=[tc('TC-1','SCR-A'),tc('TC-2','SCR-B'),tc('TC-3','SCR-C'),{...tc('TC-4','SCR-C'),relatedIds:['SCR-A']}]
+ m.findings=[]
+ const inv=validate(m,[{id:'DOC-X',path:'experience.md'},{id:'DOC-Y',path:'old/experience.md'}])
+ inv.entries=m.screens.map(({id})=>({id,source:id==='SCR-C'?'old/experience.md':'experience.md'}))
+ const byId=testImpact(m,inv,['DOC-X'])
+ assert.deepEqual(cases(byId),['TC-1','TC-2','TC-4'])
+ assert.deepEqual(cases(testImpact(m,inv,[],['.room/experience.md'])),cases(byId))
+ assert.deepEqual(cases(testImpact(m,inv,[],['old/experience.md'])),['TC-3','TC-4'])
+ assert.deepEqual(cases(testImpact(m,inv,['SCR-A'])),['TC-1','TC-4'])
+ assert.deepEqual(cases(testImpact(m,inv,['SCR-B'])),['TC-2'])
+ assert.deepEqual(cases(testImpact(m,inv,[],['../experience.md'])),[])
+})
+test('a shared task does not turn its other owner into a feature dependency',()=>{
+ const m=pair()
+ m.tasks=[{id:'TASK-1',name:'Review',status:'Planned',featureIds:['FEAT-A','FEAT-B']}]
+ const inv=validate(m)
+ const single=testImpact(m,inv,['FEAT-A'])
+ assert.deepEqual(single.featureIds,['FEAT-A'])
+ assert.deepEqual(single.contextFeatureIds,['FEAT-B'])
+ assert.deepEqual(cases(single),['TC-A','TC-Z'])
+ assert.deepEqual(testImpact(m,inv,['TASK-1']).featureIds.sort(),['FEAT-A','FEAT-B'])
+ m.features[1].dependsOn=['FEAT-A']
+ const consumer=testImpact(m,validate(m),['FEAT-A'])
+ assert.deepEqual(consumer.featureIds.sort(),['FEAT-A','FEAT-B'])
+ assert.deepEqual(cases(consumer),['TC-A','TC-B','TC-Z'])
+ assert.equal(consumer.contextFeatureIds,undefined)
+})
+test('the platform definition in INDEX reaches its own case environments only',()=>{
+ const m=pair()
+ m.targets=[{id:'TGT-A',name:'Phone',platform:'android',technology:'Kotlin'},
+  {id:'TGT-B',name:'Tablet',platform:'ios',technology:'Swift'}]
+ m.cases=m.cases.slice(0,2)
+ for(const [i,c] of m.cases.entries())c.targets=[{targetId:m.targets[i].id,device:'Mobile',environment:'local'}]
+ const inv=validate(m,[{id:'DOC-INDEX',path:'INDEX.md'},{id:'DOC-OTHER',path:'other.md'}])
+ inv.entries=[{id:'TGT-A',source:'INDEX.md'},{id:'TGT-B',source:'other.md'}]
+ const selected=testImpact(m,inv,[],['.room/INDEX.md'])
+ assert.deepEqual(cases(selected),['TC-A'])
+ assert.deepEqual(cases(selected),cases(testImpact(m,inv,['TGT-A'])))
+ assert.deepEqual(cases(testImpact(m,inv,['DOC-OTHER'])),['TC-B'])
 })

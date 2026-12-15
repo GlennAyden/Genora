@@ -8,6 +8,8 @@ Genora is a Codex plugin for software development and academic writing. Its five
 
 The name draws on *genesis*, the beginning of something new, and *aurora*, the first light of dawn.
 
+[Genora 4.2.0 · Project Intelligence & Traceability](https://github.com/GlennAyden/Genora/releases/tag/v4.2.0) adds read-only code scanning, change impact analysis, and test suggestions with links to their source.
+
 ## Install the plugin
 
 You need Git and a version of the Codex CLI that supports `codex plugin`.
@@ -60,9 +62,13 @@ Run these commands from the same `change-site` directory. Replace the placeholde
 | Create a sample project in a new folder under an existing directory | `node open.mjs example "<parent-directory>/book-loans"` |
 | Initialize a new project in an existing directory | `node open.mjs init "<project-directory>/.room" "My project"` |
 | Inspect an existing project without migrating it | `node open.mjs content audit "<source-directory>" --compact` |
+| Preview the mappings for an existing repository | `node open.mjs content import "<source-directory>" --code "<repository>"` |
+| Find affected operations and tests for a source file | `node open.mjs content impact "<source-directory>" --code "<repository>" --file "<repo-relative-path>"` |
 | Preview a project without editing it | `node open.mjs "<source-directory>" --read-only --port 0` |
 
 For an existing project, point `<source-directory>` to its `.room` folder or the legacy folder containing Markdown files and `studio.json`. Skip `init` for existing projects.
+
+Use the [import guide](plugin/skills/studio-content/references/Import.md) to review proposed links before saving them. Static scans do not run the application or its tests. The impact report keeps recorded cases in `items` and suggested reruns in `codeImpact.testCandidates`.
 
 For the sample above, open `<parent-directory>/book-loans/.room` and look for `FEAT-001` in **Features**. Follow the [first steps guide](plugin/skills/development-workflow/references/FirstSteps.md) or run `node open.mjs --help` for more commands.
 

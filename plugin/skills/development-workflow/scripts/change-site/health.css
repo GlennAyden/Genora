@@ -106,3 +106,11 @@
 .hc-integrity button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:7px;padding:8px 12px;margin:5px 8px 5px 0;cursor:pointer}
 .hc-integrity button:disabled{opacity:.6;cursor:wait}
 .hc-integrity button:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
+.health .hc-relations{display:grid;gap:10px;min-width:0;max-width:48rem;margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.health .hc-relations legend,.health .hc-relations strong{font-weight:600;color:var(--text)}
+.health .hc-relations label{display:grid;gap:4px;min-width:0}
+.health .hc-relations input,.health .hc-relations select,.health .hc-relations textarea{min-width:0;max-width:100%;padding:8px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px}
+.health .hc-relations>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.health .hc-relations button{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:7px}
+.health .hc-relations button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+.health .hc-relations p:empty{display:none}
