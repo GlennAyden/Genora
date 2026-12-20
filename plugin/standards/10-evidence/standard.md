@@ -41,7 +41,7 @@ Tambahkan objek `testing` pada blok data Validation hanya bila informasi itu ter
 }
 ~~~
 
-Gunakan satu kebutuhan per pasangan fitur dan jenis tes. `required` dan `not-created` menambah syarat penyelesaian pada proyek dengan standar kesiapan aktif. Ganti `not-created` dengan `required` setelah tersedia. `not-applicable` memerlukan alasan dan tidak meniadakan kegagalan yang tercatat. Tanpa kebijakan atau kasus yang diketahui, tampilkan ketidakpastian. Pemetaan kosong belum membuktikan tes tidak ada. Untuk lingkungan dan target wajib gunakan `environments` atau `targets` pada kasus sesuai aturan multiplatform. Tambahkan run baru saat pengujian ulang.
+Gunakan satu kebutuhan per pasangan fitur dan jenis tes. `required` dan `not-created` menambah syarat penyelesaian pada proyek dengan standar kesiapan aktif. Ganti `not-created` dengan `required` setelah tersedia. Isi `reason` yang bermakna untuk `not-created` dan `not-applicable`. Teks kosong atau spasi saja ditolak. Untuk `required`, alasan boleh tidak disertakan. Pengecualian tidak meniadakan kegagalan yang tercatat. Tanpa kebijakan atau kasus yang diketahui, tampilkan ketidakpastian. Pemetaan kosong belum membuktikan tes tidak ada. Untuk lingkungan dan target wajib gunakan `environments` atau `targets` pada kasus sesuai aturan multiplatform. Tambahkan run baru saat pengujian ulang.
 
 ### Sumber dan batas
 

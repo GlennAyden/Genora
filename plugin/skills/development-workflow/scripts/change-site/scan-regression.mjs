@@ -1,3 +1,4 @@
+import {sameIdentity} from './file-identity.mjs'
 import {readScopeManifest} from './scope-audit.mjs'
 import {closeSync,constants,fstatSync,lstatSync,openSync,readSync,realpathSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -12,7 +13,7 @@ const rows=v=>Array.isArray(v)?v:[]
 const valid=v=>typeof v==='string'&&v.length>0&&v.length<=1152&&!/[\u0000-\u001f]/.test(v)
 const key=JSON.stringify
 const ordered=map=>[...map.keys()].sort()
-const sameFile=(a,b)=>b.isFile()&&b.nlink===1n&&a.ino===b.ino&&a.dev===b.dev&&a.size===b.size&&a.mtimeNs===b.mtimeNs
+const sameFile=(a,b)=>b.isFile()&&b.nlink===1n&&sameIdentity(a,b)&&a.size===b.size&&a.mtimeNs===b.mtimeNs
 
 // A full content import includes evidence for the entire project. Read this
 // explicit input with a separate budget from the per-module discovery budget.

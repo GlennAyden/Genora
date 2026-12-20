@@ -1,0 +1,15 @@
+/* Shared defaults precede page modules. Keep every rule scoped to the new workspace. */
+@import './workspace.css';
+@import './workspace-finder.css';
+@import './workspace-overview.css';
+@import './workspace-product.css';
+@import './workspace-features.css';
+@import './workspace-design.css';
+@import './workspace-map.css';
+@import './workspace-quality.css';
+@import './workspace-releases.css';
+@import './workspace-operations.css';
+@import './workspace-knowledge.css';
+@import './workspace-settings.css';
+@import './workspace-simulation-tools.css';
+@import './workspace-responsive.css';

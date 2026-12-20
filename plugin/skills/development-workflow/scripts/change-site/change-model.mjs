@@ -14,7 +14,7 @@ function label(kind,x){
  return Object.hasOwn(aliases[kind],key)?aliases[kind][key]:statusLabel(x)||''
 }
 export const activeChange=x=>!(/^(done|cancelled|canceled|closed|released|archived|completed|rejected|selesai|ditolak|dibatalkan)$/i.test(x.status))&&
- (x.total>x.done||/^(in progress|in review|active|blocked|implementation|planned|pending|planning|draft|proposed|ready|sedang dikerjakan|terhambat)$/i.test(x.status))
+ (x.total>x.done||/^(in progress|in review|active|blocked|implementation|planned|pending|planning|draft|in discussion|agreed|in development|proposed|ready|sedang dikerjakan|terhambat)$/i.test(x.status))
 
 export function validationState(ids,runs,targets,info={}){
  if(!ids.length)return 'No linked tests'
@@ -46,7 +46,7 @@ export function changeRows(m,items){
   const blocked=work.filter(t=>t.status==='Blocked')
   const status=label('status',g.status),scale=label('scale',g.scale),type=label('type',g.type),priority=label('priority',g.priority)
   const flags={all:true,completed:/^(completed|released|closed)$/i.test(status),
-   progress:/^in progress$/i.test(status)||!status&&work.some(t=>/^in progress$/i.test(t.status)),
+   progress:/^in (progress|development)$/i.test(status)||!status&&work.some(t=>/^in progress$/i.test(t.status)),
    attention:!!(open.length||blocked.length||status==='Blocked'||['Failed','Blocked','Partial','Unverified'].includes(validation))}
   const sources=g.docs.map(id=>docs.get(id)).filter(Boolean)
   const affected=s.features.map(id=>({id,name:caption(features.get(id))||id}))

@@ -4,6 +4,20 @@ Genora helps a team keep project knowledge current across changes of agent, tool
 
 [Framework overview](https://github.com/GlennAyden/Genora) · [Installation and offline use](skills/development-workflow/references/Installation.md) · [First steps](skills/development-workflow/references/FirstSteps.md) · [Release notes](RELEASE.md)
 
+## Studio Workspace
+
+Open **Workspace** from the Studio overview, or use `studio.html?workspace=overview` in a local preview. The sidebar links to Overview, Product, Features, Design, Architecture, Quality, Releases, Operations and Knowledge. Open Settings with the gear button, then select Developer Tools for isolated simulations. Press Ctrl+K or Cmd+K to find pages and records. Open Project & access in Settings to return to Classic Studio. Existing `?view=` links still open their original tools.
+
+Workspace reads a project snapshot. Release and operations views display recorded evidence. They do not deploy builds, poll services or perform recovery. Workspace review drafts and simulated actions leave source documents unchanged.
+
+## Studio Development
+
+Open `studio.html?development=overview` to follow work from discovery through requirements, impact, design, planning, implementation, validation and handoff. Board and List share the same task records. Inspect earlier attempts in task detail or follow a linked test to Workspace Quality. A result for one platform or revision does not establish the result for another. Simulations use separate data and leave project records unchanged.
+
+## Goal-driven development
+
+Start with the desired outcome. The host AI maintains a draft during discussion, proposes relevant improvements and translates agreed scope into a roadmap and linked views. It works through the authorized phases, records test batches and checks the final outcome against current evidence. See [the six stages](skills/development-workflow/references/Goal-Driven.md) and [how to review a replacement](skills/development-workflow/references/Replacement.md). Project checks are read-only. The host reviews consumers before removing obsolete implementation code.
+
 ## Choose the work you want to do
 
 Install `genora@genora-local` from the repository’s local Codex marketplace. If a standalone skill has the same name, use the plugin version for consistency. The host provides the model and reasoning settings.
@@ -66,6 +80,17 @@ node open.mjs scan "<repo>" "<outside>/scan.json" --canvas "<outside>/flow.html"
 ```
 
 Open the HTML locally. This offline map includes internal names and source locations. See [scope and suggested paths](skills/studio-content/references/Import.md#peta-full-stack) for the limits of static observations.
+
+### Find code and follow callers
+
+Use **Code relationships** inside the canvas to search beyond the visible diagram. Select a unique symbol and choose **Execution** for an application flow or **Structure** for code dependencies. Inspect **Health** for coverage. The same projection is available from the generator directory.
+
+```sh
+node open.mjs context code "<repo>" "<file>::<symbol>" --impact --budget 1500 --for-ai
+node open.mjs context code "<repo>" "<id>" --to "<target>" --mode execution --direction reverse
+```
+
+Studio reads mapped sources. An explicit scan can cover more files. Compare results only at matching scope and revision. [Context guidance](skills/development-workflow/references/Context.md#penelusuran-kode) describes evidence, limits and continuation. Python, Kotlin, Go, Rust, Java, C# and Swift use bundled local grammars. No external scanner or Python installation is needed. An approved relationship, a matched call and a passing runtime test are distinct records. Review the [scanner credits and license notices](SCANNER-NOTICES.md).
 
 ## Bring an existing project into Studio
 

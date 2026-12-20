@@ -101,6 +101,15 @@
 .fc-detail>div{display:flex;align-items:flex-start;flex-direction:column;gap:6px;overflow-wrap:anywhere}
 .fc-detail>div>*{max-width:100%}
 .fc-detail h3{font-size:13px;margin:0 0 4px}
+.fc-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));margin-top:16px;background:var(--soft);border-radius:10px;gap:14px;padding:14px}
+.fc-comparison>div{display:flex;align-items:flex-start;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere;font-size:13px}
+.fc-comparison h3{font-size:13px;margin:0 0 2px}
+.fc-comparison :is(small,code){font-size:12px;color:var(--muted);white-space:normal;display:block}
+.fc-comparison a{text-decoration:underline;text-underline-offset:2px;color:var(--link)}
+.fc-comparison [data-stack-result]{width:100%;border-top:1px solid var(--line);padding-top:6px}
+.fc-comparison [data-stack-result]>a{display:inline-block;margin-right:8px}
+.fc-comparison [data-stack-result="Verified"] b{color:var(--good)}
+.fc-comparison [data-stack-result="Failed"] b,.fc-comparison [data-stack-result="Blocked"] b{color:var(--fc-error)}
 .fc-evidence code{font-size:12px;white-space:normal}
 .fc-evidence a{display:inline-flex;align-items:center;gap:6px}
 .fc-side>div{width:100%}
@@ -149,3 +158,17 @@
  .fc-layer [data-flow-node][aria-pressed=true]{outline:3px solid Highlight}
  .fc-status i,.fc-kind i{border:1px solid CanvasText}
 }
+
+.gc-browser{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;min-width:0;background:var(--paper);overflow-wrap:anywhere}
+.gc-browser>summary{padding:11px 14px;font-weight:600;cursor:pointer}
+.gc-search{padding:4px 14px 12px}
+.gc-bar{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.gc-bar label{display:grid;gap:4px;min-width:0}
+.gc-search :is(button,input,select){font:inherit;color:inherit;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:7px;min-height:38px;background:var(--paper);padding:6px 9px}
+.gc-search button{margin:3px;white-space:normal;overflow-wrap:anywhere;text-align:left;cursor:pointer}
+.gc-search button:hover{border-color:currentColor}
+.gc-search select:focus-visible{outline:3px solid var(--ring)}
+
+.fc-fold{display:flex;flex-wrap:wrap;gap:.4rem;margin-block:.6rem}
+.fc-fold button,.fc-reveal{min-height:36px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.fc-reveal{display:block;text-align:start;margin-block:.3rem}

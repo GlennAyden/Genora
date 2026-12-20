@@ -13,10 +13,10 @@
 .pp-switch,.pp-actionbar,.pp-actionbar label,.pp-player .prototype-buttons button{display:flex;gap:8px;align-items:center}
 .pp-switch{flex-wrap:wrap}
 .pp-actionbar{justify-content:space-between;border-top:1px solid var(--line);padding-top:11px}
-.pp-actionbar label{cursor:pointer;font-size:13px;color:var(--muted)}
+.pp-actionbar label{min-height:24px;cursor:pointer;font-size:13px;color:var(--muted)}
 .pp-actionbar input{margin:0;accent-color:var(--link);width:16px;height:16px}
 .pp-player .prototype-buttons{flex-shrink:0;max-height: min(32dvh,225px);overflow:auto;scrollbar-width:thin;padding:4px;margin:-8px -4px -4px}
-.pp-player .prototype-buttons button{font-size:14px;font-weight:600;text-align:left;background:var(--soft);border:1px solid transparent;color:var(--link)}
+.pp-player .prototype-buttons button{min-height:36px;font-size:14px;font-weight:600;text-align:left;background:var(--soft);border:1px solid transparent;color:var(--link)}
 .pp-player .prototype-buttons button:hover{border-color:var(--link)}
 .pp-player .prototype-hotspot span,.pp-player .prototype-buttons button span{display:grid;place-items:center;flex:none;min-width:21px;height:21px;border-radius:50%;font-size:12px;font-weight:650;line-height:1;color:var(--on);background:var(--primary)}
 .pp-player .prototype-hotspot span{position:absolute;top:0;left:0;pointer-events:none;box-shadow:0 0 0 1px #fff}

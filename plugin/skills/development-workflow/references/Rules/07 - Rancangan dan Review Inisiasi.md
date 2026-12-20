@@ -1,5 +1,7 @@
 # Rancangan awal dan review inisiasi
 
+Gunakan [pemeriksaan kebutuhan](../Goal-Driven.md#feature-completeness-review) untuk inisiasi dan perubahan fitur.
+
 Berlaku pada enam domain inisiasi dengan kedalaman sesuai proyek. Tujuannya rancangan awal yang konkret dan siap direview, bukan sekadar formulir terisi. Urutan/ID mengikuti [panduan inisiasi](<../Dokumentasi Awal/00 - Panduan Dokumentasi Awal.md>); aturan ini tidak menginisialisasi atau mengubah proyek lama secara otomatis.
 
 ## Menyusun rancangan awal

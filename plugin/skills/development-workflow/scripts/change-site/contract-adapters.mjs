@@ -36,12 +36,27 @@ export function contractAdapters(ctx,scan,tools){
   return bound(left,body)&&operatorToken.kind===ts.SyntaxKind.ExclamationEqualsEqualsToken&&
    global(right,'undefined')&&serialization(n.whenTrue,body)&&global(n.whenFalse,'undefined')
  }
- function describe(fn){
-  if(!fn||fn.parameters.length!==2)return
+ function describe(fn,depth=0){
+  if(!fn||fn.asteriskToken||depth>8||fn.parameters.length<1||fn.parameters.length>2)return
   if(wrappers.has(fn))return wrappers.get(fn)
   wrappers.set(fn,undefined)
   const [path,options]=fn.parameters
-  if(!ts.isIdentifier(path.name)||!ts.isObjectBindingPattern(options.name)||
+  if(!ts.isIdentifier(path.name)||path.dotDotDotToken||path.initializer)return
+  if(!options||ts.isIdentifier(options.name)){
+   if(options?.dotDotDotToken||options?.initializer&&members(options.initializer)?.size!==0)return
+   const [only,...rest]=ts.isBlock(fn.body)?fn.body.statements:[]
+   let expr=only&&!rest.length&&ts.isReturnStatement(only)?only.expression:fn.body
+   if(expr&&ts.isAwaitExpression(expr))expr=expr.expression
+   if(!expr||!ts.isCallExpression(expr)||expr.arguments.length!==fn.parameters.length||
+      !bound(expr.arguments[0],path)||options&&!bound(expr.arguments[1],options))return
+   const direct=global(expr.expression,'fetch')
+   const next=direct?{method:'GET',defaultOptions:true,raw:true}:describe(target(expr),depth+1)
+   if(!next||expr.arguments.length>(next.arity??2)||!options&&!next.defaultOptions)return
+   const result={...next,fetch:expr,arity:fn.parameters.length,defaultOptions:next.defaultOptions||!!options?.initializer}
+   wrappers.set(fn,result)
+   return result
+  }
+  if(!ts.isObjectBindingPattern(options.name)||
     options.initializer&&members(options.initializer)?.size!==0)return
   const bindings=new Map(options.name.elements.map(el=>[(el.propertyName||el.name).text,el]))
   const method=bindings.get('method'),body=bindings.get('body')
@@ -82,7 +97,7 @@ export function contractAdapters(ctx,scan,tools){
  function client(n){
   if(!n.arguments.length||n.arguments.length>2)return
   const descriptor=describe(target(n))
-  if(!descriptor||!descriptor.defaultOptions&&n.arguments.length<2)return
+  if(!descriptor||n.arguments.length>(descriptor.arity||2)||!descriptor.defaultOptions&&n.arguments.length<2)return
   return descriptor
  }
  function registration(path,n,line){

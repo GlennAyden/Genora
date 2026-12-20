@@ -1,0 +1,67 @@
+{
+  "notice": "af0b9910330f2eb7d3dae74905e33ce84d223a50437a6bb2eeb234543e5290a4",
+  "grammars": {
+    "tree-sitter-python.wasm": "16108b50df4ee9a30168794252ab55e7c93bfc5765d7fa0aa3e335752c515f47",
+    "tree-sitter-kotlin.wasm": "7009d69453bc8735e438b2818a633efb21c88f99782769abba60dffedfab73f7",
+    "tree-sitter-go.wasm": "9504573f352b20be7f2f1911754d710622aedc15afff16d5ed8fb5645681aee7",
+    "tree-sitter-rust.wasm": "f65f354215611fd94ad34134b3427eb3d58cbb745df7b6509ba722184db73d57",
+    "tree-sitter-java.wasm": "4fdeac4ca6ca089f06c6f7e562abcac1733cd465728cc7031ebb73c2019122c4",
+    "tree-sitter-c_sharp.wasm": "4be20411b807f72245e339ffafb8cfb9ffcc1e870221ed83f15bd1402c93b2b5",
+    "tree-sitter-swift.wasm": "0258a7ef17303a8079ffe0748b3583d59656b5c3e8653fca7b6451b3e6689eb2"
+  },
+  "runtime": {
+    "tree-sitter.js": "d4fc466df6358055253bc4cdaab23cdf84fe00741fa5a4ff56506c06c533da42",
+    "tree-sitter.wasm": "f38dcc4b43b818f9a0785bc1c6d5611a75ac4cdd428ff3f02757c34ca4e46d7f"
+  },
+  "provenance": {
+    "tree-sitter-python.wasm": {
+      "version": "0.25.0",
+      "revision": "293fdc02038ee2bf0e2e206711b69c90ac0d413f",
+      "artifact": "https://registry.npmjs.org/tree-sitter-python/-/tree-sitter-python-0.25.0.tgz",
+      "integrity": "sha512-eCmJx6zQa35GxaCtQD+wXHOhYqBxEL+bp71W/s3fcDMu06MrtzkVXR437dRrCrbrDbyLuUDJpAgycs7ncngLXw==",
+      "license": "MIT"
+    },
+    "tree-sitter-kotlin.wasm": {
+      "version": "1.1.0",
+      "revision": "77dd60ea0a9003ce062c9728a513ffe1aaff8c82",
+      "artifact": "https://registry.npmjs.org/@tree-sitter-grammars/tree-sitter-kotlin/-/tree-sitter-kotlin-1.1.0.tgz",
+      "integrity": "sha512-vlVXaxEE8t2kpJgfZpa8XVvxcnKw9AYtRTgy7KWjsDmAsadk06RxAT80IXOgGQnmM9i/orQn1nD84gPNUHu6DQ==",
+      "license": "MIT"
+    },
+    "tree-sitter-go.wasm": {
+      "version": "0.25.0",
+      "revision": "1547678a9da59885853f5f5cc8a99cc203fa2e2c",
+      "artifact": "https://registry.npmjs.org/tree-sitter-go/-/tree-sitter-go-0.25.0.tgz",
+      "integrity": "sha512-APBc/Dq3xz/e35Xpkhb1blu5UgW+2E3RyGWawZSCNcbGwa7jhSQPS8KsUupuzBla8PCo8+lz9W/JDJjmfRa2tw==",
+      "license": "MIT"
+    },
+    "tree-sitter-rust.wasm": {
+      "version": "0.24.0",
+      "revision": "18b0515fca567f5a10aee9978c6d2640e878671a",
+      "artifact": "https://registry.npmjs.org/tree-sitter-rust/-/tree-sitter-rust-0.24.0.tgz",
+      "integrity": "sha512-NWemUDf629Tfc90Y0Z55zuwPCAHkLxWnMf2RznYu4iBkkrQl2o/CHGB7Cr52TyN5F1DAx8FmUnDtCy9iUkXZEQ==",
+      "license": "MIT"
+    },
+    "tree-sitter-java.wasm": {
+      "version": "0.23.5",
+      "revision": "94703d5a6bed02b98e438d7cad1136c01a60ba2c",
+      "artifact": "https://registry.npmjs.org/tree-sitter-java/-/tree-sitter-java-0.23.5.tgz",
+      "integrity": "sha512-Yju7oQ0Xx7GcUT01mUglPP+bYfvqjNCGdxqigTnew9nLGoII42PNVP3bHrYeMxswiCRM0yubWmN5qk+zsg0zMA==",
+      "license": "MIT"
+    },
+    "tree-sitter-c_sharp.wasm": {
+      "version": "0.25.0",
+      "revision": "3db5b2b504ca9d7d2122d7b6867427960285e30b",
+      "artifact": "https://registry.npmjs.org/tree-sitter-c-sharp/-/tree-sitter-c-sharp-0.25.0.tgz",
+      "integrity": "sha512-Wg80E+Se1of+qzrqZ+hx8aSZYPxwJPeoYz5E1KdoH7caiqZFcI8nUirm/wGrETuxfqfg9c+WPBxr9aVmEu7tdQ==",
+      "license": "MIT"
+    },
+    "tree-sitter-swift.wasm": {
+      "version": "0.7.3",
+      "revision": "0.7.3",
+      "artifact": "https://github.com/alex-pinkus/tree-sitter-swift/releases/download/0.7.3/tree-sitter-swift.wasm",
+      "integrity": "sha256:0258a7ef17303a8079ffe0748b3583d59656b5c3e8653fca7b6451b3e6689eb2",
+      "license": "MIT"
+    }
+  }
+}

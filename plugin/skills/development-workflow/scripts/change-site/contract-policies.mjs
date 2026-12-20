@@ -84,6 +84,21 @@ function handlerIndex({ts,files},paths,limit){
  return index
 }
 
+// Evaluate guards while the group's checker is alive. Store the same small
+// data rows that policyContracts returns, never a checker, node or closure.
+export function collectAccess(model,context,observations,limits,results){
+ const endpoints=[]
+ for(const op of model.endpoints||[]){
+  if(!validId(op.id)||!op.access&&!op.authentication)continue
+  const path=typeof op.source==='string'&&op.source.replaceAll('\\','/').replace(/^\.\//,'').split('#')[0]
+  if(context.files.has(path))endpoints.push(op)
+  if(endpoints.length>=cap)break
+ }
+ const issues=[]
+ const rows=accessChecks({model:{endpoints},context,observations,limit:x=>limits.push(x),emit:x=>issues.push(x)})
+ for(const [i,row]of rows.entries())results.set(endpoints[i],{row,issues:issues.filter(x=>x.ids[0]===row.ids[0])})
+}
+
 function accessChecks({model,context,observations,limit,emit}){
  const access=[],routes=new Map(),paths=new Set(),registered=new Set()
  const key=(path,method,route)=>JSON.stringify([path,typeof method==='string'?method.toUpperCase():'',
@@ -105,9 +120,15 @@ function accessChecks({model,context,observations,limit,emit}){
   if(validPath(h.handlerPath))paths.add(h.handlerPath)
   routes.get(k).set(JSON.stringify([h.handlerPath,h.handlerStart,h.registerStart]),h)
  }
- const index=context?handlerIndex(context,paths,limit):new Map()
+ const index=context?.files?handlerIndex(context,paths,limit):new Map()
  const ts=context?.ts
  for(const {op,path,symbol} of policies){
+  const collected=context?.access?.get(op)
+  if(collected){
+   access.push(collected.row)
+   for(const issue of collected.issues)emit(issue)
+   continue
+  }
   const expected=declared(op.access)||declared(op.authentication)
   const candidates=routes.get(key(path,op.method,op.path))
   const route=candidates?.size===1?candidates.values().next().value:undefined

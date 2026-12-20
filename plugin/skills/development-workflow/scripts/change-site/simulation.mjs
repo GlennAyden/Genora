@@ -1,3 +1,5 @@
+import {readCode} from './code-view.mjs'
+import {consumerWalk} from './code-consumers.mjs'
 import {comparison} from './simulation-contract.mjs'
 import {diagnostic,statusLabel} from './ui-labels.mjs'
 import {traceConsumers} from './consumer-graph.mjs'
@@ -98,12 +100,31 @@ export function traceImpact(m,id){
   }
   gates.push({id:f.id,name:f.name,blockers:[...blockers],targetIssues:[...targetIssues],unknown,assessed:typeof f.readiness?.done==='boolean',ready:!!f.readiness?.done&&!blockers.size&&!targetIssues.size})
  }
- if(!chain.length)limits.push('No consumers mapped. Other dependencies may exist.')
+ if(!chain.length)limits.push('No consumers mapped in the registry. Other dependencies may exist.')
  if(!tests.length)limits.push('No confirmed test links.')
  if(!gates.length)limits.push('No linked features to assess.')
  if(!architecture||architecture.nonRelative||architecture.skipped?.length||architecture.dependencyGaps?.length)limits.push('Some code dependencies are outside the scope of analysis.')
  limits.push('Based on recorded relationships and current test results. Simulations do not run tests or release changes.')
  return {chain:[...byId.values()],byId,tests,bugs,gaps,gates,risks,limits,entry:entries.find(x=>x.id===id)}
+}
+function columnReview(m,id,change,limits){
+ const entity=m.entities?.find(n=>n.id===id)
+ const fields=[...change.removed||[],...change.changed||[]]
+ if(!entity||!fields.length)return []
+ const flow=m.content.flow
+ if(!flow?.code){limits.push('No code projection for these columns. Review all recorded consumers.');return []}
+ const index=readCode(flow)
+ const source=entity.source?.replaceAll('\\','/').replace(/^\.\//,'').split('#')[0].replace(/:\d+(?::\d+)?$/,'')
+ if(fields.length>12)limits.push('Only the first twelve changed columns have individual traces.')
+ return fields.slice(0,12).map(field=>{
+  const matches=index.nodes.filter(n=>n.kind==='column'&&n.label===entity.name+'.'+field&&(!source||n.path===source))
+  const base={field,change:change.removed.includes(field)?'remove':'change'}
+  if(matches.length!==1)return {...base,consumers:[],status:'No unique declaration'}
+  const selected=matches[0],{queue,byId,limits:notes}=consumerWalk(index,selected)
+  for(const reason of notes)if(!limits.includes(reason))limits.push(reason)
+  return {...base,id:selected.id,status:'Static candidates only',revision:index.revision,total:queue.length-1,
+   consumers:queue.slice(1,41).map(({id,distance,relation,via,confidence})=>({id,distance,relation,via,confidence,label:byId.get(id).label}))}
+ })
 }
 export function simulate(m,scenario,scope=traceImpact(m,scenario.id)){
  const change=comparison(m,scenario,scope.entry)
@@ -124,7 +145,8 @@ export function simulate(m,scenario,scope=traceImpact(m,scenario.id)){
  if(mode==='add')limits.unshift('No integration evidence for the new consumer. Check load, permissions, and compatibility.')
  const assessment=mismatch?'Declared type mismatch':mode==='same'?'No change':mode==='baseline'?'Current revision':!proposed?'Not assessed':
   mode==='add'?'New consumer · unverified':!consumers.length||change.unmapped?.length?'Insufficient mapping':'Potential incompatibility'
- return {...scope,change,assessment,proposed,consumers,assumption,breaking,limits,
+ const columns=mode==='change'&&scenario.field==='columns'?columnReview(m,scenario.id,change,limits):[]
+ return {...scope,columns,change,assessment,proposed,consumers,assumption,breaking,limits,
   gates:scope.gates.map(g=>({...g,simulatedReady:false,additional:mismatch?breaking:[],
    outcome:!proposed?assessment:mismatch?'Blocked by declaration':'Unverified'}))}
 }

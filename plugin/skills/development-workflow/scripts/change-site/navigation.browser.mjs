@@ -1,6 +1,6 @@
 // Run against a disposable static export (full and seven) on loopback only.
 import assert from 'node:assert/strict'
-import {runBrowserSuite} from './browser-suite.mjs'
+import {runBrowserSuite,overviewLinks} from './browser-suite.mjs'
 
 await runBrowserSuite('routing',async({p,ctx,step,base,params,tick,go,check,l,click})=>{
  await check('Review aliases and current producers',async()=>{
@@ -9,14 +9,14 @@ await runBrowserSuite('routing',async({p,ctx,step,base,params,tick,go,check,l,cl
   // Test the stale source and a fresh finding separately. Never upgrade the source fixture.
   const review=await p.evaluate(()=>JSON.parse(document.getElementById('data').textContent).review)
   if(review.saved?.revision!==review.revision){
-   assert.ok(await l('a[href*="rv_status=needs-review"]').count()>0)
+   assert.ok((await overviewLinks(p,'a[href*="rv_status=needs-review"]')).length>0)
    await p.evaluate(({id,revision})=>{
     const checks={'E08-01':{note:'Synthetic routing check',state:'Perlu perbaikan',revision}}
     localStorage.setItem('gw-review:'+id+':'+revision,JSON.stringify({schema:1,project:id,revision,checks}))
    },review)
    await go('Overview')
   }
-  assert.ok(await l('a[href*="rv_status=needs-changes"]').count()>=2)
+  assert.ok((await overviewLinks(p,'a[href*="rv_status=needs-changes"]')).length>=2)
   if(review.saved?.revision!==review.revision)await p.evaluate(({id,revision})=>localStorage.removeItem('gw-review:'+id+':'+revision),review)
   await go('Review&domain=Engineering&issues=1')
   await p.waitForURL(/rv_status=needs-changes/)

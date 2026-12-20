@@ -237,3 +237,40 @@ test('the platform definition in INDEX reaches its own case environments only',(
  assert.deepEqual(cases(selected),cases(testImpact(m,inv,['TGT-A'])))
  assert.deepEqual(cases(testImpact(m,inv,['DOC-OTHER'])),['TC-B'])
 })
+
+import {queryImpact} from './code-impact.mjs'
+import {codeIndex} from './code-index.mjs'
+test('service symbol reaches both contract consumers and the previous defect via the recorded binding',()=>{
+ const m=pair(),inv=validate(m)
+ const scan={syntax:{symbols:[{id:'SYM-1',name:'apply',path:'src/modules/shared.ts',kind:'function'}]}}
+ const index=codeIndex(scan,undefined,m)
+ const impact=queryImpact(index,scan,index.nodes[0],{m,inv})
+ assert.deepEqual(impact.plan.cases.map(c=>c.caseId).sort(),['TC-A','TC-B','TC-Z'])
+ assert.deepEqual(impact.plan.risks.map(r=>r.findingId),['FND-1'])
+ assert.ok(impact.plan.cases.every(c=>c.reason))
+})
+
+test('a selected caller suite recommends its case and prior bug without sibling expansion',()=>{
+ const m=pair()
+ m.cases[0].testFile='tests/a.test.ts'
+ m.cases[1].testFile='tests/b.test.ts'
+ const inv=validate(m)
+ const scan={tests:[{path:'tests/a.test.ts'},{path:'tests/b.test.ts'}],syntax:{
+  symbols:[['x','common.ts'],['y','common.ts'],['u','tests/a.test.ts'],['v','tests/b.test.ts']].map(([id,path])=>({id,path,name:id,kind:'function'})),
+  calls:[{from:'u',to:'x'},{from:'v',to:'y'}]}}
+ const index=codeIndex(scan)
+ const impact=queryImpact(index,scan,index.nodes[0],{m,inv})
+ assert.ok(impact.plan.cases.some(c=>c.caseId==='TC-A'))
+ assert.ok(!impact.plan.cases.some(c=>c.caseId==='TC-B'))
+ assert.ok(impact.plan.risks.some(r=>r.findingId==='FND-1'))
+})
+
+test('a feature suggestion remains a candidate and cannot promote a sibling operation',()=>{
+ const m=pair(),inv=validate(m)
+ const scan={features:[{id:'FEAT-A',name:'A',endpointIds:['API-A']}],tests:[{path:'spec.ts',featureIds:['FEAT-A'],basis:'candidate'}],
+  flow:{nodes:[{id:'API-A',kind:'api',label:'A'}],edges:[]}}
+ const index=codeIndex(scan)
+ const result=queryImpact(index,scan,index.nodes[0],{m,inv})
+ assert.equal(result.suites[0].reason,'Unconfirmed feature')
+ assert.ok(!result.plan.cases.some(r=>r.caseId==='TC-B'))
+})

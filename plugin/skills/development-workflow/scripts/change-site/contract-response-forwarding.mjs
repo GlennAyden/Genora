@@ -88,15 +88,21 @@ export function responseForwarding(ctx,tools){
   }
   const status=initStatus(call.arguments[1],init,n.arguments[1])
   if(status===null)limits.add('Some forwarded JSON statuses depend on runtime options.')
-  return {confidence:'candidate',basis:'returned JSON helper',responseLine:loc('',n).line,
+  return {confidence:'candidate',basis:'returned JSON helper',...tools.responseSite(n),
    helperPath:fn.getSourceFile().fileName,helperLine:loc('',call).line,response,
    ...status===null?{statusKnown:false}:{status:status??200}}
  }
  function collect(fn,style,item,rows){
   if(!['policy','next'].includes(style))return
   if(style==='policy'&&(!ts.isCallExpression(fn.parent)||!imported(fn.parent.expression)))return
-  function observe(expr){
+  function observe(expr,depth=0){
+   if(depth>32){limits.add('Nested forwarded response limit reached.');return}
    if(--budget<0||rows.length>=4096){limits.add('Forwarded response limit reached.');return}
+   const branch=unbox(expr)
+   if(branch&&ts.isConditionalExpression(branch)){
+    observe(branch.whenTrue,depth+1);observe(branch.whenFalse,depth+1)
+    return
+   }
    const result=returned(expr)
    if(result)rows.push({...item,...result,policyOnly:false})
   }

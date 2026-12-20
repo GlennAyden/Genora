@@ -1,4 +1,5 @@
 import {discoveryPath,discoveryReader,testCandidate} from './test-sources.mjs'
+import {archivedRoute} from './route-source.mjs'
 import {walkSources} from './route-scan-files.mjs'
 import {configPath,viteRoots,mountedPages} from './scan-mounts.mjs'
 import {hostingConfigs} from './scan-hosting.mjs'
@@ -126,6 +127,7 @@ export function scanRoutes(root,{onFile,priority,include=discoveryPath,onSharedH
   // "test" can be a production URL segment inside a framework route.
   // A test file, fixture or a router nested inside tests is still excluded.
   const prefix=app?rel.slice(0,app.index):page?.[1]||rel
+  if((app||page)&&archivedRoute(rel))return
   const production=(handler||app)&&!/(?:^|\/)test(?:\/|$)/i.test(prefix)&&!testCandidate(rel.split('/').at(-1))
   if(/(?:^|\/)(?:__tests__|tests|spec|fixtures?|e2e)\//i.test(rel)||
      !production&&(testCandidate(rel)||/(?:^|\/)test\//i.test(rel)))return

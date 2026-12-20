@@ -1,11 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {overview} from './overview-model.mjs'
+import {attentionPage} from './overview-attention.mjs'
 const domains=['Product','Experience','Engineering','Delivery','Validation','Operations']
 const draft=()=>({results:domains.map(()=>({total:3,passed:0,checked:0,issues:[]}))})
 function model(){
  return {schemaVersion:1,review:{domains},screens:[],content:{health:{groups:[]},testing:{caseInfo:{}},features:[]}}
 }
+test('attention pages preserve priority order, totals and filtered links when the queue shrinks',()=>{
+ const queue=['Critical','High','Issue','Review','Review','Pending','Pending'].map((priority,i)=>({priority,href:'?item='+i}))
+ const pages=[1,2,3].map(page=>attentionPage(queue,page))
+ assert.deepEqual(pages.flatMap(p=>p.items),queue)
+ assert.deepEqual(pages.map(({first,last})=>[first,last]),[[1,3],[4,6],[7,7]])
+ assert.deepEqual([...pages[2].counts],[['Critical',1],['High',1],['Issue',1],['Review',2],['Pending',2]])
+ assert.equal(attentionPage(queue.slice(0,3),3).page,1)
+ assert.equal(attentionPage(queue.slice(0,1),1).pages,1)
+ assert.equal(attentionPage([],2).first,0)
+ assert.deepEqual(attentionPage([],2).items,[])
+})
 test('attention, historical activity and current work open the specific record',()=>{
  const m=model()
  m.runs=[{id:'old',caseId:'C',at:'2026-12-01T10:00:00Z',result:'failed'},{id:'new',caseId:'C',at:'2026-12-01T11:00:00Z',result:'passed'}]

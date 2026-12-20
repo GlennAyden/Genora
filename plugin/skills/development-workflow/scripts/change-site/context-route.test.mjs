@@ -118,3 +118,21 @@ test('keep decisions, acceptance, evidence, veto and folder aliases in focused r
  for(const value of ['defer','AC-1','proof.md','Do not release'])assert.ok(out.includes(value),value)
  assert.match(select('CHG-002',{},[plan]),/private mode/)
 })
+
+test('36-03 selected sources expand on explicit contract scope and preserve owner hashes',()=>{
+ const api=file('Engineering','# API-1\nReturn display label.\n## Other\nSibling service.')
+ const goal=file('Product','# AC-1\nShow active label.')
+ const extra=file('Operations','# Notes\nUnrelated monthly expense.')
+ const source=[experience,api,goal,extra]
+ function get(query){
+  const {selected}=routeContext(source,{query,chosen:domains})
+  const active=[...selected].filter(([,parts])=>parts.length)
+  return {paths:active.map(([path])=>path).sort(),parts:active.flatMap(([,parts])=>parts)}
+ }
+ const small=get('signin'),cross=get('signin API-1 AC-1')
+ assert.deepEqual(small.paths,['experience.md'])
+ assert.deepEqual(cross.paths,['engineering.md','experience.md','product.md'])
+ assert.doesNotMatch(cross.parts.map(x=>x.text).join(' '),/Sibling service|monthly expense/)
+ for(const part of cross.parts)assert.equal(part.sha,hash(part.item?JSON.stringify([part.kind,part.item]):part.text))
+ for(const part of small.parts)assert.ok(cross.parts.some(other=>other.sha===part.sha))
+})

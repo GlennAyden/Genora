@@ -1,3 +1,4 @@
+import {traceIncoming} from './code-impact.mjs'
 import {scanProject} from './scan-project.mjs'
 import {tokenize} from './scan-script.mjs'
 import {discoveryReader} from './test-sources.mjs'
@@ -129,8 +130,7 @@ function symbolImpact(syntax,files,targets,limits){
   queue.push(row)
  }
  function trace(origin){
-  for(const row of queue)for(const edge of reverse.get(row.id)||[])
-   include(byId.get(edge.from),row.distance+1,origin,edge)
+  traceIncoming(queue,reverse,(row,edge)=>include(byId.get(edge.from),row.distance+1,origin,edge))
   queue.length=0
  }
  for(const s of syntax.symbols)if(files.has(s.path))include(s,0,'file')

@@ -1,4 +1,12 @@
-# Genora 4.4.0 · versi kerja
+# Genora 4.5.0 · Workspace dan Development
+
+- Workspace menghubungkan sepuluh halaman dari Overview hingga Settings. Development menyediakan 18 tampilan untuk menelusuri permintaan, rancangan, pekerjaan, validasi, serah terima dan riwayat. Lihat [panduan Studio](skills/development-workflow/references/Studio.md#workspace-dan-development).
+- Dari Releases, buka tugas lalu periksa bukti di Quality sesuai target dan revisinya. Dari spesifikasi layar, ikuti perubahan terkait dan kembali ke varian yang dipilih. Simulasi di Settings → Developer Tools memakai data terpisah.
+- Alur pengembangan mencatat tujuan dan keputusan sebelum menyusun peta serta rencana kerja. Setiap fase menghubungkan pekerjaan dengan hasil uji dan bukti serah terima.
+- Pemindai lintas bahasa memperluas penelusuran simbol, rute, operasi dan data. Analisis dampak dapat memakai ulang indeks graf lokal yang sesuai dengan revisi. Lihat [asal kode dan lisensi pemindai](SCANNER-NOTICES.md). Hasil analisis statis masih memerlukan verifikasi saat aplikasi berjalan.
+- Proyek lama dan tautan Classic Studio tetap dapat dibuka tanpa migrasi wajib.
+
+## Genora 4.4.0 · Full-stack canvas
 
 Versi 4.4.0 menambahkan [Full-stack canvas](skills/studio-content/references/Import.md#peta-full-stack) untuk menelusuri komponen, aksi, layanan dan data dalam satu berkas atau lintas modul. Pada proyek yang dipetakan, Canvas mengikuti hubungan tindakan dua arah dan membedakan kueri tiap operasi yang memakai handler bersama. Usulan jalur tetap terpisah dari dokumentasi resmi. Tidak diperlukan migrasi.
 
@@ -35,6 +43,8 @@ Inventaris pengujian membedakan berkas pembantu, tes Node di folder alat, masuka
 
 ## Pemasangan dan pembaruan
 
+Jika pemasangan luring berhenti dengan pesan `Truncated kit`, pertahankan instalasi yang ada. Dapatkan salinan lengkap untuk target yang sama lalu [periksa hash sebelum memasang kembali](skills/development-workflow/references/Installation.md#pindahkan-runtime-dengan-kit-luring).
+
 Ikuti [panduan instalasi](skills/development-workflow/references/Installation.md) untuk Node.js, npm dan kit luring. Dari folder generator, jalankan `node open.mjs doctor --strict` setelah runtime siap. Untuk memperbarui, [buat checkpoint dan simpan ID pemulihan](skills/development-workflow/references/Installation.md#perbarui-dan-pulihkan-instalasi) sebelum mengganti sumber versi lama. Bila ada file contoh di dalam instalasi sebelumnya, simpan salinan lengkap di luar Genora dan selesaikan konflik integritas sebelum memperbarui. Perintah pemeriksaan tidak menghapus file tersebut.
 
 ## Cakupan dukungan
@@ -49,9 +59,11 @@ Kemampuan memetakan proyek native di Studio tidak membuktikan aplikasi berjalan 
 
 ## Pemeriksaan sebelum rilis
 
+Jika laporan menampilkan `byteMismatch`, bandingkan berkas tersebut dengan isi commit dan aturan `.gitattributes`. Periksa khususnya konversi akhir baris dan filter Git. Pertahankan suntingan yang belum disimpan. Uji ulang dari salinan bersih dengan byte yang sama sebelum menggunakan laporan kandidat.
+
 Langkah berikut untuk pemelihara. Pengguna biasa cukup mengikuti panduan instalasi.
 
-1. Mulai dari klon Git yang bersih di revisi tujuan. Dari folder `skills/development-workflow/scripts/change-site`, jalankan [matriks portabilitas](skills/development-workflow/references/Installation.md#uji-portabilitas-untuk-pemelihara). Gunakan `--codex` dan `--previous` untuk memeriksa pembaruan dari plugin publik sebelumnya. Untuk kandidat 4.4.0 gunakan rilis 4.2.0 sebagai sumber pembaruan. Simpan JSON di luar repo. Gunakan satu berkas per host dan versi Node.
+1. Mulai dari klon Git yang bersih di revisi tujuan. Dari folder `skills/development-workflow/scripts/change-site`, jalankan [matriks portabilitas](skills/development-workflow/references/Installation.md#uji-portabilitas-untuk-pemelihara). Gunakan `--codex` dan `--previous` untuk memeriksa pembaruan dari plugin publik sebelumnya. Untuk kandidat 4.5.0 gunakan tag publik 4.2.0 sebagai sumber pembaruan. Simpan JSON di luar repo. Gunakan satu berkas per host dan versi Node.
 2. Untuk memperbarui bukti kerentanan dengan akses internet, jalankan `node release-audit.mjs`. Perintah mengirim inventaris dependensi npm ke registry npm publik. Simpan JSON dalam UTF-8 di luar repo, lalu periksa melalui `node open.mjs supply "<laporan.json>"`. Audit tidak menyetujui skrip instalasi secara otomatis.
 3. Dari direktori yang sama, jalankan `python -B ../release_check.py --advisory "<laporan.json>" --matrix "<hasil-utama.json>" --matrix "<hasil-minimum.json>"`. Pemeriksa pemelihara memerlukan Git, Node dan Python 3.10+ dengan pustaka standar. Tanpa arsip, ZIP diperiksa di memori. Gunakan `--artifact "<arsip.zip>"` untuk memeriksa paket yang sudah tersedia.
 4. Tinjau daftar penghambat dan [bukti dari kandidat](#bukti-dari-kandidat). Periksa berkas baru, data pribadi dan skrip instalasi secara manual. Hasil pemeriksaan berlaku untuk isi kandidat yang diuji. Hanya pemilik yang dapat menutup iterasi dan mengizinkan penerbitan.

@@ -12,6 +12,8 @@ Gunakan bersama [panduan perubahan](<00 - Panduan Dokumentasi Perubahan.md>) dan
 
 ## Posisi dan isi peta
 
+Untuk perubahan baru ikuti [urutan dokumentasi](../Goal-Driven.md). Terapkan posisi peta berikut saat perencanaan setelah kesepakatan. Pertahankan paket lama.
+
 Di `01-brief.md`, letakkan bagian peta tepat setelah judul, sebelum identitas dan uraian kebutuhan. Gunakan diagram Mermaid `flowchart TD` sederhana dengan ID stabil, label pendek dan jalur dari atas ke bawah. Pecah diagram yang terlalu besar berdasarkan alur atau peran; jelaskan detail dan label panjang dalam paragraf atau tabel yang ditautkan. Jangan mengubahnya menjadi kumpulan kartu layar yang perlu digambar ulang.
 
 1. **Frontend:** layar dan perpindahan pengguna, pintu masuk dari produk yang sudah ada, cabang peserta/admin atau peran relevan, serta hasil dan jalur kembali bila penting.

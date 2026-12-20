@@ -2,13 +2,16 @@ import {createHash} from 'node:crypto'
 import {contractSources} from './contract-sources.mjs'
 import {contracts} from './contract-checks.mjs'
 import {syntaxAnalysis,syntaxDiff} from './syntax-analysis.mjs'
+import {schemaDelta} from './schema-impact.mjs'
+import {codeIndex} from './code-index.mjs'
+import {groupChanges} from './code-groups.mjs'
 import {compareScans} from './scan-regression.mjs'
 import {connectDestinations} from './scan-mounts.mjs'
 import {scanRoutes} from './route-scan.mjs'
 import {traceProject} from './scan-trace.mjs'
 import {keyOf} from './scan-walk.mjs'
 import {createResolver} from './scan-dependencies.mjs'
-import {reviewRelationships} from './scan-review.mjs'
+import {journeyRevision,reviewRelationships} from './scan-review.mjs'
 import {scanScope} from './scan-scope.mjs'
 import {sourceParity} from './source-parity.mjs'
 import {operationLinks,routeKey as key} from './scan-operations.mjs'
@@ -18,7 +21,7 @@ import {backendPaths} from './backend-paths.mjs'
 import {flowInspection} from './source-flow.mjs'
 import {entityInventory} from './import-inventory.mjs'
 import {scanProfile} from './scan-profile.mjs'
-import {featureCandidates,routeGroup} from './feature-candidates.mjs'
+import {suggestJourneys,featureCandidates,routeGroup} from './feature-candidates.mjs'
 
 export const stableId=(prefix,value)=>prefix+createHash('sha256').update(value).digest('hex').slice(0,10)
 const unique=a=>[...new Set(a.filter(Boolean))]
@@ -60,7 +63,7 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
  }):{routeEvidence:[],candidates:[],endpoints:[],redirects:[],limits:[]}
  const {files,priority,resolve,owner,report}=scope()
  onInventory?.(files.slice())
- session?.begin(files,inventory)
+ session?.begin(files,inventory,priority)
  const product=row=>owner(resolve(row.source).path||'')
  const identity=(owner,id)=>owner==='.'?id:owner+'\0'+id
  const pages=routes.routeEvidence.map(({route,source,outputSource})=>{
@@ -119,35 +122,45 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
  }
  const byGroup=index(screens,s=>identity(product(s),routeGroup(s.route)))
  for(const [group,items] of byGroup)byGroup.set(group,unique(items.flatMap(s=>owners.get(s.id))))
- const handlers=index(routes.endpoints.filter(e=>e.confidence==='convention'),e=>identity(owner(e.source),key(e.route)))
- const bySource=index(routes.endpoints,e=>e.source)
- // A server page and a catch-all route may serve an operation without
- // declaring its literal HTTP path. Do not promote either to a verb match.
- const declarations=[]
- for(const op of root?ops:[]){
-  // Scheduled jobs and server pages may carry real HTTP contracts too.
-  if(!op.path||!/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i.test(op.method||''))continue
-  const source=resolve(op.source).path
-  const records=handlers.get(identity(product(op),key(op.path)))||[]
-  const exact=records.filter(e=>e.methods.includes(op.method.toUpperCase()))
-  const refs=bySource.get(source)||[]
-  const status=exact.length===1?'matched':exact.length?'ambiguous':
-   refs.some(e=>e.route.includes('[...'))?'catch-all':
-   source&&/\/page\.[jt]sx?$/.test('/'+source)?'page':
-   records.length?'method unconfirmed':'not found'
-  declarations.push({id:op.id,kind:op.kind,status,source:exact.length===1?exact[0].source:source})
+ function classify(){
+  const handlers=index(routes.endpoints.filter(e=>e.confidence==='convention'),e=>identity(owner(e.source),key(e.route)))
+  const bySource=index(routes.endpoints,e=>e.source)
+  // A server page and a catch-all route may serve an operation without
+  // declaring its literal HTTP path. Do not promote either to a verb match.
+  const rows=[]
+  for(const op of root?ops:[]){
+   // Scheduled jobs and server pages may carry real HTTP contracts too.
+   if(!op.path||!/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i.test(op.method||''))continue
+   const source=resolve(op.source).path
+   const records=handlers.get(identity(product(op),key(op.path)))||[]
+   const exact=records.filter(e=>e.methods.includes(op.method.toUpperCase()))
+   const refs=bySource.get(source)||[]
+   const status=exact.length===1?'matched':exact.length?'ambiguous':
+    refs.some(e=>e.route.includes('[...'))?'catch-all':
+    source&&/\/page\.[jt]sx?$/.test('/'+source)?'page':
+    records.length?'method unconfirmed':'not found'
+   rows.push({id:op.id,kind:op.kind,status,source:exact.length===1?exact[0].source:source})
+  }
+  return rows
  }
- const inferred=[]
- for(const e of routes.endpoints){
-  if(e.confidence!=='convention')continue
-  for(const method of e.methods){
-   if(calls.has(owner(e.source),method,e.route))continue
-   const name=method+' '+e.route
-   inferred.push({id:stableId('API-',name+' '+e.source),name,path:e.route,source:e.source,kind:'api',method})
+ const declarations=classify()
+ const inferred=[],operationIds=new Set()
+ function discover(entries){
+  for(const e of entries){
+   if(e.confidence!=='convention')continue
+   for(const method of e.methods){
+    if(calls.has(owner(e.source),method,e.route))continue
+    const name=method+' '+e.route
+    const id=stableId('API-',name+' '+e.source)
+    if(operationIds.has(id))continue
+    operationIds.add(id)
+    inferred.push({id,name,path:e.route,source:e.source,kind:'api',method})
+   }
   }
  }
+ discover(routes.endpoints)
  const relationships=[]
- for(const e of [...ops,...inferred]){
+ function relate(e){
   const segment=e.path&&routeGroup(e.path.replace(/^\/api(?=\/|$)/,''))
   const group=segment&&identity(product(e),segment)
   const match=calls.match(e,byGroup.get(group)||[],scoped)
@@ -158,6 +171,7 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
   link(e,'endpointIds',match.featureIds)
   relationships.push({id:e.id,kind:'endpoint',...match,featureIds:owners.get(e.id)})
  }
+ for(const e of [...ops,...inferred])relate(e)
  for(const s of screens)relationships.push({id:s.id,kind:'screen',featureIds:owners.get(s.id),basis:s.featureIds?.length?'recorded':'candidate'})
  connectDestinations(routes,(source,path)=>byRoute.get(identity(owner(source),key(path)))||[])
  const features=[...mapped.values()]
@@ -175,13 +189,26 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
   relationships.push({path,kind:'test',featureIds,caseIds,basis,reason,
    ...(candidateIds?{candidateIds}:{}),...(proposals?{proposals}:{}),...(evidenceHash?{evidenceHash}:{})})
  }
- const dependencies=resolver.report()
- for(const message of dependencies.limits)limits.add(message)
- if(dependencies.truncated)limits.add('Dependency diagnostics truncated.')
  const scan={...(model.id?{projectId:model.id}:{}),title:'Inventaris rute',screens:pages,...routes,scope:scoped?'room':'repository',features,relationships,
   operations:inferred,declarations,operationConflicts:calls.conflicts,products:report,sourceParity:parity,
-  ...(trace?{callGraph:trace.graph,dependencies}:{}),...profile,limits:[...limits]}
+  ...(trace?{callGraph:trace.graph}:{}),...profile,limits:[...limits]}
  if(trace){
+  const database=()=>discoverDatabase(root,files,owner)
+  scan.database=session?session.database(database):database()
+  const paired=contractSources(root,files,model,recordedInventory)
+  const flow=flowInspection(scan,paired.model)
+  scan.syntax=syntaxAnalysis(root,selected.structure,{owner,priority:syntaxPriority(priority,model,trace.graph),
+   resolver,inspect:flow.inspect,boundaries:report.boundaries,languagesCache:session?.languages})
+  scan.dependencies=resolver.report()
+  const diagnostics=scan.dependencies
+  for(const reason of [...diagnostics.limits,...diagnostics.truncated?['Dependency diagnostics truncated.']:[]])
+   if(!scan.limits.includes(reason))scan.limits.push(reason)
+  const dynamic=scan.syntax.unresolved.filter(row=>row.reason==='dynamic import')
+  if(dynamic.length){
+   diagnostics.dynamicImports={count:dynamic.length,certainty:'unavailable',
+    sites:dynamic.slice(0,250).map(({from,path,line,column})=>({from,path,line,column})),omitted:Math.max(0,dynamic.length-250)}
+   scan.limits.push('Dynamic import targets require review.')
+  }
   scan.discoveryScope=scopeSummary(scan,scopeManifest)
   // A staged room can live outside the checkout. Only resolve exact
   // recorded paths present in the selected, policy-filtered file set.
@@ -191,22 +218,29 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
    for(const {id,path} of missingCode.values())if(selected.include(path))found.push(id)
    if(found.length)scan.discoveryScope.checkoutReferences=found.sort()
   }
-  const database=()=>discoverDatabase(root,files,owner)
-  scan.database=session?session.database(database):database()
-  const flow=flowInspection()
-  scan.syntax=syntaxAnalysis(root,files,{priority:syntaxPriority(priority,model,trace.graph),
-   resolver:baseResolver,inspect:flow.inspect})
   scan.backend=backendPaths(scan,flow.extraSteps)
-  const paired=contractSources(root,files,model,recordedInventory)
-  scan.contracts=contracts({model:paired.model,scan,owner,context:flow.context,observe:flow.observe,extraSteps:flow.extraSteps})
+  function registerObserved(result){
+   const before=routes.endpoints.length,prior=inferred.length
+   flow.observe(result)
+   if(routes.endpoints.length===before)return
+   discover(routes.endpoints.slice(before))
+   declarations.splice(0,declarations.length,...classify())
+   for(const item of inferred.slice(prior))relate(item)
+   for(const f of [...mapped.values()].slice(features.length))features.push(f)
+   for(const f of features){f.routes=unique(f.routes);f.sources=unique(f.sources)}
+  }
+  scan.contracts=contracts({model:paired.model,scan,owner,context:flow.context,observe:registerObserved,extraSteps:flow.extraSteps})
   scan.flow=flow.project({model:paired.model,scan,owner})
+  const structure=flow.structure
+  scan.structure=structure.summary
+  suggestJourneys(scan,structure,owner,journeyRevision(scan,root))
   if(paired.mappings.length)scan.contracts.sourceMappings=paired.mappings
   for(const reason of paired.limits)if(!scan.contracts.limits.includes(reason))scan.contracts.limits.push(reason)
   for(const limit of [...scan.database.limits,...scan.backend.limits])if(!scan.limits.includes(limit))scan.limits.push(limit)
   scan.entityInventory=entityInventory({scan,model,consumers:trace.consumers,rendered:trace.rendered,owner,resolve,stableId})
   for(const limit of scan.entityInventory.limits)if(!scan.limits.includes(limit))scan.limits.push(limit)
  }
- reviewRelationships(scan,decisions,model.id)
+ reviewRelationships(scan,decisions,model.id,root)
  // Keep the old files/status pair homogeneous. Details by file live in tests.
  const testsByPath=new Map(profile.tests.map(t=>[t.path,t]))
  const mapping=new Map(features.map(f=>[f.id,{featureId:f.id,files:[],status:'unknown'}]))
@@ -230,8 +264,13 @@ export function scanProject(root,{prefix='SCR-',model={},products=[],caseInfo,de
  }
  if(previous){
   scan.comparison=compareScans(previous,scan,{compareOperation})
-  if(!compareOperation&&scan.comparison.status!=='incompatible')
+  if(!compareOperation&&scan.comparison.status!=='incompatible'){
    scan.comparison.syntax=syntaxDiff(previous.syntax,scan.syntax)
+   if(scan.comparison.status!=='unavailable'){
+    scan.comparison.groups=groupChanges(previous.structure,scan.structure)
+    scan.comparison.schema=schemaDelta(previous,scan,codeIndex)
+   }
+  }
  }
  if(session)scan.incremental=session.finish(scan)
  return scan

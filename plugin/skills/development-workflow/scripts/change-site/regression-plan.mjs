@@ -133,7 +133,14 @@ export function regressionPlan(m,inv,impact,options={}){
  const severityRank=c=>byCase.get(c.caseId)?.reduce((n,r)=>Math.min(n,rank(r)),severity.length)??severity.length
  cases.sort((a,b)=>Number(b.regression)-Number(a.regression)||weight(a)-weight(b)||
   severityRank(a)-severityRank(b)||a.caseId.localeCompare(b.caseId,'en'))
- cases.forEach((c,i)=>{c.priority=i+1})
+ cases.forEach((c,i)=>{
+  c.priority=i+1
+  const highest=severityRank(c)
+  const basis=[c.regression?'Regression':'Related test',
+   c.status==='blocked'?'required failure':c.status==='ready'?'current evidence':'needs verification',
+   highest===-1?'open blocker':severity[highest]]
+  c.orderReason=basis.filter(Boolean).join(' · ')
+ })
  if(!featureIds.size)for(const id of directFeatures)if(!impact.contextFeatureIds?.includes(id))featureIds.add(id)
  for(const id of featureIds)ids.add(id)
  const needs=new Map()
@@ -152,10 +159,15 @@ export function regressionPlan(m,inv,impact,options={}){
   gap(state==='not-created'?'not-created':'policy-unknown',{featureId,kind})
  for(const id of featureIds)if(!directFeatures.has(id)&&!gaps.some(g=>g.featureId===id))
   gap('coverage-unknown',{featureId:id})
+ const missingTargets=new Set()
  for(const impl of m.implementations||[]){
   if(!featureIds.has(impl.featureId)||![impl.id,impl.featureId,...impl.serviceIds||[],...impl.screenIds||[],...impl.endpointIds||[]].some(id=>impact.ids?.includes(id)))continue
   platforms.add(impl.platformId)
-  if(!covered.has(JSON.stringify([impl.featureId,impl.platformId])))gap('target-unmapped',{featureId:impl.featureId,platformId:impl.platformId})
+  const key=JSON.stringify([impl.featureId,impl.platformId])
+  if(!covered.has(key)&&!missingTargets.has(key)){
+   gap('target-unmapped',{featureId:impl.featureId,platformId:impl.platformId})
+   missingTargets.add(key)
+  }
  }
  for(const f of contracts?.findings||[]){
   if(!(f.ids?.length?f.ids.some(id=>ids.has(id)):f.path&&paths.includes(f.path)))continue

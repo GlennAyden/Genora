@@ -1,4 +1,34 @@
-import {prototypeMessage} from './canvas-model.mjs'
+import {photo,prototypeMessage,states,unique,views} from './canvas-model.mjs'
+import {preferredVariant} from './experience-model.mjs'
+
+// A state may exist only as an action, or have multiple themes and orientations.
+export function previewStates(screen,device,state,view){
+ const groups=new Map()
+ for(const row of views(screen)){
+  if(row.device!==device)continue
+  if(!groups.has(row.state))groups.set(row.state,[])
+  groups.get(row.state).push(row)
+ }
+ return unique([...states(screen,device),state]).map(name=>{
+  const variants=groups.get(name)||[]
+  const selected=variants.includes(view)?view:preferredVariant(variants,view)
+  return {state:name,variants,view:selected||{device,state:name}}
+ })
+}
+
+export const previewSources=view=>['design','prototypeImage','actual','before'].filter(field=>view[field])
+
+// A general image is only the default for options without a variant matrix.
+export function optionPreview(option,device,state,view){
+ const mapped=!!option.views?.length
+ const variant=mapped?photo(option,device,state,view?.device?view:undefined):undefined
+ return {variant,image:mapped?variant?.design:option.image}
+}
+
+export function viewedOption(screen,params){
+ const requested=params.get('screen')===screen.id?params.get('xp_option'):null
+ return screen.options?.find(option=>option.id===requested)||screen.options?.[0]
+}
 
 // Scale the pan offset by the actual zoom change, including at the limits.
 export const zoomLimits=fit=>[Math.min(.03,fit),Math.max(8,fit*2)]

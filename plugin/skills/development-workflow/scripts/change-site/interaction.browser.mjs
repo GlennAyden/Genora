@@ -1,6 +1,6 @@
 // Run against a disposable static export (full, seven and demo) on loopback only.
 import assert from 'node:assert/strict'
-import {runBrowserSuite} from './browser-suite.mjs'
+import {runBrowserSuite,overviewLinks} from './browser-suite.mjs'
 
 await runBrowserSuite('interaction',async({p,ctx,step,base,params,tick,go,check,l,click})=>{
  const waitFor=async(fn,arg)=>p.waitForFunction(fn,arg)
@@ -84,7 +84,7 @@ await runBrowserSuite('interaction',async({p,ctx,step,base,params,tick,go,check,
  })
  await check('Coverage alerts land on their own cells',async()=>{
   await go('Overview')
-  const urls=await l('.ov-alert[href*="tc_kind="]').evaluateAll(ns=>ns.map(n=>n.href))
+  const urls=await overviewLinks(p,'.ov-alert[href*="tc_kind="]')
   assert.ok(new Set(urls).size>=4)
   for(const url of new Set(urls)){
    await p.goto(url)
@@ -142,6 +142,7 @@ await runBrowserSuite('interaction',async({p,ctx,step,base,params,tick,go,check,
    const reset=p.getByRole('button',{name:/^(Clear|Reset)( all)?( filters| search| query| results)?$/i}).last()
    await reset.press('Enter')
    await waitFor(()=>document.activeElement.matches('#studio-content input[type=search]')&&!document.activeElement.value)
+   if(view==='Health')assert.ok(await field.evaluate(el=>el===document.activeElement))
   })
  }
  await check('Usage default and extra filters preserve grid',async()=>{

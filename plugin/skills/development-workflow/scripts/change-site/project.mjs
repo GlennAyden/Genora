@@ -1,3 +1,4 @@
+import {sameIdentity} from './file-identity.mjs'
 import {strictJSON} from './strict-json.mjs'
 import {projectDestination} from './project-destination.mjs'
 import {contentLanguage,frontMatter} from './content-language.mjs'
@@ -44,7 +45,7 @@ export function init(folder,name,profile=[],report=console.log){
 }
 
 import {discover} from './document-sources.mjs'
-const sameFile=(a,b)=>a?.dev===b.dev&&a.ino===b.ino&&a.birthtimeNs===b.birthtimeNs
+const sameFile=(a,b)=>sameIdentity(a,b)&&a.birthtimeNs===b.birthtimeNs
 function unchanged(file,expected,prior){
  const st=lstatSync(file,{bigint:true})
  if(!st.isFile()||st.nlink!==1n||realpathSync(file)!==file)throw Error('Sumber bersama atau tidak aman · '+file)

@@ -5,6 +5,7 @@ import {runtimeLink} from './record-links.mjs'
 import {Time} from './studio-time.jsx'
 import React from 'react'
 import {overview} from './overview-model.mjs'
+import {attentionPage} from './overview-attention.mjs'
 import {profileText} from './product-domains.jsx'
 import './overview.css'
 
@@ -33,6 +34,7 @@ function Identity({m,data:d}){
   <div><div className="ov-name"><h1 lang={m.contentLanguage}>{m.title}</h1><Tag value={m.stage}/></div>
    {about.map(text=><p key={text} lang={m.contentLanguage}>{text}</p>)}
    <div className="ov-meta">{[targets.join(' · ')||profileText(m),d.technologies.join(' · ')].filter(Boolean).map(text=><span key={text}>{text}</span>)}
+    <a href="?workspace=overview">Workspace</a>
     <a href="?view=Documents">{m.docs?.length||0} {m.docs?.length===1?'document':'documents'}</a>
     {m.content.sourceScope&&<a href="?view=Health#source-scope">Source scope{m.content.sourceScope.git?.untracked||m.content.sourceScope.git?.deleted?' · Check Git':''}</a>}
    </div>
@@ -64,12 +66,50 @@ function Focus({focus}){
   {!focus.length&&<p>No active changes or tasks recorded.</p>}
  </Panel>
 }
+const alertIcons={
+ next:'m9 6 6 6-6 6',back:'m15 6-6 6 6 6',pulse:'M2 12h5l3-8 4 16 3-8h5',arrow:'M4 12h16m-6-6 6 6-6 6',
+ alert:'M12 8v4m0 4h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+ clock:'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+ history:'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2',
+ file:'M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 4h4',
+ layers:'m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
+ box:'m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10'
+}
+function AlertIcon({name,size=16}){
+ return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={alertIcons[name]}/></svg>
+}
+function AlertRow({item,lang}){
+ const {title,priority,domain,action,href}=item
+ const icon=domain==='Health'?'box':domain==='Experience'?'layers':action==='Open source'?'file':'alert'
+ return <a className="ov-alert" href={href} data-priority={priority}>
+  <span className="ov-alert-icon"><AlertIcon name={item.icon||icon} size={19}/></span>
+  <div><b lang={lang} title={item.shortTitle?title:undefined}>{item.shortTitle||title}</b>
+   <small><strong>{priority}</strong><span>{domain}</span><span>{action}</span></small>
+  </div>
+  <AlertIcon name="next"/>
+ </a>
+}
 function Attention({data:d,lang}){
- const item=x=><a className="ov-alert" href={x.href} key={x.id}><Tag value={x.priority}/><div><b lang={lang}>{x.title}</b><small>{x.domain} · {x.action} →</small></div></a>
- return <Panel title="Needs attention" href="?view=Health" action="Health">
-  {d.queue.length?d.queue.slice(0,3).map(item):<p>{d.counts.unknown?'Some checks lack evidence.':'No outstanding items in the available checks.'}</p>}
-  {d.queue.length>3&&<details><summary>Show {d.queue.length-3} more</summary>{d.queue.slice(3).map(item)}</details>}
-  <div className="ov-meta"><a href="?view=Health&level=review">{d.counts.review} health {d.counts.review===1?'check':'checks'} to review</a><a href="?view=Health&level=unknown">{d.counts.unknown} unknown</a></div>
+ const [requested,setPage]=React.useState(1)
+ const {page,pages,total,first,last,items,counts}=attentionPage(d.queue,requested)
+ const pager=pages>1&&<div className="ov-pager" role="group" aria-label="Needs attention pages">
+  <button type="button" aria-label="Previous attention page" disabled={page===1} onClick={()=>setPage(page-1)}><AlertIcon name="back"/></button>
+  <span>{page} / {pages}</span>
+  <button type="button" aria-label="Next attention page" disabled={page===pages} onClick={()=>setPage(page+1)}><AlertIcon name="next"/></button>
+ </div>
+ return <Panel title="Needs attention" label={pager}>
+  {total>0?<div className="ov-alert-summary">
+   <span role="status" aria-atomic="true">{pages>1?'Showing '+first+'–'+last+' of ':''}{total} {total===1?'item':'items'}</span>
+   <div>{[...counts].map(([priority,n])=><span key={priority} data-priority={priority}>
+    <AlertIcon name={priority==='Pending'?'clock':'alert'} size={14}/>{n} {priority.toLowerCase()}
+   </span>)}</div>
+  </div>:<p>{d.counts.unknown?'Some checks lack evidence.':'No outstanding items in the available checks.'}</p>}
+  {items.map(item=><AlertRow key={item.id} item={item} lang={lang}/>)}
+  <div className="ov-health">
+   <a href="?view=Health"><AlertIcon name="pulse" size={17}/>Health<AlertIcon name="arrow" size={14}/></a>
+   <div><a href="?view=Health&level=review" aria-label={d.counts.review+' health checks to review'}><b>{d.counts.review}</b> to review</a>
+    <a href="?view=Health&level=unknown" aria-label={d.counts.unknown+' unknown health checks'}><b>{d.counts.unknown}</b> unknown</a></div>
+  </div>
  </Panel>
 }
 function Domains({domains}){

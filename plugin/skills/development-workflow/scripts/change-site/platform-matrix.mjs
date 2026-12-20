@@ -1,4 +1,4 @@
-import {targetReadiness} from './overview-readiness.mjs'
+import {targetReadiness} from './target-readiness.mjs'
 export function platformMatrix(m){
  const {platforms,targets,results,runtime}=targetReadiness(m)
  const checks=m.content?.architecture?.platforms||[]

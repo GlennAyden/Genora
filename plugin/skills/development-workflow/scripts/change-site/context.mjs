@@ -12,8 +12,8 @@ import {parseArgs} from 'node:util'
 
 import {domains,read,local,tokens,hash,load,store,index,partition} from './context-lib.mjs'
 const {values:v,positionals:[cmd,path,...args]}=parseArgs({allowPositionals:true,options:{
- ...Object.fromEntries(['focus','file','task','section','domain','screen','state','device','from','to','semantic','revision'].map(k=>[k,{type:'string'}])),
- 'for-ai':{type:'boolean'},compact:{type:'boolean'},preview:{type:'boolean'},include:{type:'string',multiple:true,default:[]},delta:{type:'boolean'},remember:{type:'boolean'},full:{type:'boolean'}
+ ...Object.fromEntries(['focus','file','task','section','domain','screen','state','device','from','to','semantic','revision','baseline','direction','mode','depth','kind','budget','cursor','location','language','entity','in-product'].map(k=>[k,{type:'string'}])),
+ peer:{type:'string'},'no-index':{type:'boolean'},impact:{type:'boolean'},product:{type:'string',multiple:true},offset:{type:'string'},'for-ai':{type:'boolean'},compact:{type:'boolean'},preview:{type:'boolean'},include:{type:'string',multiple:true,default:[]},delta:{type:'boolean'},remember:{type:'boolean'},full:{type:'boolean'}
 }})
 if(v.focus!==undefined&&(cmd!=='handoff'||!v.focus.trim()||v.section))throw Error('Use handoff --focus <ID> without --section.')
 if(v.preview&&(cmd!=='route'||v.remember))throw Error('Use --preview on route without --remember.')
@@ -129,7 +129,11 @@ async function usage(){
  if(actual.cached>actual.input)throw Error('Cache melampaui input')
  record({actual});output(actual)
 }
-if(cmd==='usage')await usage()
+if(cmd!=='code'&&(v.baseline!==undefined||v.peer!==undefined||v.cursor!==undefined||v.location||v.language||v.entity||v['in-product']||v['no-index']||v.budget||v.impact||v.product||v.offset||v.direction||v.mode||v.depth||v.kind))throw Error('Use product or offset with context code.')
+if(cmd==='code'){
+ const {codeCommand}=await import('./code-command.mjs')
+ output(codeCommand(root,args.join(' '),v))
+}else if(cmd==='usage')await usage()
 else if(cmd==='route')await select()
 else if(cmd==='history')output({task,limit:historyLimit,measurements:measurements(cache)})
 else if(cmd==='index'||cmd==='search'){

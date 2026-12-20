@@ -82,6 +82,7 @@ export function notices(base,lock,keys){
 export function bundleNotices(frontend,metafiles){
  const lock=readJSON(join(frontend,'package-lock.json'))
  const keys=new Set()
+ let usesScanner=false
  let base=realpathSync(frontend)
  while(!lstatSync(join(base,'node_modules'),{throwIfNoEntry:false})?.isDirectory()){
   if(dirname(base)===base)throw Error('Missing installed dependencies for attribution')
@@ -93,6 +94,7 @@ export function bundleNotices(frontend,metafiles){
    for(const [input,info] of Object.entries(output.inputs)){
     if(!info.bytesInOutput||input.startsWith('<'))continue
     const file=resolve(input)
+    if(file===resolve(frontend,'code-search.mjs'))usesScanner=true
     const path=relative(base,file).replaceAll('\\','/')
     if(!path.startsWith('node_modules/')){
      if(path.includes('/node_modules/'))throw Error('Unexpected module location in bundle')
@@ -104,5 +106,18 @@ export function bundleNotices(frontend,metafiles){
    }
   }
  }
- return notices(base,lock,keys)
+ const result=notices(base,lock,keys)
+ if(usesScanner){
+  const meta=readJSON(join(frontend,'scanner-distribution.json'))
+  const name='SCANNER-NOTICES.md',direct=join(frontend,name)
+  const file=lstatSync(direct,{throwIfNoEntry:false})?direct:resolve(frontend,'../../../..',name)
+  const info=lstatSync(file,{throwIfNoEntry:false})
+  if(!info?.isFile()||info.size>2**21||info.nlink!==1)throw Error('Missing scanner attribution')
+  const bytes=readFileSync(file)
+  if(sha(bytes)!==meta.notice)throw Error('Scanner attribution mismatch')
+  result.text+='\n'+bytes.toString('utf8')
+  result.summary.sha256=sha(result.text)
+  result.summary.scanner=true
+ }
+ return result
 }

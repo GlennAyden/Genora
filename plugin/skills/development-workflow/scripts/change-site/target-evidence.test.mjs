@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {evaluate} from './evaluation.mjs'
-import {validateTargetEvidence,missingTargetTests} from './target-evidence.mjs'
+import {caseRows,validateTargetEvidence,missingTargetTests} from './target-evidence.mjs'
 
 const feature={id:'FEAT-001',name:'Reservation'}
 const web={targetId:'TGT-W',device:'Mobile',environment:'staging'}
@@ -116,4 +116,56 @@ test('legacy tests keep their old environment-only result shape and optional row
  assert.deepEqual(x.environmentResults[0],{caseId:'TC-1',environment:'staging',runId:'RUN-0',result:'passed',required:true})
  assert.equal(x.environmentResults[1].required,false)
  assert.deepEqual(x.verifiedCriteria,['AC-1'])
+})
+
+test('35-03 same time remains independent per device, revision and case',()=>{
+ const at='2026-01-02T02:01:00Z'
+ const run={id:'R1',caseId:'C',at,result:'passed',revision:'v2',platformId:'TGT-A',device:'Mobile',environment:'staging'}
+ const other={...run,id:'R2',result:'failed'}
+ const read=runs=>caseRows({runs,targets:[android],testing:{revision:'v2'}})({id:'C',targets:[android,tablet]})
+ for(const reverse of [true,false]){
+  const runWith=(changes)=>read(reverse?[{...other,...changes},run]:[run,{...other,...changes}])
+  assert.equal(runWith({result:'passed'})[0].run.result,'passed')
+  assert.equal(runWith({revision:'v1'})[0].run.id,'R1')
+  assert.deepEqual(runWith({device:'Tablet'}).map(x=>x.run.result),['passed','failed'])
+  assert.equal(runWith({caseId:'OTHER'})[0].run.id,'R1')
+  assert.equal(runWith({at:'2026-01-02T02:01:05Z'})[0].run.result,'failed')
+  assert.equal(runWith({at:'2026-01-02T02:00:05Z'})[0].run.result,'passed')
+  assert.deepEqual(runWith({at:'2026-01-02T03:01:00+01:00'})[0].conflictIds,['R1','R2'])
+ }
+})
+
+test('35-03 sub-millisecond ordering and unresolved revision ties',()=>{
+ const run={id:'A',caseId:'C',environment:'local',revision:'r1',at:'2026-01-01T00:00:00.1231Z',result:'failed'}
+ const newer={...run,id:'B',at:'2026-01-01T00:00:00.1239Z',result:'passed'}
+ for(const flip of [true,false]){
+  const row=(other,testing)=>caseRows({testing,runs:flip?[other,newer]:[newer,other]})({id:'C'})[0]
+  assert.equal(row(run).run.id,'B')
+  assert.deepEqual(row({...run,at:'2026-01-01T00:00:00.123900Z'}).conflictIds,['A','B'])
+  for(const revision of [undefined,'r3']){
+   const tied=row({...newer,id:'A',revision:'r2'},{revision})
+   assert.deepEqual(tied.ambiguousRevisionIds,['A','B'])
+   assert.equal(tied.run,undefined)
+   assert.equal(tied.conflictIds,undefined)
+  }
+  assert.equal(row({...newer,id:'A'},{batches:[{runIds:['B']}]}).run.id,'B')
+ }
+})
+
+test('35-14 source validation rejects missing target attributes and swapped proofs',()=>{
+ const m=model()
+ run(m,web)
+ run(m,android)
+ for(const field of ['platformId','device']){
+  const original=m.evidence[0][field]
+  delete m.evidence[0][field]
+  assert.throws(()=>check(m),/platform|perangkat|cakupan/)
+  m.evidence[0][field]=original
+ }
+ const [a,b]=m.runs
+ const pristine=a.evidenceIds
+ a.evidenceIds=b.evidenceIds
+ assert.throws(()=>check(m),/cakupan bukti/)
+ a.evidenceIds=pristine
+ assert.doesNotThrow(()=>check(m))
 })

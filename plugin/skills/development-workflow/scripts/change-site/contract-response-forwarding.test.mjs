@@ -89,3 +89,28 @@ test('ambiguous action selectors do not inherit a candidate from their shared ha
  assert.equal(result.http.length,0)
  assert.ok(result.limits.some(x=>x.includes('no unique matching operation')))
 })
+
+test('same-line branches retain coordinates, status, fields and an explicit unknown for dynamic JSON',()=>{
+ const source=[
+  "export function POST(req){",
+  " if(req.invalid)return Response.json({error:'PRIVATE_DENIAL'},{status:400})",
+  " return req.ok?Response.json({saved:true}):Response.json(runtime(),{status:500})",
+  "}"
+ ].join('\n')
+ const context=syntaxProgram(new Map([[path,source]]))
+ const report=contracts({context,scan:{},model:{endpoints:[{id:'POST',source:path,method:'POST',path:'/api/items'}]}})
+ const rows=report.http.filter(h=>h.role==='handler')
+ assert.deepEqual(rows.map(h=>[h.status,h.line,h.conditions.at(-1).arm]),[[400,2,'then'],[200,3,'then'],[500,3,'else']])
+ assert.deepEqual(rows[1].responseFields,{saved:'boolean'})
+ assert.equal(rows[1].statusBasis,'default')
+ assert.ok(rows[2].shapeUnknown&&!rows[2].responseFields&&rows[2].column>rows[1].column)
+ assert.doesNotMatch(JSON.stringify(rows),/PRIVATE_DENIAL/)
+})
+
+test('ternary helper outputs keep both branches without promoting a JSON predicate',()=>{
+ const result=inspect(["export function POST(req){return Response.json({ignored:true})?forward(req):issue('x')}"])
+ const replies=result.http.filter(h=>h.responseShape)
+ assert.deepEqual(replies.map(r=>[r.status,r.conditions.at(-1).arm,r.confidence]),[[201,'then','candidate'],[400,'else','candidate']])
+ assert.ok(replies[0].column<replies[1].column)
+ assert.ok(!JSON.stringify(result.http).includes('ignored'))
+})

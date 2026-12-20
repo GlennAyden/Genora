@@ -277,6 +277,90 @@
             }
           ],
           "description": "Only structured arrays with explicit fields can establish completion. Other legacy forms require review."
+        },
+        "outcomes": {
+          "type": "array",
+          "description": "Optional scoped phase and goal reviews. Preserve prior revisions.",
+          "items": {
+            "type": "object",
+            "required": [
+              "stage",
+              "revision",
+              "at",
+              "caseIds",
+              "verdict",
+              "summary"
+            ],
+            "properties": {
+              "stage": {
+                "enum": [
+                  "phase",
+                  "goal"
+                ]
+              },
+              "changeId": {
+                "$ref": "#/$defs/non"
+              },
+              "featureId": {
+                "$ref": "#/$defs/non"
+              },
+              "milestone": {
+                "$ref": "#/$defs/non"
+              },
+              "revision": {
+                "$ref": "#/$defs/non"
+              },
+              "summary": {
+                "$ref": "#/$defs/non"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "caseIds": {
+                "$ref": "#/$defs/ids"
+              },
+              "verdict": {
+                "enum": [
+                  "met",
+                  "gap",
+                  "blocked"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "featureId"
+                ]
+              },
+              {
+                "required": [
+                  "changeId"
+                ]
+              }
+            ],
+            "if": {
+              "properties": {
+                "stage": {
+                  "const": "phase"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "milestone"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "milestone"
+                ]
+              }
+            }
+          }
         }
       }
     },
@@ -1325,6 +1409,55 @@
             }
           ],
           "description": "Only structured arrays with explicit fields can establish completion. Other legacy forms require review."
+        },
+        "criterionIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "relatedIds": {
+          "$ref": "#/$defs/ids"
+        },
+        "replacements": {
+          "anyOf": [
+            {
+              "type": "array",
+              "description": "Optional source handover records for replacements. Keep existing project metadata readable.",
+              "items": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "from": {
+                    "$ref": "#/$defs/non"
+                  },
+                  "to": {
+                    "$ref": "#/$defs/non"
+                  },
+                  "disposition": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "caseIds": {
+                    "$ref": "#/$defs/ids"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            {
+              "type": "array"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Existing custom metadata stays readable. Only records declaring a source disposition participate."
         }
       },
       "additionalProperties": true
@@ -2332,6 +2465,21 @@
         "criterionIds": {
           "$ref": "#/$defs/ids"
         }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "not-applicable",
+              "not-created"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
       }
     },
     "decisions": {
@@ -2650,7 +2798,8 @@
           "$ref": "#/$defs/at"
         },
         "changeId": {
-          "$ref": "#/$defs/id"
+          "type": "string",
+          "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9_.-]{1,160}$"
         }
       },
       "description": "A recorded implementation or repair cutoff and the subsequent run IDs. No automatic test execution."

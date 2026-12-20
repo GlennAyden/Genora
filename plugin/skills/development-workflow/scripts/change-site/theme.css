@@ -270,6 +270,8 @@ hr{border-color:var(--line)}
  .workspace[data-view] :is(.ft-kpis,.rv-metrics,.op-metrics,.ap-summary).ui-metrics button{padding:var(--space-2);min-height:64px}
 }
 
+/* Allow short disclosure labels to remain usable with a mouse. */
+:where(#studio-content) summary{min-height:24px;cursor:pointer}
 /* One touch baseline across Studio, dialogs and the reader. Preserve scaled image hotspots. */
 @media (pointer:coarse),(max-width:760px){
  :is(#studio-content,#root,#content,#browse,body>dialog) :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=file]),textarea,select){

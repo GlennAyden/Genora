@@ -7,6 +7,7 @@ import {targetLabel} from './project-panels.jsx'
 import {statusLabel} from './ui-status.mjs'
 import {recordURL,relationship} from './record-links.mjs'
 import {productReturn} from './product-return.mjs'
+import {TaskOrigins} from './task-trace.jsx'
 import {readRequirements,requirementsModel,requirementsURL,selectRequirements} from './requirements-model.mjs'
 import './requirements.css'
 
@@ -68,6 +69,7 @@ function Criterion({m,ac}){
    <b data-verified={ac.verified}>{ac.verified?'Verified':'Unverified'}</b>
   </div>
   <Findings m={m} items={ac.issues}/>
+  <TaskOrigins m={m} id={ac.id}/>
   {!ac.tests.length&&<p>No test case mapped</p>}
   {ac.tests.map(test=><Test key={test.test.id} m={m} item={test}/>)}
  </div>
@@ -96,6 +98,7 @@ function Requirement({m,row,state,update}){
     <a href={relationship(req.id)}>View relationships →</a>
    </div>
    <Findings m={m} items={issues}/>
+   <TaskOrigins m={m} id={req.id}/>
    {!items.length&&<p>No acceptance criteria mapped to {req.id}.</p>}
    {visible.map(ac=><Criterion key={ac.id} m={m} ac={ac}/>)}
   </div>}

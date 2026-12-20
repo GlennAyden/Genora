@@ -40,6 +40,30 @@ def inspect(repo, advisory=None):
     return json.loads(proc.stdout)
 
 
+ENGINE = "skills/development-workflow/scripts/change-site/"
+GRAMMARS = {"tree-sitter-c_sharp.wasm", "tree-sitter-go.wasm", "tree-sitter-java.wasm", "tree-sitter-kotlin.wasm", "tree-sitter-python.wasm", "tree-sitter-rust.wasm", "tree-sitter-swift.wasm"}
+
+
+def check_scanner(files):
+    descriptor = json.loads(files.get(ENGINE + "scanner-distribution.json", b"{}"))
+    require(set(descriptor.get("grammars", {})) == GRAMMARS, "Missing scanner inventory")
+    require(set(descriptor.get("runtime", {})) == {"tree-sitter.js", "tree-sitter.wasm"}, "Missing scanner runtime inventory")
+    origins = descriptor.get("provenance", {})
+    require(set(origins) == GRAMMARS and all(
+        item.get("version") and item.get("revision") and item.get("integrity") and item.get("license")
+        and item.get("artifact", "").startswith("https://") for item in origins.values()
+    ), "Missing scanner component provenance")
+    notice = files.get("SCANNER-NOTICES.md")
+    require(notice and hashlib.sha256(notice).hexdigest() == descriptor.get("notice"),
+            "Missing or changed scanner attribution")
+    require(all(ENGINE + leaf in files for leaf in GRAMMARS), "Incomplete scanner grammar set")
+    for name, data in files.items():
+        if name.endswith(".wasm"):
+            require(name.startswith(ENGINE) and name[len(ENGINE):] in GRAMMARS
+                    and hashlib.sha256(data).hexdigest() == descriptor["grammars"][name[len(ENGINE):]],
+                    "Unknown or modified grammar: " + name)
+
+
 def payload(repo):
     folder = repo / "plugin"
     paths = {}
@@ -54,11 +78,12 @@ def payload(repo):
         require(not (set(part.lower() for part in path.parts) & {".room", ".genora", ".git", "node_modules", "__pycache__"})
                 and not path.name.lower().startswith((".env", ".npmrc"))
                 and path.suffix.lower() in {".md", ".json", ".js", ".mjs", ".jsx", ".css", ".png", ".yaml", ".py"}
-                or name == "LICENSE", "Unexpected package file: " + name)
+                or name == "LICENSE" or name in {ENGINE + leaf for leaf in GRAMMARS}, "Unexpected package file: " + name)
         require(name.casefold() not in folded and "\\" not in name and ":" not in name, "Ambiguous path: " + name)
         folded.add(name.casefold())
         paths[name] = file.read_bytes()
     require(".codex-plugin/plugin.json" in paths and SNAPSHOT in paths, "Missing package metadata")
+    check_scanner(paths)
     return paths
 
 
@@ -102,5 +127,22 @@ def inventory(repo, files):
     for name, value in sorted(expected.items()):
         digest.update(name.encode() + b"\0" + hashlib.sha256(value).digest())
     tracked = set(git(repo, "ls-files", "-z").decode().split("\0")) - {""}
-    return dict(head=head, files=len(expected), new=len(expected.keys()-tracked), clean=not any(changes),
-                sha256=digest.hexdigest())
+    result = dict(head=head, files=len(expected), new=len(expected.keys()-tracked),
+                  clean=not any(changes), sha256=digest.hexdigest())
+    if result["clean"]:
+        # Git status accepts line-ending conversion. Distribution hashes cover
+        # raw bytes, so compare with the committed blobs before certifying them.
+        tree = {}
+        for entry in git(repo, "ls-tree", "-rz", "--full-tree", head).split(b"\0"):
+            if entry:
+                meta, name = entry.split(b"\t", 1)
+                tree[name.decode()] = meta.split()[-1].decode()
+        algorithm = "sha256" if len(head) == 64 else "sha1"
+        mismatches = set(tree) ^ expected.keys()
+        for name, raw in expected.items():
+            blob = b"blob %d\0" % len(raw) + raw
+            if tree.get(name) != hashlib.new(algorithm, blob, usedforsecurity=False).hexdigest():
+                mismatches.add(name)
+        if mismatches:
+            result.update(clean=False, byteMismatch=sorted(mismatches)[:8])
+    return result

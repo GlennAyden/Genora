@@ -17,13 +17,18 @@ function imports(file,path){
  return {deps:Object.values(result.metafile.inputs)[0].imports.map(i=>i.path)}
 }
 
+export function scriptAliases(path){
+ const stem=path.replace(/\.[cm]?[jt]sx?$/i,'')
+ if(stem===path)return []
+ const extension=({'.ts':'.js','.tsx':'.js','.mts':'.mjs','.cts':'.cjs'})[posix.extname(path)]||''
+ return new Set([stem,stem.replace(/\/index$/,''),stem+extension])
+}
+
 // Resolve against declared paths only. An ambiguous stem is a gap, never a guessed import.
 export function dependencyIndex(files){
  const exact=new Set(files.map(f=>f.path)),aliases=new Map()
  for(const path of exact){
-  const stem=path.replace(/\.[cm]?[jt]sx?$/i,'')
-  if(stem===path)continue
-  for(const name of new Set([stem,stem.replace(/\/index$/,''),stem+({'.ts':'.js','.tsx':'.js','.mts':'.mjs','.cts':'.cjs'}[posix.extname(path)]||'')])){
+  for(const name of scriptAliases(path)){
    if(!aliases.has(name))aliases.set(name,new Set())
    aliases.get(name).add(path)
   }

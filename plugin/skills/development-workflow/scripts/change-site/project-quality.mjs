@@ -1,6 +1,9 @@
 import {documentContext,documentScope,meaningfulIds,ledger,activeExemptions,revertedAddition} from './documentation-state.mjs'
 import {reviewedImpact} from './testing-model.mjs'
 import {mappedAnalysis} from './contract-checks.mjs'
+import {taskClosure} from './task-target-scope.mjs'
+import {changeCompliance} from './workflow-change.mjs'
+import {replacementReview} from './replacement-review.mjs'
 import {sourceKey} from './source-key.mjs'
 import {sourceAllowed} from './source-policy.mjs'
 import {discoveryPath} from './test-sources.mjs'
@@ -93,6 +96,8 @@ export function projectQuality(m,inv,{feature,files=[],docs=[],delta=inv.delta,c
  if(observed&&(observed.state==='unavailable'&&!explicitPaths.size||observed.state==='available'&&observed.comparison==='unavailable'))
   issue('scope-unavailable','review',[],observed.limits?.[0]||'No working tree or explicit changed files.','Check the Git baseline or provide the reviewed file scope.')
  if(!m.schemaVersion)issue('legacy','review',[],'Only documented legacy relationships can be checked.','Review the import preview separately. Keep the original unchanged.')
+ if(inv.compatibility?.length)issue('metadata-compatibility','review',inv.compatibility,
+  'Some stored metadata could not be verified.','Review the affected fields in the original source before closing work.')
  if(integrity?.blocked)issue('index-integrity','blocked',[],'The index cannot be trusted.','Inspect integrity and recovery options before syncing.')
  else if(delta.newProject||!delta.previous||integrity?.state==='Not created')
   issue('no-baseline','review',[],'There is no comparable index.','Review source mappings, then create a baseline when authorized.')
@@ -216,7 +221,32 @@ export function projectQuality(m,inv,{feature,files=[],docs=[],delta=inv.delta,c
 export function assessDocuments(m,inv,options={}){
  const observed=documentScope(inv)
  const quality=projectQuality(m,inv,{...options,observed})
- const analysis=documentContext(inv)?mappedAnalysis(m,inv):undefined
+ let scope=options.feature?{featureIds:[options.feature]}:{}
+ if(options.changeId){
+  const change=changeCompliance(m,inv,{changeId:options.changeId,planning:true})
+  if(change.changeIds.length){
+   const byId=new Map((m.tasks||[]).map(t=>[t.id,t]))
+   scope={taskIds:[...taskClosure(byId,change.taskIds)]}
+  }
+ }
+ const replacements=replacementReview(m,inv,scope)
+ if(replacements.items.length){
+  quality.replacements=replacements
+  if(replacements.omitted){
+   const ids=Object.keys(replacements.omitted),total=Object.values(replacements.omitted).reduce((n,k)=>n+k,0)
+   quality.issues.push({code:'replacement-incomplete',level:'review',ids:ids.slice(0,48),total,
+    message:replacements.items.filter(r=>!r.candidate).length+' replacements inspected. '+total+' remaining.',action:'Inspect remaining replacements before confirming completion.'})
+   if(quality.status!=='blocked')quality.status='review'
+  }
+  for(const [level,items] of ['blocked','review'].map(level=>[level,replacements.items.filter(r=>r.status===level&&!r.candidate)])){
+   if(!items.length)continue
+   const ids=[...new Set(items.map(r=>r.taskId).filter(Boolean))]
+   quality.issues.push({code:'replacement-'+level,level,ids:ids.slice(0,48),total:items.length,
+    message:'Review the previous implementation and its consumers.',action:'Check replacement paths, compatibility decisions and regression cases.'})
+   if(quality.status!=='blocked')quality.status=level
+  }
+ }
+ const analysis=documentContext(inv)?mappedAnalysis(m,inv,options.withCode):undefined
  if(analysis){
   const relevant=new Set([...quality.featureIds,...quality.files.flatMap(f=>f.recordIds)])
   const paths=new Set(quality.files.map(f=>f.path))

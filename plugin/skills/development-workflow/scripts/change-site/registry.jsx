@@ -1,3 +1,4 @@
+import {CodeLink} from './code-link.jsx'
 import React,{useMemo,useLayoutEffect,useState,useRef} from 'react'
 import {directory} from './directory.mjs'
 import {registryModel,paths,typeOf,sorted,matches,sources} from './registry-model.mjs'
@@ -151,6 +152,7 @@ export function Registry({m}){
    <a href={registryTab(p,'04')}>{model.available?model.issues.length+' to review':'Check integrity'}</a>
    <span>Revision <code>{model.revision||'unavailable'}</code></span>
   </div>
+  <CodeLink m={m} area="Explore"/>
   <div className="rg-tabs" role="navigation" aria-label="Data and relationships">
    {directory[0].items.map((t,i)=><a key={t.point} aria-current={point===t.point?'page':undefined} href={registryTab(p,t.point)}>{tabs[i]}</a>)}
   </div>

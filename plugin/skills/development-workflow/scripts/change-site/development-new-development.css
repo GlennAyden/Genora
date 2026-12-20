@@ -1,0 +1,150 @@
+/* D02-A has a full-width toolbar and an inline picker on large screens. */
+#gw.gd .gdn-shell{--edge:34px;--pad:26px;--space:20px;--card:var(--panel);font-weight:450}
+#gw.gd .gdn-shell .gw-btn{color:var(--txt);font:600 15px/20px StudioInter,Inter,system-ui,sans-serif;min-height:46px;padding:8px;border-radius:9px;white-space:normal;text-align:center}
+#gw.gd .gdn-shell .gw-btn.primary{color:white}
+#gw.gd .gdn-toolbar{display:flex;align-items:center;min-height:76px;background:var(--chrome);border-bottom:1px solid var(--line);padding:12px 40px 11px 30px;gap:15px}
+#gw.gd .gdn-brand{flex:1 0 auto;display:flex;align-items:center;gap:18px;font-size:17px;color:var(--sub)}
+#gw.gd .gdn-brand strong{font-size:21px;color:var(--txt);margin-right:12px}
+#gw.gd .gdn-toolbar .gw-btn{width:196px}
+#gw.gd .gdn-toolbar .gdn-back{width:214px}
+#gw.gd .gdn-toolbar .gdn-home{width:144px;background:var(--surface);border:0;color:var(--link)}
+#gw.gd .gdn-toolbar .gdn-path{width:189px}
+#gw.gd .gdn-toolbar .gdn-more{width:178px}
+#gw.gd .gdn-main{padding:0 38px 36px var(--edge)}
+#gw.gd .gdn-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-height:135px;padding:29px 2px 22px 1px}
+#gw.gd .gdn-head h1{font-size:32px;line-height:41px;font-weight:600}
+#gw.gd .gdn-head small{font-size:16px;color:var(--sub);margin:10px 0 0 2px}
+#gw.gd .gdn-shell .gw-chip{font-size:13px;line-height:18px;font-weight:600;background:color-mix(in srgb,var(--tint),var(--accent) 8%)}
+#gw.gd .gdn-shell .gdn-positive{background:color-mix(in srgb,var(--panel),var(--teal) 11%);color:var(--teal)}
+#gw.gd .gdn-head>.gw-chip{margin-top:14px;text-align:center}
+#gw.gd .gdn-grid{display:grid;grid-template-columns:min(26%,312px) 1fr;gap:21px;align-items:start}
+#gw.gd .gdn-single{grid-template-columns:1fr}
+#gw.gd .gdn-sidebar{background:var(--chrome);padding:23px 18px 19px;border-radius:16px}
+#gw.gd .gdn-sidebar h2{font-size:14px;line-height:20px;text-transform:uppercase;color:var(--sub);margin-bottom:18px}
+#gw.gd .gdn-sidebar h2:not(:first-child){margin:34px 0 21px}
+#gw.gd .gdn-sidebar button{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 14px 9px 15px;width:100%;min-height:68px;font-size:16px;font-weight:600}
+#gw.gd .gdn-sidebar button+button{margin-top:11px}
+#gw.gd .gdn-sidebar button:hover{border-color:var(--link);text-decoration:none}
+#gw.gd .gdn-sidebar [aria-pressed=true]{background:var(--tint);color:var(--link);border-color:var(--link)}
+#gw.gd .gdn-sidebar button>span:last-child{font-size:18px;color:var(--link);flex:none}
+#gw.gd .gdn-sidebar small{font-size:14px;line-height:20px;color:var(--sub);margin-top:4px}
+#gw.gd .gdn-sidebar p{margin-top:29px;border-top:1px solid var(--line);padding-top:18px;font-size:15px;line-height:21px}
+#gw.gd .gdn-content{display:grid;gap:var(--space)}
+#gw.gd .gdn-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:var(--space) var(--pad)}
+#gw.gd .gdn-summary{display:flex;flex-direction:column;min-height:289px;position:relative;padding-block:21px}
+#gw.gd .gdn-summary:before{content:'';position:absolute;inset:18px auto auto -1px;width:4px;height:64px;background:var(--link)}
+#gw.gd .gdn-origin{display:flex;justify-content:space-between;gap:10px;color:var(--link);font-size:15px;line-height:22px;font-weight:600}
+#gw.gd .gdn-origin .gdn-wide{color:var(--sub)}
+#gw.gd .gdn-summary .gdn-quote{font-size:20px;line-height:28px;color:var(--txt);margin-top:17px}
+#gw.gd .gdn-class{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:37px;padding-top:20px}
+#gw.gd .gdn-class h2{font-size:26px;line-height:34px}
+#gw.gd .gdn-class>div{display:flex;gap:12px;flex-wrap:wrap;padding-top:3px}
+#gw.gd .gdn-summary .gdn-reason{font-size:17px;line-height:24px;margin-top:11px}
+#gw.gd .gdn-scope{font-size:15px;font-weight:600;line-height:21px;margin-top:auto;padding-top:13px}
+#gw.gd .gdn-plans{display:grid;grid-template-columns:495fr 520fr;gap:20px}
+#gw.gd .gdn-plans .gdn-box{min-height:294px;padding:22px 26px 24px 23px}
+#gw.gd .gdn-plans h3{font-size:20px;line-height:27px}
+#gw.gd .gdn-plans .gdn-stages{display:block;width:100%;max-width:425px;margin-top:25px;line-height:25px;font-size:18px;color:var(--txt);font-weight:450}
+#gw.gd .gdn-plans .gdn-note{margin-top:29px;padding-top:22px;border-top:1px solid var(--line);font-size:16px;line-height:24px}
+#gw.gd .gdn-plans ol{list-style:none;margin:21px 0 0;padding:0;display:grid;gap:8px}
+#gw.gd .gdn-plans li{display:flex;gap:11px;align-items:center;padding:10px 12px;min-height:60px;color:var(--txt);background:var(--surface);border-radius:11px;font-size:15px;line-height:21px}
+#gw.gd .gdn-plans li span{display:grid;place-items:center;color:var(--link);font-weight:600;font-size:14px;background:var(--tint);border-radius:7px;min-width:30px;min-height:28px}
+#gw.gd .gdn-review{min-height:154px;padding:21px 28px 28px 26px;background:var(--chrome);border-radius:14px}
+#gw.gd .gdn-review .gw-between{margin-bottom:29px}
+#gw.gd .gdn-review h3{font-size:18px;line-height:24px}
+#gw.gd .gdn-actions{display:flex;flex-wrap:wrap;gap:14px}
+#gw.gd .gdn-actions .gw-btn{width:210px;min-height:48px}
+#gw.gd .gdn-content .gdn-box.gw-stack{gap:15px}
+#gw.gd .gdn-panel .gw-btn{white-space:normal;text-align:center;min-height:42px}
+#gw.gd .gdn-panel dl>div{grid-template-columns:minmax(84px,30%) 1fr}
+#gw.gd .gdn-panel dd{line-height:1.6}
+#gw.gd .gdn-panel .gw-row[aria-current]{color:var(--link)}
+#gw.gd .gdn-panel .gw-row small{color:var(--sub)}
+#gw.gd .gdn-shell :is(.gdn-compact,.gdn-phone){display:none}
+@media(min-width:1001px) and (max-width:1340px){
+ #gw.gd .gdn-brand{gap:10px;font-size:15px}
+ #gw.gd .gdn-brand strong{font-size:18px;margin-right:0}
+ #gw.gd .gdn-toolbar{gap:10px;padding-inline:22px}
+ #gw.gd .gdn-toolbar .gw-btn{width:auto;flex:1 1 auto;font-size:14px}
+ #gw.gd .gdn-actions .gw-btn{flex:1 1 160px}
+ #gw.gd .gdn-main{padding-inline:24px}
+ #gw.gd .gdn-plans .gdn-box{padding-inline:18px}
+}
+@media(max-width:1000px){
+ #gw.gd .gdn-shell{--edge:32px;--pad:18px;--space:16px}
+ #gw.gd .gdn-shell .gdn-wide{display:none}
+ #gw.gd .gdn-shell .gdn-compact{display:inline-flex}
+ #gw.gd .gdn-shell span.gdn-compact{display:inline}
+ #gw.gd .gdn-toolbar{padding:14px var(--edge);min-height:74px;gap:16px;border:0}
+ #gw.gd .gdn-toolbar .gdn-back{width:150px}
+ #gw.gd .gdn-toolbar .gdn-more{width:172px}
+ #gw.gd .gdn-toolbar .gdn-states{width:142px}
+ #gw.gd .gdn-toolbar .gdn-home{order:2;margin-left:auto;width:182px}
+ #gw.gd .gdn-main{padding-right:var(--edge)}
+ #gw.gd .gdn-head{display:grid;grid-template-columns:1fr auto;align-items:start;gap:0 8px;padding:23px 0 21px;min-height:114px}
+ #gw.gd .gdn-head>div{display:contents}
+ #gw.gd .gdn-head h1{font-size:30px;line-height:38px}
+ #gw.gd .gdn-head small{grid-column:1/-1;margin:2px 0 0;font-size:15px;line-height:22px}
+ #gw.gd .gdn-head .gdn-path{width:184px;min-height:44px;grid-area:1/2;margin-right:5px}
+ #gw.gd .gdn-grid{grid-template-columns:1fr}
+ #gw.gd .gdn-summary{padding-block:17px 19px;min-height:285px}
+ #gw.gd .gdn-summary:before{display:none}
+ #gw.gd .gdn-origin{font-size:14px;line-height:20px}
+ #gw.gd .gdn-summary .gdn-quote{font-size:17px;line-height:23px;margin-top:13px}
+ #gw.gd .gdn-class{margin-top:21px;padding-top:18px;flex-direction:column;gap:12px}
+ #gw.gd .gdn-class h2{font-size:25px;line-height:33px}
+ #gw.gd .gdn-class>div{padding:0;gap:9px}
+ #gw.gd .gdn-summary .gdn-reason{font-size:16px;line-height:22px;margin-top:20px}
+ #gw.gd .gdn-scope{font-size:14px;line-height:21px}
+ #gw.gd .gdn-plans{grid-template-columns:366fr 388fr;gap:16px}
+ #gw.gd .gdn-plans .gdn-box{min-height:310px;padding:18px 21px 22px 17px}
+ #gw.gd .gdn-plans .gdn-box:last-child{padding-left:21px}
+ #gw.gd .gdn-plans h3{font-size:18px;line-height:24px}
+ #gw.gd .gdn-plans .gdn-stages{margin-top:22px;font-size:16px;line-height:22px;min-height:90px}
+ #gw.gd .gdn-plans button.gdn-stages{display:flex;align-items:flex-start}
+ #gw.gd .gdn-plans .gdn-note{font-size:15px;line-height:21px;margin-top:24px;padding-top:17px}
+ #gw.gd .gdn-plans ol{margin-top:21px;max-width:310px}
+ #gw.gd .gdn-plans li{min-height:68px;padding:10px 12px}
+ #gw.gd .gdn-review{background:none;padding:0;margin-top:9px;min-height:0}
+ #gw.gd .gdn-review .gw-between{display:none}
+ #gw.gd .gdn-actions{flex-wrap:nowrap}
+ #gw.gd .gdn-actions .gw-btn{flex-shrink:1}
+ #gw.gd .gdn-devices{margin-top:12px;gap:20px}
+ #gw.gd .gdn-devices .gw-btn{width:213px;min-height:48px}
+ #gw.gd .gdn-devices .gw-btn:first-child{background:var(--surface);border-color:var(--surface);color:var(--link)}
+}
+@media(max-width:650px){
+ #gw.gd .gdn-shell{--edge:18px;--space:18px}
+ #gw.gd .gdn-shell .gdn-tablet{display:none}
+ #gw.gd .gdn-shell .gdn-phone{display:inline}
+ #gw.gd .gdn-toolbar{gap:10px}
+ #gw.gd .gdn-toolbar .gdn-back{width:93px}
+ #gw.gd .gdn-toolbar .gdn-more{width:130px}
+ #gw.gd .gdn-toolbar .gdn-states{width:112px}
+ #gw.gd .gdn-head{padding:15px 0 21px}
+ #gw.gd .gdn-head h1{font-size:24px;line-height:31px;padding-top:8px}
+ #gw.gd .gdn-head .gdn-path{width:105px;margin:0}
+ #gw.gd .gdn-head small{margin-top:9px}
+ #gw.gd .gdn-summary{min-height:0}
+ #gw.gd .gdn-class h2{font-size:21px;line-height:28px}
+ #gw.gd .gdn-scope{padding-top:16px}
+ #gw.gd .gdn-plans{order:3;grid-template-columns:1fr}
+ #gw.gd .gdn-plans .gdn-box{min-height:0;padding:17px 19px 23px}
+ #gw.gd .gdn-plans .gdn-note{display:none}
+ #gw.gd .gdn-plans .gdn-stages{min-height:0}
+ #gw.gd .gdn-plans ol{max-width:none}
+ #gw.gd .gdn-review{margin-top:0}
+ #gw.gd .gdn-review .gdn-note{display:block;font-size:14px;line-height:19px;margin-bottom:18px}
+ #gw.gd .gdn-actions{display:grid;gap:10px}
+ #gw.gd .gdn-actions .gw-btn{width:100%}
+ #gw.gd dialog:has(.gdn-panel)>div{padding:17px}
+ #gw.gd .gdn-panel .gw-bar .gw-btn{flex:1 0 100%}
+}
+@media(max-width:370px){
+ #gw.gd .gdn-shell{--edge:12px;--pad:14px}
+ #gw.gd .gdn-toolbar{gap:6px}
+ #gw.gd .gdn-toolbar .gw-btn{font-size:14px;padding:6px}
+ #gw.gd .gdn-head h1{font-size:20px}
+ #gw.gd .gdn-head .gdn-path{width:86px}
+ #gw.gd .gdn-head small{font-size:14px}
+}

@@ -27,6 +27,7 @@ import {variants,variantLabel,devices,initialState,named,photo,states,targets,tr
 import '@xyflow/react/dist/style.css'
 import './studio.css'
 import './canvas.css'
+import './workspace-styles.css'
 
 import {model as m,useDetails} from './studio-model.jsx'
 import {lazyGraph} from './lazy-graph.jsx'
@@ -273,5 +274,14 @@ function onResize(){
 }
 window.visualViewport?.addEventListener('resize',onResize)
 window.addEventListener('resize',onResize)
-resumePrototype(m)
-createRoot(document.querySelector('#root')).render(<App/>)
+const root=createRoot(document.querySelector('#root'))
+if(new URLSearchParams(location.search).has('development')){
+ const Development=React.lazy(()=>import('./development-shell.jsx'))
+ root.render(<React.Suspense fallback={<p role="status">Loading development…</p>}><Development/></React.Suspense>)
+}else if(new URLSearchParams(location.search).has('workspace')){
+ const Workspace=React.lazy(()=>import('./workspace-shell.jsx'))
+ root.render(<React.Suspense fallback={<p role="status">Loading workspace…</p>}><Workspace/></React.Suspense>)
+}else{
+ resumePrototype(m)
+ root.render(<App/>)
+}

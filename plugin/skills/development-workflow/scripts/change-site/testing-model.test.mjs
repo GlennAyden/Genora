@@ -105,3 +105,15 @@ test('legacy input remains unscanned, unmigrated and free of inferred test resul
  assert.ok(testing.limits.some(x=>x.includes('belum diketahui')))
  assert.equal(m.schemaVersion,undefined)
 })
+
+test('35-14 reasons are mandatory for exemptions and not-created policies',t=>{
+ const {load,data}=setup(t)
+ for(const state of ['required','not-created','not-applicable']){
+  const rule={...data.testing.needs[0],state}
+  const inspect=changes=>load({testing:{needs:[{...rule,...changes}]}})
+  if(state==='required')assert.doesNotThrow(()=>inspect({}))
+  else assert.throws(()=>inspect({}),/alasan/)
+  for(const reason of ['','   '])assert.throws(()=>inspect({reason}),/kosong/)
+  assert.doesNotThrow(()=>inspect({reason:'Reviewed with owner'}))
+ }
+})

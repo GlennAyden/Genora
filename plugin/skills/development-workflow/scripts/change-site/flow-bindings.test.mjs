@@ -94,11 +94,11 @@ test('a unique named JSX export is a candidate for a recorded screen, never a gu
  const symbols=['A','B','H'].map(id=>({...symbol(id,id,path),exported:id!=='B'}))
  const roles=[{id:'A',role:'client-component'},{id:'B',role:'component'}]
  const render=()=>sourceFlow({model,scan:{syntax:{symbols}},facts:{roles}}).edges.filter(e=>e.kind==='render')
- assert.deepEqual(render(),[{from:'S',to:'A',kind:'render',confidence:'candidate'}])
+ assert.deepEqual(render(),[{from:'S',to:'A',kind:'render',confidence:'candidate',provenance:{origin:'static',source:'S'}}])
  symbols[1].exported=true
  assert.deepEqual(render(),[])
  roles[1].defaultComponent=true
- assert.deepEqual(render(),[{from:'S',to:'B',kind:'render',confidence:'observed'}])
+ assert.deepEqual(render(),[{from:'S',to:'B',kind:'render',confidence:'observed',provenance:{origin:'static',source:'S'}}])
  roles.length=0
  assert.deepEqual(render(),[])
 })

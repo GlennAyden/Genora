@@ -1,6 +1,5 @@
-import {strictJSON} from './strict-json.mjs'
+import {ownerState} from './lock-owner.mjs'
 import {realpathSync,readFileSync,unlinkSync,renameSync,lstatSync} from 'node:fs'
-import {hostname} from 'node:os'
 import {join,basename,relative,isAbsolute} from 'node:path'
 import {randomUUID} from 'node:crypto'
 import {project} from './project.mjs'
@@ -8,14 +7,6 @@ import {inventory} from './inventory.mjs'
 import {keys,folder,parentProof,inspectIndex,persist,regularText} from './content-index.mjs'
 import {checksum,durable} from './checkpoints.mjs'
 
-function ownerState(text){
- if(text===null)return 'Absent'
- try{
-  const {host,pid,id}=strictJSON(text)
-  if(host!==hostname()||!id||!Number.isSafeInteger(pid)||pid<1)return 'Unknown'
-  try{process.kill(pid,0);return 'Active'}catch(e){return e.code==='ESRCH'?'Stopped':'Unknown'}
- }catch{return 'Unknown'}
-}
 // An exclusive claim prevents two recovery callers from retiring the same lock.
 function retire(lock,text){
  const claim=lock+'.claim',tag=randomUUID()

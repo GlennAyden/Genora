@@ -247,6 +247,7 @@ test('a shared shell cannot supply ownership and scoped pages still count all di
  const rel=path=>scan.relationships.find(r=>r.id===ids[path])
  assert.equal(site('/api/count')?.consumers,6)
  assert.equal(site('/api/count')?.shared,true)
+ assert.ok(!rel('/api/count')?.proposals?.some(p=>p.journey?.shared===false))
  assert.ok(!rel('/api/count')?.proposals?.some(p=>p.basis==='HTTP caller'))
  assert.ok(rel('/api/other')?.proposals?.some(p=>p.basis==='HTTP caller'))
  assert.ok(site('/api/contact')?.effectLine&&site('/api/contact')?.conditionLine)

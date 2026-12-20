@@ -92,6 +92,23 @@ await runBrowserSuite('mobile',async({p,l,step,base,go,tick,check,params})=>{
     await size(390,844);await widthOK()
    }
   })
+  await check('Mobile health report shortcut keeps access to the full report',async()=>{
+   await size(390,844)
+   await go('Health')
+   const search=l('.hc-filters input[type=search]')
+   await search.focus()
+   for(const width of [844,390]){
+    await size(width,width===844?390:844)
+    await p.waitForFunction(()=>document.activeElement?.matches('.hc-filters input[type=search]'))
+   }
+   await tap(l('.hc-tools summary'))
+   await tap(l('.hc-tools a[href="#health-reports"]'))
+   await p.waitForURL(/#health-reports$/)
+   assert.ok(await l('#health-reports').evaluate(el=>el===document.activeElement))
+   assert.ok(await l('#health-reports').evaluate(el=>el.getBoundingClientRect().top<innerHeight))
+   await tap(l('.hc-quality>summary'))
+   await l('.hc-quality[open]').waitFor()
+  })
  }
  if(+step>=3){
   for(const mode of ['Wireflow','UserFlow','Sitemap'])await check(mode+' focus mode and return',async()=>{

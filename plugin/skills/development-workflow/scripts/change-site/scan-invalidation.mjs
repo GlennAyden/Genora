@@ -34,6 +34,24 @@ export function impactDelta({previous,current,scan={}}){
   else continue
   paths.set(p,{path:p,depth:0})
  }
+ // A matching digest is evidence of equal bytes, not proof of a rename.
+ // Preserve both add/remove records, especially at a product boundary.
+ const moved=[]
+ if(previous?.hashes&&added.length&&removed.length){
+  const single=hashes=>{
+   const map=new Map()
+   for(const [path,hash] of Object.entries(hashes)){
+    if(!safe(path)||typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash))continue
+    map.set(hash,map.has(hash)?null:path)
+   }
+   return map
+  }
+  const old=single(before),recent=single(after),missing=new Set(removed)
+  for(const to of added){
+   const hash=after[to],from=old.get(hash)
+   if(missing.has(from)&&recent.get(hash)===to)moved.push({from,to,basis:'unique identical bytes',confidence:'candidate'})
+  }
+ }
  const roots=[...paths.keys()]
  for(const snapshot of [previous,current]){
   for(const edge of items(snapshot?.edges)){
@@ -141,7 +159,7 @@ export function impactDelta({previous,current,scan={}}){
   scan.testBudget?.filesSkipped||scan.testBudget?.unresolvedImports||scan.routeBudget?.partial)
   limits.add('The selected scan has unresolved or truncated paths.')
  const affected=sorted(paths.keys())
- return {added,removed,changed,affected,paths:affected.map(path=>paths.get(path)),unmapped,
+ return {added,removed,changed,moved,affected,paths:affected.map(path=>paths.get(path)),unmapped,
   tests:sorted(tests.keys()).map(path=>({path,reasons:sorted(tests.get(path))})),
   features:sorted(features),operations:sorted(operations),
   reasons:sorted(reasons.keys()).map(id=>({id,via:sorted(reasons.get(id)).slice(0,12)})),

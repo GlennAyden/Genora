@@ -4,6 +4,7 @@
 .health .hc-meta,.health .hc-summary,.health .hc-scope-row,.health .hc-badge,.health .hc-item small{font-size:13px;color:var(--muted)}
 .health summary{cursor:pointer;color:var(--link);font-size:14px;font-weight:600;padding:10px 0}
 .health .hc-tools{position:relative}
+.health #health-reports{scroll-margin-top:calc(var(--bar) + 12px)}
 .health .hc-tools div{position:absolute;right:0;z-index:4;display:grid;gap:12px;padding:16px;width:200px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--lift);font-size:14px}
 .hc-counts,.hc-filters,.hc-links,.hc-related{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .health .hc-counts{margin:22px 0 14px}

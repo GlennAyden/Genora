@@ -1,3 +1,4 @@
+import {CodeLink} from './code-link.jsx'
 import {HealthReadiness} from './health-readiness.jsx'
 import {ImportPanel} from './import-panel.jsx'
 import {RuntimePanel} from './runtime-panel.jsx'
@@ -25,6 +26,10 @@ function Summary({index,state,m}){
      {!audit&&registry.revision&&<> · Revision <code>{registry.revision}</code></>}</div>
    </div>
    <details className="hc-tools"><summary>Quick links</summary><div>
+    <a href="#health-reports" onClick={event=>{
+     event.currentTarget.closest('details').open=false
+     document.getElementById('health-reports')?.focus({preventScroll:true})
+    }}>Project reports →</a>
     <a href="?view=Testing">Tests and evidence →</a>
     <a href="?view=Changes">Changes →</a>
     <a href="?view=Features">All features →</a>
@@ -72,7 +77,7 @@ function Filters({index,state,update,doc}){
   </button>
   {select('area','Area','All areas',index.groups.map(x=>x.name),id=>id)}
   {select('target','Target','All targets',index.targetIds,index.name)}
-  {reset&&<FilterReset onClick={()=>update({q:'',target:'',level:'',area:''})}>Clear filters</FilterReset>}
+  {reset&&<FilterReset returnFocus={search} onClick={()=>update({q:'',target:'',level:'',area:''})}>Clear filters</FilterReset>}
  </div>
 }
 function Check({row,index,selected,pick}){
@@ -118,7 +123,7 @@ function Empty({index,state,m}){
 function Semantic({index,health,show}){
  const {baseline,semantic=[]}=health
  const value=v=>v==null?'Not recorded':typeof v==='object'?JSON.stringify(v):String(v)
- const [term,set]=useState(''),[limit,more]=useState(20)
+ const [term,set]=useState(''),[limit,more]=useState(20),search=useRef(null)
  const matches=useMemo(()=>{
   const q=term.trim().toLowerCase()
   return q?semantic.filter(row=>[row.id,row.field,row.before,row.after].some(x=>value(x).toLowerCase().includes(q))):semantic
@@ -127,8 +132,8 @@ function Semantic({index,health,show}){
   <summary>Contract and mapping changes{baseline?' · '+semantic.length:''}</summary>
   <p>{baseline?<>{semantic.length?'Compared with':'The compared fields match'} the previous index {index.registry.previous||''}. Mapping checks describe the current revision.</>:'No previous contract baseline. Changes cannot be determined.'}</p>
   {!!semantic.length&&<div className="hr-controls">
-   <input type="search" value={term} aria-label="Search contract and mapping changes" placeholder="ID, field or value" onChange={e=>{set(e.target.value);more(20)}}/>
-   {term&&<button onClick={()=>{set('');more(20)}} type="button">Clear</button>}
+   <input ref={search} type="search" value={term} aria-label="Search contract and mapping changes" placeholder="ID, field or value" onChange={e=>{set(e.target.value);more(20)}}/>
+   {term&&<FilterReset returnFocus={search} onClick={()=>{set('');more(20)}}>Clear</FilterReset>}
    <span role="status">{matches.length} of {semantic.length} changes</span>
   </div>}
   {matches.slice(0,limit).map(({id,field,before,after},i)=><div className="hc-change" key={i}>
@@ -213,8 +218,23 @@ export function Health({m}){
   root.current.querySelector('#health-selected')?.focus({preventScroll:true})
   update({selected:''})
  }
- return <section ref={root} className="home health" onClickCapture={remember} onKeyDown={dismiss}>
-  <Summary {...{index,state,m}}/>
+ // Keep keyed sections mounted when rotating. The compact layout puts the
+ // filter and first result before the reports, preserving keyboard order.
+ const [compact,setCompact]=useState(()=>window.matchMedia('(max-width: 760px)').matches)
+ useEffect(()=>{
+  const media=window.matchMedia('(max-width: 760px)')
+  const sync=()=>{
+   const target=document.activeElement
+   setCompact(media.matches)
+   if(root.current?.contains(target))requestAnimationFrame(()=>{
+    if(document.activeElement===document.body&&target.isConnected&&target.getClientRects().length)target.focus({preventScroll:true})
+   })
+  }
+  media.addEventListener('change',sync)
+  sync()
+  return ()=>media.removeEventListener('change',sync)
+ },[])
+ const reports=<div key="reports" id="health-reports" tabIndex={-1}>
   <SourceScope m={m}/>
   <HealthReadiness {...{m,index}}/>
   {m.content?.importChecks&&<ImportPanel key={JSON.stringify([m.id,m.content.revision])} m={m}/>}
@@ -222,6 +242,8 @@ export function Health({m}){
   <RuntimePanel health={m.runtimeHealth} area="health"/>
   <PrivacySummary sharing={m.sharing} area="health"/>
   <IntegrityReport data={m.content?.registry?.integrity}/>
+ </div>
+ const results=<React.Fragment key="results">
   {!index.groups.length?<p>No project checks available.</p>:<>
    {audit&&scope}
    {show&&semantic}
@@ -239,6 +261,11 @@ export function Health({m}){
    {!audit&&scope}
   </>}
   {!show&&semantic}
+ </React.Fragment>
+ return <section ref={root} className="home health" onClickCapture={remember} onKeyDown={dismiss}>
+  <Summary {...{index,state,m}}/>
+  <CodeLink m={m} area="Health"/>
+  {compact?[results,reports]:[reports,results]}
  </section>
 }
 

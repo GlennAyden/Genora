@@ -33,3 +33,52 @@ test('07–12 dependencies, lifecycle, ownership, missing and duplicate assets',
  assert.ok(assets.some(x=>x.kind==='video')&&assets.some(x=>x.kind==='icon'))
  assert.throws(()=>inventory(p,{...m,features:[{id:'F1',name:'A',dependsOn:['F3']}]}),/dependensi fitur/)
 })
+
+import {recordedPhase} from './goal-outcome-fixture.mjs'
+import {loadProject} from './project-workflow.mjs'
+import {changeProjection} from './workflow-change.mjs'
+import {owners} from './project.mjs'
+import {readFileSync,readdirSync} from 'node:fs'
+test('35-11 product owns the criterion once across changes, passport and validation',t=>{
+ const f=recordedPhase(t,{complete:true})
+ const fields=Object.values(owners).flat()
+ assert.equal(fields.length,new Set(fields).size)
+ const source=join(f.room,'product.md')
+ const snapshot=()=>readdirSync(f.room,{recursive:true}).filter(k=>k.endsWith('.md')&&k!=='product.md')
+  .map(k=>[k,readFileSync(join(f.room,k),'utf8')])
+ const before=snapshot()
+ const first=loadProject(f.room)
+ const text='Find by exact account code'
+ writeFileSync(source,readFileSync(source,'utf8').replace('Returns matching records',text))
+ const {m,inv}=loadProject(f.room)
+ assert.notEqual(first.inv.revision,inv.revision)
+ assert.equal(inv.nodes.get('AC-001').item.text,text)
+ const change=changeProjection(m,inv).groups.find(x=>x.id===f.id)
+ for(const ids of [m.content.features[0].criteria,change.scope.criteria,m.content.passports[f.feature].scope.criteria,
+  m.tasks[0].criterionIds,m.cases[0].criterionIds])assert.deepEqual(ids,['AC-001'])
+ assert.ok(m.content.testing.caseInfo['CASE-001'].featureIds.includes(f.feature))
+ assert.deepEqual(snapshot(),before)
+})
+
+import {attachGroupLinks} from './passport.mjs'
+import {scanProject} from './scan-project.mjs'
+import {codeIndex} from './code-index.mjs'
+import {attachCode} from './code-view.mjs'
+test('passport references both platform implementations, shared module consumers and real declaration IDs',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'group-passport-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const implementations=['web','android'].map(platformId=>({featureId:'F',platformId,source:platformId+'.ts'}))
+ for(const x of implementations)writeFileSync(join(dir,x.source),"import {shared} from './shared';export function consume(){return shared()}")
+ writeFileSync(join(dir,'shared.ts'),'export function shared(){return 1}')
+ const model={implementations,content:{passports:{F:{scope:{code:['web.ts:12','./android.ts#main','shared.ts']}},G:{scope:{code:['unknown.ts']}}}}}
+ const scan=scanProject(dir),index=codeIndex(scan)
+ attachGroupLinks(model,attachCode(scan.flow,index))
+ const {F,G}=model.content.passports
+ assert.equal(G.modules,undefined)
+ assert.deepEqual(F.modules.flatMap(m=>m.targets),['web','android'])
+ assert.equal(F.modules[2].refs.filter(r=>r.side==='Used by'&&r.kind==='call').length,2)
+ for(const item of F.modules){
+  assert.ok(index.nodes.some(n=>n.id===item.id&&n.groupId===item.group))
+  assert.ok(item.refs.every(r=>index.nodes.some(n=>n.id===r.peer)))
+ }
+})

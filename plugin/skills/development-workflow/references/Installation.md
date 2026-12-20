@@ -21,6 +21,8 @@ codex plugin list --marketplace genora-local
 
 Jalankan semua perintah berikut dari `plugin/skills/development-workflow/scripts/change-site`. Ganti teks dalam tanda kurung sudut dengan nilai sebenarnya.
 
+Deteksi dan pemilihan alur melalui `project detect` serta `project route` hanya membutuhkan Node dan berkas plugin. Keduanya dapat berjalan sebelum persiapan runtime dan tidak memasang dependensi. Untuk membuka Studio secara luring, siapkan runtime atau impor kit lebih dahulu. Pemeriksaan instalasi memuat modul perender. Pastikan diagram yang sebenarnya tetap terbaca melalui contoh lokal.
+
 1. Jalankan `node open.mjs doctor` untuk memeriksa lingkungan dan runtime. Untuk otomatisasi, gunakan `node open.mjs doctor --strict`. Perintah ini keluar dengan kode 1 bila `offlineReady` atau `runtime.verified` belum benar atau status runtime belum `ready`. Tanpa flag tersebut, kegagalan kesiapan tetap ditampilkan dalam JSON. Gunakan `node open.mjs supply` untuk melihat inventaris dependensi dari berkas pengunci.
 2. Pilih `node open.mjs prepare` jika akses ke registry diperbolehkan. Gunakan `node open.mjs prepare --offline` jika runtime sudah tersedia atau cache npm sudah lengkap. Jika komputer tujuan tidak memiliki npm, gunakan kit di bawah.
 3. Buka proyek dengan `node open.mjs "<sumber>" --read-only --port 0` dan kunjungi alamat lokal yang ditampilkan. Lihat **Operations → Genora Doctor** atau buka pemeriksaan dari **Explore → Technical & Operations**.
@@ -38,6 +40,19 @@ Pastikan sistem operasi, arsitektur prosesor, libc bila relevan, ABI Node.js, ve
 ## Baca hasil ekspor
 
 Untuk tinjauan internal, jalankan `node open.mjs export "<sumber>" --out "<folder-baru>"`. Sajikan hanya folder hasil melalui server statik lokal dan buka alamatnya di browser. Ekspor internal dapat memuat informasi privat. Untuk profil Public, ikuti [panduan berbagi](Sharing.md).
+
+## Kenali masalah sebelum memperbaiki
+
+Jalankan perintah dari folder generator. Ganti `<sumber>` dengan folder dokumentasi yang sudah dipilih. Jika sumber masih meragukan, mulai dengan `node open.mjs project detect "<proyek>"`.
+
+| Gejala | Periksa | Pemulihan dan verifikasi |
+|---|---|---|
+| Studio tidak terbuka atau runtime tidak lengkap | Periksa `runtime.state` dan `offlineReady` melalui `node open.mjs doctor`. | Ikuti [penyiapan atau perbaikan runtime](#siapkan-studio). Untuk komputer luring tanpa cache lengkap gunakan [kit yang cocok](#pindahkan-runtime-dengan-kit-luring). Ulangi `doctor --strict` dan buka contoh baca saja. |
+| Health menunjukkan indeks belum dibuat | Pastikan Markdown ada, lalu jalankan `node open.mjs content update "<sumber>" --dry-run`. | Tinjau perubahan. Setelah mendapat izin, [perbarui indeks](../../studio-content/references/Update.md#indeks-lokal) dan ulangi pratinjau hingga tidak ada selisih. |
+| Indeks rusak atau ada penulis lain | Simpan salinan dokumen dan hentikan perubahan pada bagian terkait. | Ikuti [pemulihan lokal](../../studio-content/references/Update.md#integritas-dan-pemulihan-lokal). Periksa status integritas, revisi, relasi dan bukti setelah pemulihan. |
+| ID, rute atau tautan tidak ditemukan | Jalankan `node open.mjs content audit "<sumber>" --compact`. Telusuri berkas pemilik dan tujuan rujukan. | Perbaiki rujukan yang disetujui di sumber, pertahankan ID yang masih digunakan dan ulangi audit. Periksa tujuan tautan di Studio. Untuk ekspor, tautkan dokumen Markdown atau lampiran gambar dan PDF yang didukung. Simpan jalur log teks di rekaman bukti. Jika perlu, tulis jalurnya sebagai teks biasa di panduan lokal. |
+| Metadata lama mendapat peringatan | Bandingkan informasi tersimpan dengan arti bidang saat ini. Buka proyek dalam mode baca saja. | Pertahankan data lama dan [tinjau usulan pemetaan](../../studio-content/references/Import.md). Pastikan ID dan riwayat tetap terbaca tanpa menjadikan data yang meragukan sebagai bukti. |
+| Dua sumber bertentangan | Bandingkan revisi, simpan kedua salinan dan identifikasi pemilik keputusan. | Tentukan sumber yang sah sebelum menulis. Ulangi deteksi dan pemeriksaan. Pemulihan indeks tidak menyelesaikan pertentangan isi. |
 
 ## Perbarui dan pulihkan instalasi
 

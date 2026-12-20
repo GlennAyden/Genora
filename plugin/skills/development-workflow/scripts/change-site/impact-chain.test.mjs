@@ -96,3 +96,27 @@ test('an observed query adds an undocumented consumer without rewriting recorded
  assert.equal(impact.items[0].caseId,'TC')
  assert.equal(links.length,1)
 })
+
+test('a changed service reaches both platform consumers through their actions, never a name-only match',()=>{
+ const {m}=fixture()
+ m.screens.push({id:'PHONE',name:'Form',featureIds:['F'],actions:[{id:'TAP',label:'Tap',to:'PHONE',endpointId:'HTTP'}]},
+  {id:'THIRD',name:'Form',featureIds:['OTHER']})
+ for(const id of ['PHONE','THIRD'])m.cases.push(check('TC-'+id,id))
+ m.capabilities.push('mobile')
+ m.targets=[]
+ m.implementations=[]
+ for(const [platform,screen,technology] of [['web','UI','React'],['android','PHONE','Kotlin'],['ios','THIRD','SwiftUI']]){
+  const platformId='T-'+platform
+  m.targets.push({id:platformId,platform,name:platform,technology,root:'apps/'+platform,reason:'Separate client'})
+  Object.assign(m.screens.find(x=>x.id===screen),{platformId,navigationKind:platform==='web'?'route':'screen'})
+  for(const c of m.cases.filter(c=>c.targetId===screen||screen==='UI'&&c.targetId==='OTHER-ACTION'))
+   c.targets=[{targetId:platformId,device:platform==='web'?'Desktop':'Mobile',environment:'test'}]
+  m.implementations.push({id:'I-'+platform,name:platform,platformId,featureId:screen==='THIRD'?'OTHER':'F',screenIds:[screen]})
+ }
+ const inv=validate(m,[{id:'DOC-F',path:'product.md'}])
+ const result=testImpact(m,inv,['SVC'])
+ for(const id of ['I-web','I-android'])assert.ok(result.ids.includes(id),id)
+ for(const id of ['TC-UI','TC-PHONE'])assert.ok(result.items.some(t=>t.caseId===id),id)
+ assert.ok(!result.ids.includes('I-ios')&&!result.items.some(t=>t.caseId==='TC-THIRD'))
+ assert.ok(!result.featureIds.includes('OTHER'))
+})

@@ -1,4 +1,5 @@
 import {RuntimePanel} from './runtime-panel.jsx'
+import {PhaseReviews} from './phase-ui.jsx'
 import {PrivacySummary} from './privacy-summary.jsx'
 import {DomainHeader} from './studio-ui.jsx'
 import React,{useState} from 'react'
@@ -42,6 +43,7 @@ export function ValidationHome({m,docs,checks,review,prompt}){
    {m.lastValidation&&<p className="val-note">{m.lastValidation}</p>}
    <div className="val-links">{['matrix','regression','evidence','inventory',...(m.screens?.length?['visual-check']:[])].filter(id=>m.content?.testing||!['matrix','inventory'].includes(id)).map(id=><a key={id} href={testingHref(id)}>{testSections[id]} →</a>)}</div>
   </div>
+  <PhaseReviews m={m}/>
   <div className="val-grid">
    <div className="pb-card pb-pad val-actions"><div className="val-head"><h2>Needs attention</h2>{m.content?.testing&&<a href={testingHref('impact')}>Review impact →</a>}</div>
     {!actions.length&&<p>{total?'No pending items in the available mappings.':'Map cases to acceptance criteria to identify gaps.'}</p>}

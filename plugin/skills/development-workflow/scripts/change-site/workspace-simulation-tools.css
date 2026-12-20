@@ -1,0 +1,38 @@
+#gw .gws-demo{container-type:inline-size;margin-top:20px;font-size:16px}
+#gw .gws-demo :is(strong,b){font-weight:550}
+#gw .gws-control>strong{display:block;margin-bottom:14px}
+#gw .gws-control:first-child{margin-bottom:28px}
+#gw .gws-control>[role=group],#gw .gws-footer{display:flex;gap:10px}
+#gw .gws-demo .gw-btn{font-size:14px;flex:1;padding:5px 8px;min-height:40px;font-weight:560;text-align:center}
+#gw .gws-frame{display:grid;place-items:center;min-height:218px;border-radius:10px;margin:24px 0 8px;padding:12px;background:var(--surface);border:1px solid var(--line)}
+#gw .gws-sample{display:grid;gap:12px;justify-self:center;align-content:start;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;width:min(100%,606px);min-height:190px}
+#gw .gws-sample>small{margin:2px 4px;color:var(--link);font-size:14px;font-weight:550}
+#gw .gws-sample[data-size=Tablet]{max-width:415px}
+#gw .gws-sample[data-size=Mobile]{max-width:215px}
+#gw .gws-card{background:var(--control);border-radius:8px;min-height:132px;padding:14px 12px}
+#gw .gws-card strong{display:inline-block;margin-bottom:9px}
+#gw .gws-card small{display:inline-block;margin-left:10px}
+#gw .gws-card div{background:var(--dim);height:8px;margin-top:12px;border-radius:5px}
+#gw .gws-card div:first-of-type{background:var(--purple)}
+#gw .gws-card[data-access=Editable] div:first-of-type{background:var(--teal)}
+#gw .gws-card div:nth-of-type(2){width:66%}
+#gw .gws-card div:nth-of-type(3){width:80%}
+#gw .gws-frame~.gws-control{display:grid;align-items:center;grid-template-columns:32.5% 1fr;margin:6px 0}
+#gw .gws-frame~.gws-control strong{margin:0;font-size:15px}
+#gw .gws-frame~.gws-control .gw-btn{min-height:34px}
+#gw .gws-demo>[role=status]{color:var(--teal);font-size:15px;font-weight:550}
+#gw .gws-demo>.gws-footer{margin-top:10px;border-top:1px solid var(--line);padding-top:22px}
+#gw .gws-demo>.gws-footer .gw-btn{min-height:35px}
+#gw .gws-demo dialog{max-width:min(700px,94vw)}
+#gw .gws-demo dialog>div{padding:34px 36px 40px}
+#gw .gws-demo dialog h2{margin:30px 0 24px;font-size:28px}
+#gw .gws-demo dialog p{font-size:16px}
+#gw .gws-defaults{margin:40px 0 48px;padding:19px 20px;border-radius:10px;background:var(--surface)}
+#gw .gws-defaults p{margin-top:16px}
+@container(max-width:600px){
+ #gw .gws-control>[role=group],#gw .gws-footer{flex-wrap:wrap;gap:6px}
+ #gw .gws-control .gw-btn{flex:1 0 80px}
+ #gw .gws-demo .gws-frame~.gws-control{display:block}
+ #gw .gws-frame~.gws-control strong{margin:10px 0}
+ #gw .gws-demo dialog>div{padding:16px}
+}

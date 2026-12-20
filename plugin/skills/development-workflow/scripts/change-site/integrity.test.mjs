@@ -81,9 +81,14 @@ function interrupt(root,step,mode='crash'){
   return write(file,...args)
  }
  const orig=fs.renameSync
- let i=0
+ let i=0,denied
  fs.renameSync=(from,to)=>{
+  if(denied===to)throw Object.assign(Error('persistent permission denied'),{code:'EACCES'})
   if(to.endsWith('.json')&&++i===${step}){
+   if('${mode}'==='deny'){
+    denied=to
+    throw Object.assign(Error('persistent permission denied'),{code:'EACCES'})
+   }
    if('${mode}'==='crash')process.exit(73)
    throw Error('injected write error')
   }
@@ -259,4 +264,43 @@ test('recover the exact prior revision only from a matching full-file proof',t=>
  assert.match(fallback.history,/unavailable/)
  recover(root,fallback.token)
  assert.equal(JSON.parse(read('revisions')).previousRevision,undefined)
+})
+
+test('overlapping and independent edits keep both working copies available after a stale publication attempt',t=>{
+ for(const name of ['product','engineering']){
+  const {parent,root,sync,load,read,check}=fixture(t)
+  const a=join(root,'product.md'),b=join(root,name+'.md')
+  const before=read('index')
+  const proposal='# Proposed product'
+  writeFileSync(a,proposal)
+  const first=load()
+  const draft=join(parent,'first.md')
+  writeFileSync(draft,readFileSync(a))
+  const other='# Accepted '+name
+  assert.throws(()=>sync(first,{beforeWrite:()=>writeFileSync(b,other)}),/Source changed/)
+  assert.equal(read('index'),before)
+  assert.equal(readFileSync(draft,'utf8'),proposal)
+  assert.equal(readFileSync(b,'utf8'),other)
+  if(a!==b)assert.equal(readFileSync(a,'utf8'),proposal)
+  sync()
+  const newer=read('index')
+  assert.throws(()=>sync(first),/Source changed/)
+  assert.equal(read('index'),newer)
+  assert.equal(check().state,'Healthy')
+ }
+})
+
+test('persistent permission denial on a later index file restores the original set',t=>{
+ const {root,read,dir,sync,check}=fixture(t)
+ const before=keys.map(read),files=readdirSync(dir).sort()
+ const source=join(root,'product.md')
+ writeFileSync(source,'# Keep newer content')
+ const child=interrupt(root,3,'deny')
+ assert.notEqual(child.status,0)
+ assert.match(child.stderr,/persistent permission denied/)
+ assert.deepEqual(keys.map(read),before)
+ assert.deepEqual(readdirSync(dir).sort(),files)
+ assert.equal(readFileSync(source,'utf8'),'# Keep newer content')
+ sync()
+ assert.equal(check().state,'Healthy')
 })

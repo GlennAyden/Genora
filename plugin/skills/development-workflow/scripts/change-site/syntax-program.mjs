@@ -126,3 +126,75 @@ export function syntaxProgram(sources,resolve){
   return {ts,program,checker:program.getTypeChecker(),files,limits:[...limits]}
  }
 }
+
+// Keep connected imports in one compiler context. Parse independent islands
+// sequentially. A connected component is atomic even if larger than a group.
+// The outer scan file and byte limits still apply to the entire set.
+export function scriptPartitions(sources,resolve,caps,limits){
+ const keys=[...sources.keys()]
+ if(!keys.length)return []
+ if(keys.length<=caps.groupFiles&&keys.reduce((b,p)=>b+Buffer.byteLength(sources.get(p)),0)<=caps.groupBytes)return [sources]
+ const ts=createRequire(import.meta.url)('typescript')
+ const parents=new Map(keys.map(k=>[k,k]))
+ function root(key){
+  while(key!==parents.get(key)){
+   parents.set(key,parents.get(parents.get(key)))
+   key=parents.get(key)
+  }
+  return key
+ }
+ const link=(x,y)=>parents.set(root(x),root(y))
+ const partitionLimits=new Set()
+ const lookup=moduleLookup(sources,resolve,partitionLimits)
+ let global
+ try{
+  for(const [path,text] of sources){
+   // The compiler may bind a script's globals in any module. Preserve that
+   // context for projects with ambient declarations or conventional scripts.
+   const info=ts.preProcessFile(text,true,true)
+   if(info.isLibFile||info.ambientExternalModules?.length||info.referencedFiles.length||
+     /\bdeclare\s+global\b/.test(text))return [sources]
+   const file=ts.createSourceFile(path,text,ts.ScriptTarget.ESNext,false)
+   const commonJS=file.statements.some(s=>{
+    if(!ts.isExpressionStatement(s)||!ts.isBinaryExpression(s.expression)||
+       s.expression.operatorToken.kind!==ts.SyntaxKind.EqualsToken)return false
+    const target=s.expression.left
+    if(!ts.isPropertyAccessExpression(target))return false
+    return target.expression.text==='exports'||target.expression.text==='module'&&target.name.text==='exports'||
+     ts.isPropertyAccessExpression(target.expression)&&target.expression.expression.text==='module'&&target.expression.name.text==='exports'
+   })
+   if(!ts.isExternalModule(file)&&!commonJS){
+    if(global)link(path,global)
+    else global=path
+   }
+   for(const {resolvedModule} of lookup(info.importedFiles.map(x=>({text:x.fileName})),path,null,null,{fileName:path})){
+    if(resolvedModule)link(path,resolvedModule.resolvedFileName)
+   }
+  }
+ }catch{
+  limits.add('Script partition analysis unavailable. Using one bounded compiler context.')
+  return [sources]
+ }
+ if(partitionLimits.size){
+  for(const issue of partitionLimits)limits.add(issue)
+  return [sources]
+ }
+ const units=new Map()
+ for(const path of keys){
+  const id=root(path)
+  if(!units.has(id))units.set(id,[])
+  units.get(id).push(path)
+ }
+ const batches=[]
+ let group=new Map(),bytes=0
+ for(const members of units.values()){
+  const size=members.reduce((n,path)=>n+Buffer.byteLength(sources.get(path)),0)
+  if(group.size&&(group.size+members.length>caps.groupFiles||bytes+size>caps.groupBytes)){
+   batches.push(group);group=new Map();bytes=0
+  }
+  for(const path of members)group.set(path,sources.get(path))
+  bytes+=size
+ }
+ if(group.size)batches.push(group)
+ return batches
+}

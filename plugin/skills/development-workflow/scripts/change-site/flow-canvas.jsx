@@ -1,8 +1,13 @@
 import React,{useId,useLayoutEffect,useMemo,useRef,useState} from 'react'
+import {CodeBrowser} from './code-browser.jsx'
 import {Icon} from './studio-icon.jsx'
 import {recordURL} from './record-links.mjs'
+import {stackComparison} from './stack-comparison.mjs'
+import {TaskOrigins} from './task-trace.jsx'
+import {milestoneURL} from './task-trace.mjs'
+import {requirementsURL} from './requirements-model.mjs'
 import {integrationLink} from './engineering-route.mjs'
-import {flowIndex,flowSearch,flowTrace,flowFrame,caption,titleCase,certainty} from './flow-canvas.mjs'
+import {flowIndex,flowSearch,flowTrace,foldMap,kindName,flowFrame,flowCounts,caption,titleCase,certainty} from './flow-canvas.mjs'
 import './flow-canvas.css'
 
 const icons={
@@ -134,7 +139,7 @@ function Neighbors({node,index,pick,up}){
     <button type="button" data-flow-neighbor={target.id} onClick={()=>pick(target.id,true)} title={describe(target)}>
      <Glyph name={target.kind}/><span>{target.label}</span><Icon name="arrow"/>
     </button>
-    {edge.relations.map((r,i)=><small key={i}>{r.label} · {titleCase(r.confidence)}</small>)}
+    {edge.relations.map((r,i)=><small key={i}>{r.label} · {titleCase(r.confidence)}{r.origin&&' · '+titleCase(r.origin)}</small>)}
    </div>
   })}
   {limit<links.length&&<button type="button" onClick={()=>more(limit+16)}>Show more ({links.length-limit})</button>}
@@ -147,9 +152,10 @@ function Suggestions({paths,pick,node}){
  return <details className="fc-paths">
   <summary>Suggested paths · {paths.length}</summary>
   <p>Static proposals through this node. Check the conditions and runtime results before recording a path.</p>
-  {paths.slice(0,limit).map(({steps,confidence,conditions},i)=><div key={i} data-flow-path={i}>
+  {paths.slice(0,limit).map(({steps,confidence,conditions,observations},i)=><div key={i} data-flow-path={i}>
    <Confidence value={confidence}/>
-   <ol>{steps.map((item,j)=><li key={j}>
+   {observations.map((e,j)=><small key={j}>Local report · HTTP {e.status} · {titleCase(e.result)}{e.reviewer&&' · '+e.reviewer}</small>)}
+    <ol>{steps.map((item,j)=><li key={j}>
     {j>0&&<Icon name="arrow"/>}
     {node.id===item.id?<strong>{item.label}</strong>:
      <button type="button" onClick={()=>pick(item.id,true)} title={describe(item)}>{item.label}</button>}
@@ -158,6 +164,39 @@ function Suggestions({paths,pick,node}){
   </div>)}
   {limit<paths.length&&<button type="button" onClick={()=>more(limit+4)}>Show more paths ({paths.length-limit})</button>}
  </details>
+}
+
+function Comparison({m,node}){
+ const {baseline,plans,actual,results,changes,blockers,revision}=useMemo(()=>stackComparison(m,node),[m,node])
+ const link=(type,id)=><a key={id} href={recordURL(type,id,m)}>{id}</a>
+ return <section className="fc-comparison" aria-label="Plan and implementation">
+  <div>
+   <h3>Baseline &amp; plan</h3>
+   {baseline.map(ref=><span key={ref}><b>Existing</b> · index {ref}</span>)}
+   {plans.map(p=><span key={p.changeId+'-'+p.taskId}><b>Planned</b> · {link('changes',p.changeId)} · <a href={requirementsURL({id:p.requirementId})}>{p.requirementId}</a> · <a href={milestoneURL(m.tasks.find(t=>t.id===p.taskId))}>{p.taskId}</a></span>)}
+   {node.record&&['recorded','observed'].includes(node.confidence)&&<TaskOrigins m={m} id={node.recordId} exclude={plans.map(p=>p.taskId)}/>}
+   {!baseline.length&&!plans.length&&<small>Unknown · no linked baseline or plan.</small>}
+  </div>
+  <div>
+   <h3>Implementation &amp; proof</h3>
+   {actual.length>0&&<span><b>Implemented</b> · source evidence</span>}
+   {actual.map((ref,i)=><code key={i}>{ref}</code>)}
+   {!actual.length&&<small>Implementation unknown</small>}
+   {results.length>0&&<small>Test revision · {revision||'Unknown'}</small>}
+   {results.map((row,i)=><div key={i} data-stack-result={row.state}>
+    <span><b>{row.state}</b> · {link('cases',row.caseId)}</span>
+    <small>{[row.platformId,row.device,row.environment,row.revision].filter(Boolean).join(' · ')}</small>
+    {row.evidenceIds.map(id=>link('evidence',id))}
+   </div>)}
+   {!results.length&&<small>No direct test results</small>}
+  </div>
+  <div>
+   <h3>Differences &amp; blockers</h3>
+   {changes.map((msg,i)=><span key={i}><b>Changed</b> · {msg}</span>)}
+   {blockers.map((msg,i)=><span key={i}><b>Blocked</b> · {msg}</span>)}
+   {!changes.length&&!blockers.length&&<small>No recorded differences or blockers.</small>}
+  </div>
+ </section>
 }
 
 function Inspector({m,index,node,pick}){
@@ -176,6 +215,7 @@ function Inspector({m,index,node,pick}){
    <Neighbors {...{node,index,pick}} up/>
    <Neighbors {...{node,index,pick}}/>
   </div>
+  <Comparison {...{m,node}}/>
   <Suggestions paths={index.suggestions.get(node.id)} {...{node,pick}}/>
  </details>
 }
@@ -194,10 +234,13 @@ function Workspace({m,index,focus,onFocus,expanded,expand,direction,follow}){
  const match=index.byId.get(focus)
  const node=match||index.byId.get(index.defaultId)
  const active=node?.id
- const trace=useMemo(()=>flowTrace(index,active,active?direction:'both'),[index,active,direction])
+ const [revealed,reveal]=useState()
+ const trace=useMemo(()=>flowTrace(index,active,active?direction:'both',revealed),[index,active,direction,revealed])
  const subset=index.large?trace:undefined
+ const [collapsed,collapse]=useState(new Set()),[shown,showLinks]=useState(12)
+ const fold=useMemo(()=>foldMap(index,collapsed,active),[index,collapsed,active])
  const vertical=size.width>0&&size.width<=600
- const layout=useMemo(()=>flowFrame(index,subset,vertical),[index,subset,vertical])
+ const layout=useMemo(()=>flowFrame(fold.model,subset,vertical),[fold,subset,vertical])
  const fit=Math.min(1,size.width/layout.width,size.height/layout.height)||1
  const scale=manual==='fit'?fit:manual??Math.max(.8,fit)
  const min=Math.min(.4,fit)
@@ -234,14 +277,16 @@ function Workspace({m,index,focus,onFocus,expanded,expand,direction,follow}){
   change.current={x:(view.left+area.clientWidth/2-layer.left)/scale,y:(view.top+area.clientHeight/2-layer.top)/scale}
   zoom(value)
  }
- function pick(id,move=false){
-  if(!id)follow('both')
+ function pick(id,move=false,pin){
+  reveal(pin)
+  if(!id){follow('both');collapse(new Set())}
   onFocus(id)
   if(move)requestAnimationFrame(()=>{
    const el=Array.from(surface.current?.querySelectorAll('[data-flow-node]')||[]).find(button=>button.dataset.flowNode===id)
    if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'})}
   })
  }
+ const counts=flowCounts(index,layout)
  const cut=layout.nodes.length<trace.nodes.size||layout.links.length<trace.links.size
  const title=node?trace.nodes.size+' of '+index.nodes.length+' nodes in trace':index.nodes.length+(index.nodes.length===1?' node':' nodes')
  return <div className="fc-workspace">
@@ -266,6 +311,45 @@ function Workspace({m,index,focus,onFocus,expanded,expand,direction,follow}){
     <Tool label={expanded?'Exit full screen':'Full screen'} glyph={expanded?'collapse':'expand'} run={()=>expand(!expanded)}/>
    </div>
   </div>
+  {!!fold.groups.length&&<details className="fc-limits" data-fold="">
+   <summary>Group visibility · {fold.hidden.size} hidden · {fold.links.length} links</summary>
+   <div className="fc-fold">
+    {fold.groups.map(([key,count])=><button key={key} type="button" aria-pressed={collapsed.has(key)}
+     onClick={()=>{const next=new Set(collapsed);if(!next.delete(key))next.add(key);collapse(next);showLinks(12)}}>
+     {collapsed.has(key)?'Expand':'Collapse'} {key} · {count}</button>)}
+   </div>
+   {!!fold.hidden.size&&<p>Selected node stays visible. Reveal a link to expand its group.</p>}
+   {fold.links.slice(0,shown).map(edge=><button type="button" className="fc-reveal" key={edge.id}
+     data-reveal-from={edge.from} data-reveal-to={edge.to}
+     onClick={()=>{
+      const next=new Set(collapsed)
+      for(const id of [edge.from,edge.to]){
+       const n=index.byId.get(id)
+       next.delete(n.group||kindName(n.kind))
+      }
+      collapse(next);follow('both');pick(edge.to,true,edge)
+     }}>
+    {index.byId.get(edge.from).label} → {index.byId.get(edge.to).label} · {edge.relations.map(r=>r.label).join(', ')}</button>)}
+   {fold.links.length>shown&&<button type="button" onClick={()=>showLinks(shown+24)}>Show more connections</button>}
+  </details>}
+  <details className="fc-limits" data-flow-counts="">
+   <summary>Map coverage · {counts.visibleNodes} nodes in view</summary>
+   {index.scope&&<div>Scope · {index.scope}{index.partial?' · Partial coverage':''}</div>}
+   {index.evidenceRevision&&<div title={index.evidenceRevision}>Flow revision · {index.evidenceRevision.slice(0,12)}</div>}
+   {index.revision&&<div title={index.revision}>Code revision · {index.revision.slice(0,12)}</div>}
+   {counts.selected!=null&&<div>Source files inspected · {counts.inspected??'Unknown'} of {counts.selected}</div>}
+   {counts.symbols!=null&&<div>Code graph · {counts.symbols} symbols · {counts.relations??'Unknown'} relationships</div>}
+   {!!index.languages.length&&<details data-flow-languages="">
+    <summary>Language coverage · {index.languages.length} file types</summary>
+    <ul>{index.languages.map((row,i)=><li key={row.ext+i}>
+     <strong>{row.name} ({row.ext})</strong> · {row.parser==='unavailable'?'Inventory only':row.parser+' parser'}
+     <div>{row.parsed??'Unknown'} of {row.selected??'unknown'} parsed · {row.declarations??'Unknown'} declarations · {row.calls??'Unknown'} calls · {row.unresolved??'Unknown'} unresolved</div>
+     <small>Framework analysis · {row.framework}</small>
+    </li>)}</ul>
+   </details>}
+   <div>Application flow · {counts.flowNodes} nodes · {counts.flowEdges} connections · {counts.paths??'Unknown'} published paths</div>
+   <div>Canvas view · {counts.visibleNodes} nodes · {counts.visibleLinks} links</div>
+  </details>
   {cut&&<p role="status">Showing {layout.nodes.length} of {trace.nodes.size} nodes and {layout.links.length} of {trace.links.size} links in this trace. Search or follow a neighbor to inspect the rest.</p>}
   <div data-flow-viewport="" role="region" tabIndex={0} ref={surface} aria-label="Flow map. Drag or use arrow keys to pan."
    onPointerDown={e=>{
@@ -293,7 +377,7 @@ function Workspace({m,index,focus,onFocus,expanded,expand,direction,follow}){
  </div>
 }
 
-export function FlowCanvas({m,flow,focus,onFocus}){
+export function FlowCanvas({m,flow,focus,onFocus,initial}){
  const index=useMemo(()=>flowIndex(flow,m),[flow,m])
  const panel=useRef(),launch=useRef(),[expanded,expand]=useState(false)
  const [direction,follow]=useState('both')
@@ -309,6 +393,7 @@ export function FlowCanvas({m,flow,focus,onFocus}){
  },[expanded])
  const content=<Workspace {...{m,index,focus,onFocus,expanded,expand,direction,follow}}/>
  return <section data-flow-canvas="" aria-label="Full-stack canvas" ref={launch}>
+  <CodeBrowser flow={flow} initial={initial} onFocus={onFocus}/>
   {index.nodes.length?<>
    {!expanded&&content}
    <dialog className="fc-dialog" ref={panel} aria-label="Full-stack canvas" onCancel={()=>expand(false)}>

@@ -1,3 +1,5 @@
+import {selectReads} from './sql-read.mjs'
+import {checksum} from './checkpoints.mjs'
 import {discoveryReader,discoveryPath,testCandidate} from './test-sources.mjs'
 import {sourceAllowed} from './source-policy.mjs'
 
@@ -48,6 +50,8 @@ function lex(body,prisma,limits){
    if(!closed){limits.add(partial);return []}
    const value=body.slice(pos+1,end-1)
    push(!prisma&&s!=="'"&&ascii(value)?value:'?',start,true)
+   if(prisma&&s==='"'&&ascii(value)&&tokens.at(-2)?.text==='('&&tokens.at(-4)?.text==='@'&&
+    ['map','schema'].includes(tokens.at(-3)?.text))tokens.at(-1).mapped=value
   }else if(!/^(?:\s|--|\/\/|#)/.test(s))push(s,start)
   for(;pos<end;pos++)if(body[pos]==='\n')line++
  }
@@ -115,7 +119,7 @@ function definition(row,part,limits){
 
 // Restrict field observations to unambiguous structural positions. Neither
 // literals in expressions nor aliases on a join are physical column evidence.
-function queryColumns(t,table,action,limits){
+function queryColumns(t,table,action,limits,roles){
  const columns=new Set(),add=name=>{
   if(columns.size<96)columns.add(name)
   else limits.add(bounded)
@@ -123,9 +127,10 @@ function queryColumns(t,table,action,limits){
  const op=t[0].word
  if(op==='INSERT'){
   if(action==='create')for(const name of members(t,table.i))add(name)
+  if(roles&&action==='create')roles.writes=[...columns]
   return [...columns]
  }
- if(t.some((v,i)=>i&&['JOIN','SELECT','USING','UNION','INTERSECT','EXCEPT'].includes(v.word)))return []
+ if(t.some((v,i)=>i&&['JOIN','SELECT','USING','UNION','INTERSECT','EXCEPT'].includes(v.word))){if(roles)limits.add(partial);return []}
  if(op==='SELECT'){
   const from=t.findIndex(v=>v.word==='FROM')
   if(from<1||t.slice(table.i).some(v=>v.text===','))return []
@@ -147,6 +152,19 @@ function queryColumns(t,table,action,limits){
   const end=t.findIndex(v=>['WHERE','RETURNING'].includes(v.word))
   if(set===table.i)for(const term of groups(t.slice(set+1,end<0?undefined:end),0,limits,false)){
    if(term[1]?.text==='='&&ascii(term[0]?.text))add(term[0].text)
+  }
+ }
+ if(roles&&action!=='read'){
+  if(action==='update')roles.writes=[...columns]
+  for(let i=t.findIndex(v=>v.word==='WHERE');i>=0&&i<t.length-2;i++){
+   if(t[i].word==='RETURNING')break
+   if(!['WHERE','AND','OR'].includes(t[i].word))continue
+   const field=t[i+1]
+   if(field.word&&ascii(field.text)&&['=','<','>','IN','IS','LIKE'].includes(t[i+2].word)&&
+     !/^(?:NULL|TRUE|FALSE|CURRENT_\w+)$/.test(field.word)){
+    if(roles.reads.length>=96){limits.add(bounded);break}
+    roles.reads.push({field:field.text,role:'filter',line:field.line})
+   }else limits.add(partial)
   }
  }
  const where=t.findIndex(v=>v.word==='WHERE'),field=t[where+1]
@@ -186,9 +204,28 @@ function sql(t,ctx){
  }
  if(head==='DROP'&&t[1]?.word==='TABLE'){
   limits.add(partial)
-  const table=qualified(t,t[2]?.word==='IF'?4:2)
-  if(table)ctx.reject(table.name)
+  let i=t[2]?.word==='IF'?4:2
+  while(i<t.length){
+   const table=qualified(t,i)
+   if(!table)break
+   ctx.reject(table.name)
+   if(t[table.i]?.text!==',')break
+   i=table.i+1
+  }
   return
+ }
+ if(head==='SELECT'||head==='WITH'){
+  const rows=selectReads(t,{ascii,qualified,limits})
+  if(rows.length){
+   const flat=head==='SELECT'&&rows.length===1&&t.filter(v=>v.word==='SELECT').length===1
+   for(const row of rows){
+    const target=flat&&qualified(t,t.findIndex(v=>v.word==='FROM')+1)
+    const columns=target?ctx.observe(target,'read',t):[]
+    statement(row.entity,'read',row.line,columns,{reads:row.reads})
+   }
+   return
+  }
+  if(head==='WITH')return
  }
  if(!Object.hasOwn(actions,head)){
   if(['WITH','MERGE','EXECUTE','REPLACE','TRUNCATE'].includes(head))limits.add(partial)
@@ -200,7 +237,8 @@ function sql(t,ctx){
   if(!target||t[target.i]?.text==='.'||t[target.i]?.text==='{'||target.name.endsWith('$')||t[index]?.word==='ONLY'||(operation==='read'&&t[target.i]?.text==='(')){
    limits.add(partial);return
   }
-  statement(target.name,operation,t[index].line,ctx.observe(target,operation,t))
+  const extra=operation==='read'?undefined:{reads:[],writes:[],...operation==='delete'&&{rowRemoval:true}}
+  statement(target.name,operation,t[index].line,ctx.observe(target,operation,t,extra),extra)
  }
  if(head==='INSERT'&&t[1]?.word==='INTO'||head==='DELETE'&&t[1]?.word==='FROM')emit(2,action)
  else if(head==='UPDATE')emit(1,action)
@@ -225,8 +263,16 @@ function prisma(tokens,ctx){
    if(line.length<2)return
    const [name,type]=line
    const attr=k=>line.findIndex((v,j)=>v.text===k&&line[j-1]?.text==='@')
-   if(attr('map')!==-1){row.mapped=true;limits.add('Prisma model names may differ from physical tables or columns.')}
+   const mapped=attr('map'),schema=attr('schema')
+   const attribute=idx=>line[idx+1]?.text==='('&&line[idx+3]?.text===')'&&line[idx+2]?.mapped
+   if(mapped!==-1||schema!==-1){
+    row.mapped=true
+    if(mapped!==-1&&!attribute(mapped)||schema!==-1&&!attribute(schema))row.mappingUnknown=true
+    limits.add('Prisma model names may differ from physical tables or columns.')
+   }
    if(name.text==='@'){
+    if(mapped!==-1)row.tableAlias=attribute(mapped)
+    if(schema!==-1)row.namespace=attribute(schema)
     if(line[2]?.text==='id')row.primaryKey.push(...members(line,4))
     return
    }
@@ -241,7 +287,7 @@ function prisma(tokens,ctx){
    }
    if(line[2]?.text==='[')return
    if(attr('id')!==-1)row.primaryKey.push(name.text)
-   row.columns.push({name:name.text,type:type.text,nullable:line[2]?.text==='?'})
+   row.columns.push({name:name.text,type:type.text,nullable:line[2]?.text==='?',...(mapped!==-1&&{alias:attribute(mapped)})})
   }
   for(i+=3;i<tokens.length&&tokens[i].text!=='}';i++){
    const tok=tokens[i]
@@ -256,6 +302,7 @@ function prisma(tokens,ctx){
 }
 
 export function discoverDatabase(root,files,owner=()=>'.'){
+ const aliases=new Map()
  const entities=[],declarations=[],statements=[],limits=new Set(),tables=new Map(),rejected=new Set(),mixed=new Set()
  const read=discoveryReader(root,{byteLimit:4*1024*1024})
  let count=0,columns=0
@@ -269,13 +316,13 @@ export function discoverDatabase(root,files,owner=()=>'.'){
   if(text.includes('\0')){limits.add(partial);continue}
   const product=owner(source),isModel=/\.prisma$/i.test(source)
   const tokens=lex(text,isModel,limits)
-  let observed
+  let observed,statementIndex=0
   const ctx={limits,source,reject:name=>rejected.add(key(product,name)),
-   observe(target,action,t){
+   observe(target,action,t,roles){
     // Bound work on a statement containing many JOIN clauses.
     if(observed===t)return []
     observed=t
-    return queryColumns(t,target,action,limits)
+    return queryColumns(t,target,action,limits,roles)
    },
    declare(name,basis,line){
     const identity=key(product,name),id=(isModel?'p':'s')+identity,row=tables.get(id)
@@ -293,24 +340,42 @@ export function discoverDatabase(root,files,owner=()=>'.'){
     tables.set(id,item)
     return item
    },
-   statement(entity,action,line,columns){
+   statement(entity,action,line,columns,extra){
     if(statements.length>=maxQueries){limits.add(bounded);return}
-    statements.push({entity,action,source,line,product,...(columns.length?{columns}:{})})
+    statements.push({entity,action,source,line,product,statementIndex,...extra,...(columns.length?{columns}:{})})
    }}
   if(isModel)prisma(tokens,ctx)
   else{
-   let offset=0
+   let offset=0,transaction
    for(let i=0;i<=tokens.length;i++)if(i===tokens.length||tokens[i].text===';'){
-    if(sql(tokens.slice(offset,i),ctx)===false){limits.add('COPY payload and remaining statements skipped.');break}
+    statementIndex++
+    const segment=tokens.slice(offset,i),command=segment[0]?.word
+    if(command==='BEGIN'||command==='START'&&segment[1]?.word==='TRANSACTION'){
+     if(transaction)limits.add(partial)
+     transaction={start:statements.length,partial:!!transaction}
+    }else if(transaction&&['SAVEPOINT','RELEASE'].includes(command))transaction.partial=true
+    else if(transaction&&['COMMIT','ROLLBACK'].includes(command)){
+     const status=transaction.partial||segment.length!==1?'unknown':command==='ROLLBACK'?'rollback declared':'commit declared'
+     for(const item of statements.slice(transaction.start))item.transaction=status
+     transaction=undefined
+    }
+    if(sql(segment,ctx)===false){limits.add('COPY payload and remaining statements skipped.');break}
     offset=i+1
    }
+   if(transaction){for(const item of statements.slice(transaction.start))item.transaction="unknown";limits.add(partial)}
   }
   columns=0
   for(const row of tables.values())columns+=row.columns.length
  }
  let total=0
  for(const [id,row]of tables){
-  const {refs,invalid,...item}=row
+  const {refs,invalid,namespace,tableAlias,mappingUnknown,...item}=row
+  if(item.mapped){
+   const target=[namespace,tableAlias||item.name].filter(Boolean).join('.')
+   const fields=item.columns.map(c=>c.alias||c.name)
+   for(const c of item.columns)delete c.alias
+   aliases.set(item,{target,fields,mappingUnknown:mappingUnknown||new Set(fields).size!==fields.length})
+  }
   const dropped=rejected.has(id.slice(1))
   if(invalid||!item.columns.length||dropped&&item.basis!=='Prisma model')continue
   const map=new Map(item.columns.map(c=>[c.name,c]))
@@ -331,9 +396,27 @@ export function discoverDatabase(root,files,owner=()=>'.'){
    // A past SQL drop disqualifies the physical table, not the independently
    // parsed logical model. Never infer applied migrations from file order.
    limits.add('A Prisma model has DROP TABLE history. Check the applied migrations before linking physical storage.')
-   declarations.push({...item,dropHistory:true,confidence:'candidate'})
+   declarations.push(Object.assign(item,{dropHistory:true,confidence:'candidate'}))
   }else if(mixed.has(id.slice(1)))declarations.push(item)
   else entities.push(item)
+ }
+ // Never export raw Prisma string values. An explicit alias becomes a
+ // physical identifier only if the same product declares that SQL name.
+ const rows=[...entities,...declarations]
+ const physical=new Map()
+ for(const row of rows){
+  row.schemaRevision=checksum(JSON.stringify([row.product,row.name,row.columns,row.primaryKey,aliases.get(row)]))
+  if(row.basis==='create table')physical.set(key(row.product,row.name),row)
+ }
+ for(const [row,{target,fields,mappingUnknown}] of aliases){
+  const match=physical.get(key(row.product,target))
+  if(mappingUnknown||!match||match.name!==target||row.dropHistory)continue
+  const names=new Set(match.columns.map(c=>c.name))
+  row.physical={name:match.name,source:match.source,line:match.line,schemaRevision:match.schemaRevision}
+  for(const [i,c] of row.columns.entries()){
+   if(names.has(fields[i]))c.physical=fields[i]
+   else limits.add('Some mapped fields have no matching physical declaration.')
+  }
  }
  return {entities,statements,...(declarations.length?{declarations}:{}),limits:[...limits].sort()}
 }

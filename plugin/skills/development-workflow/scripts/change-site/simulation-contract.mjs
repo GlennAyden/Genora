@@ -40,6 +40,18 @@ export function comparison(m,{action='baseline',field='',value='',id,omitted},en
   if(!target)unmapped.push(key)
   else if(target.type!==expected)mismatches.push(key+' · expected '+expected+', found '+target.type)
  }
- const removed=field==='columns'&&Array.isArray(actual)&&Array.isArray(proposed)?actual.filter(x=>typeof x==='string'&&!proposed.includes(x)):[]
- return {...base,mode:'change',mismatches,unmapped,removed,assumption:'Change '+id+' · '+field+' from '+valueText(actual)+' to '+label}
+ const removed=[],changed=[]
+ if(field==='columns'&&Array.isArray(actual)&&Array.isArray(proposed)){
+  const key=x=>typeof x==='string'?x:x?.name
+  const target=new Map(proposed.map(v=>[key(v),v]))
+  if(target.size!==proposed.length||[...target.keys()].some(k=>typeof k!=='string'||!k.trim()))
+   return fail('Use unique column names or column objects with a name.')
+  for(const current of actual){
+   const name=key(current)
+   if(!name)continue
+   if(!target.has(name))removed.push(name)
+   else if(JSON.stringify(canonical(current))!==JSON.stringify(canonical(target.get(name))))changed.push(name)
+  }
+ }
+ return {...base,mode:'change',mismatches,unmapped,removed,changed,assumption:'Change '+id+' · '+field+' from '+valueText(actual)+' to '+label}
 }

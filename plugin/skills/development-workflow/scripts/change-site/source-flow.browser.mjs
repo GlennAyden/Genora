@@ -6,13 +6,14 @@ import {tmpdir} from 'node:os'
 import {dirname,join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {runCLI,visitStudio} from './journey-browser.mjs'
+import {renderFlow} from './flow-export.mjs'
 import {fence} from './project.mjs'
 import {documentId} from './document-sources.mjs'
 
 const root=mkdtempSync(join(tmpdir(),'genora-flow-lab-'))
 const app=join(root,'sample'),room=join(app,'.room')
 const report=join(root,'scan.json'),html=join(root,'flow.html')
-const widths=[1440,390],output=process.env.GENORA_REVIEW_DIR
+const widths=[1440,820,390],output=process.env.GENORA_REVIEW_DIR
 function write(path,body){
  const target=join(app,path)
  mkdirSync(dirname(target),{recursive:true})
@@ -36,6 +37,7 @@ function fixture(){
  write('db.ts',"import {PrismaClient} from '@prisma/client'\nexport const db=new PrismaClient()")
  write(source,[
   "import {db} from '../../db'",
+  ...Array.from({length:10},(_,i)=>'function exampleHelper'+i+'(){return 0}'),
   'async function loadOrders(){return db.order.findMany({select:{id:true,total:true}})}',
   'export default async function OrdersPage(){',
   ' const orders=await loadOrders()',
@@ -99,11 +101,44 @@ async function diagram(p){
  assert.equal(await map.locator('path[data-flow-from="'+ids[0]+'"][data-flow-to="'+ids[2]+'"]').count(),0)
  return map
 }
+async function codeReview(p,map,initial=false){
+ const block=map.locator('.gc-browser')
+ if(!initial){
+  await block.locator('summary').first().focus()
+  await p.keyboard.press('Enter')
+ }
+ const search=block.getByLabel('Find code',{exact:true})
+ await search.fill('addOrder')
+ await block.getByText('Filter code',{exact:true}).click()
+ await block.getByLabel('File or directory').fill('absent-44')
+ assert.match(await block.getByRole('status').innerText(),/^0 matches/)
+ await block.getByRole('button',{name:'Clear filters'}).click()
+ await block.getByLabel('Language',{exact:false}).selectOption('typescript')
+ await block.getByLabel('Product',{exact:false}).selectOption({index:1})
+ await block.getByRole('button',{name:'Clear filters'}).click()
+ await block.getByText('Filter code',{exact:true}).click()
+ assert.equal(await block.getByLabel('Path type').inputValue(),'structure')
+ await block.getByLabel('Path target').fill('exampleHelper')
+ await block.getByRole('button',{name:'More targets'}).click()
+ await block.getByRole('button',{name:'Previous targets'}).waitFor()
+ await block.getByRole('button',{name:/^exampleHelper/}).first().click()
+ assert.match(await block.getByLabel('Path target').inputValue(),/^SYM-/)
+ await block.getByLabel('Path target').fill('Order')
+ await block.getByLabel('Path type').selectOption('execution')
+ await block.locator('[data-code-path]').waitFor()
+ assert.match(await block.locator('[data-code-path]').innerText(),/order\.create/)
+ await block.getByLabel('Trace direction').selectOption('reverse')
+ assert.match(await block.locator('[data-code-path]').innerText(),/unreachable/)
+ await block.getByLabel('Trace direction').selectOption('forward')
+ assert.ok(await block.evaluate(n=>n.scrollWidth<=n.clientWidth+2))
+ await block.locator('summary').first().click()
+}
 async function review(p,go,width){
  await p.setViewportSize({width,height:900})
  await go('Integration&eng_tab=flow&eng_id=SCR-001')
  const map=await diagram(p)
  await inspect(p,'SCR-001')
+ await codeReview(p,map)
  const action=node(map,'action',/addOrder/),actionId=await action.getAttribute('data-flow-node')
  const table=node(map,'table',/Order/i),component=node(map,'component',/OrdersPage/)
  const search=map.getByLabel('Search flow',{exact:true})
@@ -121,6 +156,7 @@ async function review(p,go,width){
  const suggestions=detail.getByText(/^Suggested paths/)
  await suggestions.click()
  await detail.locator('[data-flow-path]').first().waitFor()
+ assert.equal(await detail.getByRole('region',{name:'Plan and implementation'}).count(),1)
  assert.match(await detail.locator('[data-flow-path]').first().innerText(),/order\.create/)
  const next=detail.locator('[data-flow-neighbor]').first()
  const nextId=await next.getAttribute('data-flow-neighbor')
@@ -168,7 +204,23 @@ async function offline(browser){
  })
  try{
   await p.goto(url)
+  assert.ok((await p.locator('details pre').first().textContent()).includes('Graphify NOTICE'))
   const map=await diagram(p)
+  const raw=JSON.parse(readFileSync(report,'utf8'))
+  const payload=JSON.parse(await p.locator('#flow-data').textContent())
+  assert.equal(payload.code.revision,raw.codeRevision)
+  assert.deepEqual(payload.analysis,raw.flow.analysis)
+  const coverage=map.locator('[data-flow-counts]')
+  assert.ok((await coverage.textContent()).includes(raw.codeRevision.slice(0,12)))
+  await coverage.locator('summary').first().click()
+  const languages=map.locator('[data-flow-languages]')
+  await languages.locator('summary').click()
+  for(const row of raw.syntax.coverage.languages){
+   const text=await languages.innerText()
+   assert.ok(text.includes(row.name+' ('+row.ext+')'))
+   assert.ok(text.includes(row.parsed+' of '+row.selected+' parsed'))
+  }
+  await coverage.locator('summary').first().click()
   await node(map,'api',/\/api\/summary/).waitFor()
   await map.getByRole('button',{name:'Fit flow',exact:true}).click()
   await frame(p)
@@ -177,6 +229,7 @@ async function offline(browser){
   await focused(map,id).waitFor()
   await direction(map,'upstream').click()
   assert.equal(await node(map,'action',/addOrder/).getAttribute('data-muted'),'false')
+  await codeReview(p,map)
   await picture(p,'offline')
   assert.deepEqual(errors,[])
  }finally{await context.close()}
@@ -188,8 +241,103 @@ try{
  assert.ok(JSON.parse(readFileSync(report,'utf8')).screens.some(s=>s.route==='/orders'))
  await visitStudio(room,async(p,go)=>{
   for(const width of widths)await review(p,go,width)
+  const source=()=>p.evaluate(()=>JSON.parse(document.getElementById('data').textContent).content.sourceScope.revision)
+  const initialRevision=await source()
+  assert.ok(initialRevision)
+  const tabs=await p.context().browser().newContext()
+  const origin=new URL(p.url()).origin
+  await tabs.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort())
+  try{
+   const opened=[]
+   for(const [view,selector] of [['Features','.ft-entry'],['Sitemap','.react-flow__node'],['Testing#impact','[data-code-entry="Testing"]']]){
+    const page=await tabs.newPage()
+    await page.goto(origin+'/studio.html?view='+view)
+    await page.locator(selector).first().waitFor({timeout:15000})
+    const token=await page.evaluate(()=>document.querySelector('script[data-revision][data-source-revision]').dataset.revision)
+    assert.ok(token)
+    await page.evaluate(()=>{window.stablePanel=true})
+    opened.push({page,view,selector,token})
+   }
+   const fresh=JSON.parse(runCLI('project','rescan',app))
+   assert.equal(fresh.scan.incremental.graph?.state,'stored',JSON.stringify(fresh.scan.incremental.limits))
+   await p.getByText(/A newer project scan is available/).first().waitFor({timeout:12000})
+   for(const {page,selector,token} of opened){
+    await page.getByText(/A newer project scan is available/).first().waitFor({timeout:12000})
+    assert.equal(await page.evaluate(()=>window.stablePanel),true)
+    assert.equal(await page.evaluate(()=>document.querySelector('script[data-revision][data-source-revision]').dataset.revision),token)
+    assert.equal(await page.evaluate(()=>JSON.parse(document.getElementById('data').textContent).content.sourceScope.revision),initialRevision)
+    assert.ok(await page.locator(selector).first().isVisible())
+   }
+   console.log('Open without reload, revision stable, scan update announced:',opened.map(t=>t.view).join(', '))
+  }finally{await tabs.close()}
+  for(const [view,area] of [['Health','Health'],['Relationships&point=02','Explore'],['FeaturePassport&feature=FEAT-001','Passport'],['Testing#impact','Testing']]){
+   await go(view)
+   assert.equal(await source(),initialRevision)
+   if(area==='Passport'){
+    const group=p.locator('[data-code-group]').first()
+    await group.locator('summary').click()
+    assert.match(await group.getByRole('link',{name:/Open declaration/}).getAttribute('href'),/eng_q=SYM-/)
+   }
+   const link=p.locator('[data-code-entry="'+area+'"]').first()
+   await link.locator('summary').click()
+   await link.getByRole('link',{name:/Trace sources/}).click()
+   await p.locator('.gc-browser[open]').waitFor()
+   if(area==='Passport'){
+    const panel=p.locator('.gc-browser')
+    await panel.getByLabel('Find code').waitFor()
+    assert.equal(await panel.getByLabel('Find code').inputValue(),'FEAT-001')
+    assert.equal(await panel.getByRole('button',{name:/^owns /}).count(),3)
+   }
+   await p.goBack()
+   await link.waitFor()
+  }
   await offline(p.context().browser())
+  await outsideWindow(p.context().browser())
  })
  assert.deepEqual(readFileSync(join(room,'experience.md')),original)
  console.log(JSON.stringify({widths,actions:true,directions:true,search:true,zoom:true,fullscreen:true,history:true,offline:true}))
 }finally{rmSync(root,{recursive:true,force:true,maxRetries:3})}
+
+async function outsideWindow(browser){
+ const context=await browser.newContext({offline:true,viewport:{width:390,height:844}})
+ const p=await context.newPage()
+ p.on("pageerror",error=>{throw error})
+ p.setDefaultTimeout(7500)
+ try{
+  const ids=['A',...Array.from({length:52},(_,i)=>'item-'+i),'E']
+  const flow={nodes:ids.map(id=>({id,label:id,kind:id==='A'?'screen':'service',confidence:'observed'})),
+   edges:ids.slice(1).map(to=>({from:'A',to,kind:'call',confidence:'observed'})),paths:[]}
+  const file=join(root,'overflow.html')
+  writeFileSync(file,await renderFlow(flow))
+  await p.goto(pathToFileURL(file).href)
+  const map=p.locator('[data-flow-canvas]')
+  await map.locator('[data-flow-inspector="A"]').waitFor()
+  const initial=await map.locator('[data-flow-node]').evaluateAll(els=>els.map(e=>e.dataset.flowNode))
+  assert.equal(initial.length,44)
+  assert.ok(!initial.includes('E'))
+  const fold=map.locator('[data-fold]')
+  await fold.locator('summary').click()
+  await fold.getByRole('button',{name:/^Collapse Service/}).click()
+  assert.equal(await map.locator('[data-flow-node]').count(),1)
+  await fold.getByText('Show more connections').click()
+  await fold.getByText('Show more connections').click()
+  await fold.locator('[data-reveal-from="A"][data-reveal-to="E"]').click()
+  await map.locator('[data-flow-inspector="E"]').waitFor()
+  assert.equal(await map.locator('[data-flow-from="A"][data-flow-to="E"]').count(),1)
+  await map.getByRole('button',{name:'Reset focus'}).click()
+  await fold.locator('summary').click()
+  const more=map.getByRole('button',{name:/^Show more \(/})
+  for(let i=0;i<3;i++)await more.click()
+  await map.locator('[data-flow-neighbor="E"]').click()
+  await map.locator('[data-flow-inspector="E"]').waitFor()
+  assert.equal(await map.locator('[data-flow-from="A"][data-flow-to="E"]').count(),1)
+  assert.equal(await map.locator('[data-flow-node="E"]').getAttribute('aria-pressed'),'true')
+  await map.locator('[data-flow-counts] summary').click()
+  assert.match(await map.locator('[data-flow-counts]').innerText(),/54 nodes/)
+  await map.getByRole('button',{name:'Reset focus'}).click()
+  await map.locator('[data-flow-inspector="A"]').waitFor()
+  assert.deepEqual(await map.locator('[data-flow-node]').evaluateAll(els=>els.map(e=>e.dataset.flowNode)),initial)
+  assert.deepEqual(JSON.parse(await p.locator('#flow-data').textContent()),flow)
+  console.log('Offline 390px: 44/54, show more, A -> E, reset, unchanged source')
+ }finally{await context.close()}
+}

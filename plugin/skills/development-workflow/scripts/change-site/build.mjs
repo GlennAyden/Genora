@@ -5,7 +5,7 @@ import {supplyCheck} from './supply-check.mjs'
 import {publicScope,readPlan,publicIndex} from './public-export.mjs'
 import {sharing} from './sharing.mjs'
 import {documentRoutes,emitAliases} from './document-routes.mjs'
-import {plain,documentSections} from './document-pages.mjs'
+import {plain,documentSections,isMermaid} from './document-pages.mjs'
 import {contentLanguage} from './content-language.mjs'
 import {describeBlock} from './product-blocks.mjs'
 import { createHash } from 'node:crypto';
@@ -97,7 +97,7 @@ md.renderer.rules.image = (tokens, i, options, env, renderer) => {
 const renderFence = md.renderer.rules.fence;
 md.renderer.rules.fence = (tokens, i, options, env, renderer) => {
   const token = tokens[i];
-  if (token.info.trim().split(/\s+/)[0] !== 'mermaid') return renderFence(tokens, i, options, env, renderer);
+  if (!isMermaid(token)) return renderFence(tokens, i, options, env, renderer);
   const id = 'diagram-' + (++env.diagrams);
   const heading=tokens.slice(0,i).findLastIndex(t=>t.type==='heading_open')
   const topic=heading<0?env.page.title:plain(tokens[heading+1].children)
@@ -142,7 +142,10 @@ const {changes,delta}=inspectDelta(source,inv)
 derive(model,inv,changes)
 model.content.sourceScope=sourceScope(projectInput,model,inv,delta,!!(process.env.GW_LIVE==='1'&&process.send))
 routes=documentRoutes(documents,inv,source,model.id,values.previous||previous,!!values.previous)
-if(process.env.GW_LIVE==='1'&&process.send)process.send({paths:[...inv.watched]})
+if(process.env.GW_LIVE==='1'&&process.send){
+  const {graphSlot}=await import('./graph-store.mjs')
+  process.send({paths:[...inv.watched],sourceRevision:inv.revision,slot:graphSlot({products:['all'],model})})
+ }
 }else for(const page of documents)page.lang=contentLanguage(page.front)
 const project = model.title||documents[0]?.title||basename(source);
 function pageHtml(page) {
@@ -253,6 +256,7 @@ if(usageMode==='local'){
 const studioMeta=await studio(values.model,output,documents,frontend,info,report(source,documents,values.model,usageMode),model,source,{inv,historyPaths:projectInput.historyPaths});
 if(reusable)copyFileSync(join(previous,noticeName),join(output,noticeName))
 else emitNotices(studioMeta)
+inv.verifySource()
 if(values.sync){
  const latest=loadProject(source)
  if(inventory(latest,latest.render()).revision!==inv.revision)throw Error('Sumber berubah saat build. Ulangi sinkronisasi.')

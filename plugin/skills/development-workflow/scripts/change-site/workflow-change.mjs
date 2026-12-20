@@ -2,11 +2,11 @@ import {basename,join} from 'node:path'
 import MarkdownIt from 'markdown-it'
 import {frontMatter} from './content-language.mjs'
 import {mapPackage} from './adaptive-documents.mjs'
-import {documentSections,plain} from './document-pages.mjs'
+import {documentSections,plain,isMermaid} from './document-pages.mjs'
 import {changePages,collectReferences} from './change-pages.mjs'
 import {changeRows,activeChange} from './change-model.mjs'
 import {resolvePackage} from './package-alias.mjs'
-import {taskSteps,taskStatus} from './delivery-model.mjs'
+import {milestones,taskSteps,taskStatus} from './delivery-model.mjs'
 
 const list=items=>Array.isArray(items)?items:[]
 const distinct=items=>[...new Set(items.filter(Boolean))]
@@ -15,7 +15,7 @@ const blank=/^(?:[-–—.\s*]+|todo|tbd|pending|placeholder|belum diisi)$/i
 
 // Consume the inventory's own Markdown snapshot. Do not select new files,
 // follow links into another checkout, mutate the project or rebuild indexes.
-function projection(m,inv){
+export function changeProjection(m,inv){
  const source=inv.root||'.room',pages=[],docs=[],byId=new Map()
  let bytes=0,limited=false
  for(const doc of inv.docs||[]){
@@ -58,11 +58,23 @@ function earlyFlow(page){
   if(t.type==='inline'&&page.tokens[i-1]?.type==='heading_open'&&page.tokens[i-1].tag==='h1')continue
   if(t.type==='inline'&&/^<!--[\s\S]*?-->$/.test(t.content.trim()))continue
   if(t.type==='paragraph_open'||t.type==='paragraph_close'||t.type==='heading_close')continue
-  if(t.type!=='fence'||t.level!==0||t.info.trim()!=='mermaid')return ''
+  if(!isMermaid(t)||t.level!==0)return ''
   const last=page.body.split(/\r?\n/)[t.map[1]-1]?.trim()||''
   if(!last.startsWith(t.markup))return ''
   const body=t.content.replace(/^[ \t]*%%.*$/gm,'').trim()
-  if(!/^(?:flowchart|graph)\s+(?:TD|TB|BT|LR|RL)\b/.test(body)||!/(?:--+>|==+>|-\.+->)\s*\S/.test(body))return ''
+  if(!/^(?:flowchart|graph)\s+(?:TD|TB|BT|LR|RL)\b/.test(body))return ''
+  // Quoted text and node labels are not edges. This is only a structural gate.
+  const structure=body.replace(/"(?:\\.|[^"\\])*"/g,'""').replace(/%%[^\n]*/g,'')
+  let depth=0,edges=''
+  for(const ch of structure){
+   if(ch==='[')depth++
+   if(!depth)edges+=ch
+   if(ch===']'){
+    if(--depth<0)return ''
+    if(!depth)edges+=']'
+   }
+  }
+  if(depth||!/(?:--+>|==+>|-\.+->)\s*\S/.test(edges))return ''
   return body
  }
  return ''
@@ -76,7 +88,7 @@ function taskRefs(text,page,inv){
  }
  return {ids:[...group.refs].filter(id=>inv.nodes.get(id)?.type==='tasks'),unresolved:[...unresolved],ambiguous:!!group.ambiguous}
 }
-function taskChecks(tasks,required,add){
+export function taskChecks(tasks,required,add){
  const current=tasks.filter(t=>taskStatus(t)!=='Cancelled')
  const unfinished=current.filter(t=>taskStatus(t)!=='Done').map(t=>t.id)
  const incomplete=[],unknown=[]
@@ -98,19 +110,19 @@ function taskChecks(tasks,required,add){
   'Keep existing step text. Confirm individual outcomes when evidence is available.')
 }
 
-export function changeCompliance(m,inv,{featureIds=[],changeId,scale}={}){
+export function changeCompliance(m,inv,{featureIds=[],changeId,scale,planning=false,projection}={}){
  const checks=[],selected=new Set(featureIds)
  const add=(code,status,ids,message,action)=>checks.push({code,status,ids:distinct(ids).slice(0,64),message,action})
  const result={checks,featureIds:[],screenIds:[],taskIds:[],changeIds:[],scale}
- const {groups,byId,limited}=projection(m,inv)
+ const {groups,byId,limited}=projection||changeProjection(m,inv)
  if(limited)add('change-coverage','unknown',[],'Some change documents were unavailable or beyond the review budget.','Inspect a smaller source scope.')
  let matches=[]
  if(changeId){
   try{
-   const exact=resolvePackage(groups.map(g=>g.id),changeId)
+   const exact=resolvePackage(groups.map(g=>g.id),changeId,limited)
    matches=groups.filter(g=>exact?g.id===exact:g.events.includes(changeId))
   }catch{
-   add('change-scope','blocked',[],'The selected change alias is ambiguous.','Specify the complete change ID.')
+   add('change-scope','blocked',[],limited?'Incomplete change inventory.': 'The selected change alias is ambiguous.','Specify the complete change ID.')
    return result
   }
  }else if(selected.size){
@@ -130,11 +142,18 @@ export function changeCompliance(m,inv,{featureIds=[],changeId,scale}={}){
  const inferred=declared||(pack?'substantial':group?.compact?'small':undefined)
  result.scale=scale||inferred
  const required=result.scale==='substantial'
+ const drafting=required&&!legacy&&(/^(draft|in discussion)$/i.test(group?.status||'')||
+  !planning&&/^agreed$/i.test(group?.status||''))
+ if(planning){
+  result.legacy=legacy
+  result.stage=group?.status
+  result.directIds=group?.directIds||[]
+ }
  if(group){
   result.changeIds=[group.id]
   result.aliases=[group.id,...list(group.events)]
   const short=/^chg-\d+(?=-)/i.exec(group.id)?.[0]
-  if(short)try{
+  if(short&&!limited)try{
    if(resolvePackage(groups.map(g=>g.id),short)===group.id)result.aliases.push(short)
   }catch{/* An ambiguous short number cannot establish a batch association. */}
   result.featureIds=distinct(group.scope.features)
@@ -153,10 +172,13 @@ export function changeCompliance(m,inv,{featureIds=[],changeId,scale}={}){
  }else if(required){
   const slots=pages.filter(p=>p.mapping?.expected)
   const empty=slots.filter(p=>!visible(p)).map(p=>p.id)
-  const complete=pack&&!pack.missing.length&&!pack.ambiguous.length&&!empty.length
-  add('change-package',complete?'ready':legacy?'review':limited?'unknown':'blocked',empty.length?empty:group?.docs||[],
-   legacy?'Legacy package assessed in its original structure.':complete?'Proposal, Plan and Review have separate recorded content.':'The required change documents are missing, empty or ambiguous.',
-   legacy?'Review missing or ambiguous legacy slots in place.':'Check the three source documents and their change ID.')
+  const complete=planning&&!legacy
+   ?pack&&!pack.ambiguous.length&&['proposal','plan'].every(role=>slots.some(p=>p.mapping.role===role&&visible(p)))
+   :pack&&!pack.missing.length&&!pack.ambiguous.length&&!empty.length
+  if(drafting)add('change-package','review',group.docs,'Scope or planning is still in progress.','Keep the proposal current. Add planned flows after agreement and record actual outcomes later.')
+  else add('change-package',complete?'ready':legacy?'review':limited?'unknown':'blocked',empty.length?empty:group?.docs||[],
+   legacy?'Legacy package assessed in its original structure.':complete?(planning?'Proposal and Plan are recorded.':'Proposal, Plan and Review have separate recorded content.'):'The required change documents are missing, empty or ambiguous.',
+   legacy?'Review missing or ambiguous legacy slots in place.':planning?'Check the proposal, plan and change ID.':'Check the three source documents and their change ID.')
  }else{
   add('change-package',selected.size||group?'unknown':'not applicable',group?.docs||[],
    'No change scale was established.','Use the recorded scale or specify the scope of the change.')
@@ -167,26 +189,41 @@ export function changeCompliance(m,inv,{featureIds=[],changeId,scale}={}){
  const diagram=flow?taskRefs(flow,plan,inv):null
  const wanted=new Set([...group?.directIds||[],...body?.ids||[],...diagram?.ids||[]])
  const tasks=list(m.tasks).filter(t=>wanted.has(t.id)||group&&(group.docs.includes(t.docId)||t.changeId===group.id))
- if(group&&!tasks.length)tasks.push(...list(m.tasks).filter(t=>group.scope.tasks.includes(t.id)))
+ if(group&&!tasks.length){
+  // A shared feature is weaker evidence than an explicit owner in a different package.
+  const otherDocs=new Set(groups.filter(g=>g!==group).flatMap(g=>g.docs||[]))
+  const otherTasks=new Set(groups.filter(g=>g!==group).flatMap(g=>g.directIds||[]))
+  tasks.push(...list(m.tasks).filter(t=>group.scope.tasks.includes(t.id)&&
+   (!t.changeId||result.aliases.includes(t.changeId))&&!otherDocs.has(t.docId)&&!otherTasks.has(t.id)))
+ }
  if(!group&&selected.size)tasks.push(...list(m.tasks).filter(t=>list(t.featureIds).some(id=>selected.has(id))))
  result.taskIds=tasks.map(t=>t.id)
- const verify=required&&!legacy
+ const verify=required&&!legacy&&!drafting
  add('plan-flow',verify?flow?'ready':plan?'blocked':'unknown':'not applicable',plan?[plan.id]:[],
   !verify?'The current plan diagram rule does not apply.':flow?'The plan begins with a Mermaid flowchart containing a directed edge.':'The plan lacks a verifiable opening flowchart.',
   'Place the task flowchart before the work breakdown. Check rendering separately.')
  if(verify){
   const active=tasks.filter(t=>taskStatus(t)!=='Cancelled')
+  const phases=milestones(active)
+  const delivery=phases.flatMap(phase=>phase.items.map(t=>t.id))
+  const phaseConflict=phases.some(phase=>phase.orderConflict)
+  const derived=delivery.some((id,i)=>id!==active[i].id)
+  // Pass the same order used by Delivery to the CLI and scoped phase checks.
+  if(derived)result.taskIds=[...delivery,...tasks.filter(t=>taskStatus(t)==='Cancelled').map(t=>t.id)]
   const missing=active.filter(t=>!body?.ids.includes(t.id)||!diagram?.ids.includes(t.id)).map(t=>t.id)
   const activeIds=new Set(active.map(t=>t.id))
   const order=refs=>refs?.ids.filter(id=>activeIds.has(id))
   const unresolved=distinct([...body?.unresolved||[],...diagram?.unresolved||[]])
-  const mismatch=missing.length||unresolved.length||body?.ambiguous||diagram?.ambiguous||
+  const mismatch=phaseConflict||missing.length||unresolved.length||body?.ambiguous||diagram?.ambiguous||
+   JSON.stringify(order(body))!==JSON.stringify(delivery)||
    group?.ambiguous?.length||JSON.stringify(order(body))!==JSON.stringify(order(diagram))
   const status=mismatch?'review':active.length?'ready':'unknown'
+  const message=phaseConflict?'Task dependencies prevent a single pass through the recorded phases.':
+   status!=='ready'?'Check the task sequence in Delivery, the diagram and the written plan.':
+   derived?'Task IDs match after ordering Delivery by phase and dependency.':'Delivery, diagram and plan have the same active task order.'
   add('plan-mapping',status,[...missing,...unresolved,...result.taskIds],
-   status==='ready'?'Task IDs occur in the same order in the flowchart and plan text.':'The task sequence or plan references need confirmation.',
-   'Match active Delivery task IDs to both the diagram and the written plan.')
+   message,phaseConflict?'Review phase assignments and dependencies.':'Match active Delivery task IDs to both the diagram and the written plan.')
  }
- taskChecks(tasks,verify,add)
+ if(!planning)taskChecks(tasks,verify,add)
  return result
 }

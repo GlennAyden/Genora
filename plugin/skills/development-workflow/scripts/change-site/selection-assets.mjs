@@ -1,3 +1,4 @@
+import {sameIdentity} from './file-identity.mjs'
 import {protectFile} from './checkpoints.mjs'
 import {createHash} from 'node:crypto'
 import {closeSync,constants,fstatSync,fsyncSync,lstatSync,mkdirSync,openSync,readFileSync,realpathSync,unlinkSync,writeFileSync} from 'node:fs'
@@ -39,7 +40,7 @@ function references(model,texts){
   return false
  }
 }
-const same=(a,b)=>a.dev===b.dev&&a.ino===b.ino&&a.birthtimeNs===b.birthtimeNs
+const same=(a,b)=>sameIdentity(a,b)&&a.birthtimeNs===b.birthtimeNs
 const stamp=stat=>[stat.dev,stat.ino,stat.birthtimeNs,stat.mtimeNs,stat.ctimeNs,stat.size,stat.nlink].join('-')
 
 // Planning is read-only. Publish references only after all active copies are durable.

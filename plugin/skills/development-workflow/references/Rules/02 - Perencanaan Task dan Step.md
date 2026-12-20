@@ -39,6 +39,18 @@ Jangan membuat task sebesar seluruh proyek jika hasil antarkomponen baru dapat d
 
 Untuk Plan penambahan fitur, buat flowchart Mermaid di awal dokumen sesuai [template Plan](../templates/changes/02-plan.md). Selaraskan ID dan urutan task pada diagram dengan rincian rencana.
 
+## Perencanaan fase
+
+Urutkan pekerjaan menurut dependensi. Gunakan urutan itu pada Delivery, diagram dan uraian. Tinjau dependensi antarfase yang saling mengunci. Setiap tugas aktif membutuhkan langkah yang masih berlaku. Tautkan layar dan operasi ke fitur pemilik kriteria atau dependensi yang terbukti. ID objek yang terdaftar saja belum menunjukkan kepemilikan.
+
+Sesudah kesepakatan dicatat, bentuk Project → Feature → Phase → Task → Step sesuai kompleksitas. Fase adalah hasil yang bisa diperiksa dan dapat melibatkan beberapa fitur. Gunakan milestone dan daftar tugas Delivery, ID fitur yang stabil serta `depends` untuk urutan. Untuk tiap fase tautkan tujuan, batas, hasil, prasyarat, task, langkah, dampak, kriteria, pengujian, bukti, status dan syarat lanjut dari pemiliknya. Sebelum implementasi tentukan jenis bukti yang diperlukan tanpa mengisi hasil aktual.
+
+Untuk pekerjaan substansial gunakan ID kriteria di `tasks[].criterionIds` dan ID layar, operasi atau entitas yang mewakili pekerjaan di `tasks[].relatedIds`. Cantumkan ID yang sama pada perubahan. Sertakan jalur penggantian dan [tes peralihan](../Replacement.md) bila relevan. Gunakan satu baris task per pekerjaan meski beberapa bagian membutuhkannya. Proyek lama dapat mempertahankan pemetaan asli.
+
+Jalankan `node open.mjs project check "<root>" --plan --change <ID>` pada rencana yang sudah dicatat. Periksa urutan, kelengkapan task, hubungan kriteria dan peta. Untuk lingkup kecil gunakan `--plan --feature <ID> --scale small` dengan sumber dan visualisasi relevan yang ada. Jangan membuat paket tambahan untuk memenuhi pemeriksa. Konfirmasikan secara langsung bahwa roadmap serta visualisasi dapat dibuka di Studio dan sesuai lingkup. Pemeriksaan struktur tidak mengesahkan desain, persetujuan atau hasil uji. Perbaiki selisih sebelum pekerjaan terkait dan lanjutkan sesuai [batas pengembangan](../Goal-Driven.md#autonomous-implementation-validation).
+
+Pada hasil pemeriksaan fase, `next.taskIds` memuat seluruh tugas fase berikutnya. Gunakan `next.availableTaskIds` bila tersedia untuk memilih tugas dengan prasyarat yang terpenuhi. Tetap cocokkan lingkup, izin dan akses. Bila daftar ini tidak tersedia, periksa status dan dependensi di Delivery.
+
 ## Jejak kebutuhan sampai bukti
 
 Untuk alur penting atau perubahan lintas komponen, tautkan **kriteria penerimaan → kontrak terkait → task → bukti batch** menggunakan ID/tautan bagian yang sudah ada. Rencana task menunjuk kriteria/kontrak; bukti batch menunjuk task, kriteria, kode/revisi yang diuji, lingkungan dan hasil. Ikuti tautannya untuk menilai dampak saat kebutuhan atau kontrak berubah. Bila belum ada bukti, tulis belum dijalankan dan jangan memakai rencana sebagai hasil.

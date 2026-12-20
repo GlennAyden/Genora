@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,symlinkSync,realpathSync} from 'node:fs'
 import {join,dirname} from 'node:path'
 import {tmpdir} from 'node:os'
-import {testSources} from './test-sources.mjs'
+import {testSources,discoveryReader} from './test-sources.mjs'
 
 function setup(t){
  const base=realpathSync.native(mkdtempSync(join(tmpdir(),'genora-sources-')))
@@ -146,4 +146,32 @@ test('detects placeholders independently from execution evidence',async()=>{
  assert.equal(sourceSignal('x.ts','// test("skip")\n/* no test */'),'empty')
  assert.equal(sourceSignal('x.ts','test("submit", fn)'),'candidate')
  assert.equal(sourceSignal('x.rs','register_dynamic_suite();'),'unknown')
+})
+
+test('discovery confines reads and never returns binary content to text parsers',t=>{
+ const {base,put}=setup(t)
+ const outside=mkdtempSync(join(tmpdir(),'genora-outside-'))
+ t.after(()=>rmSync(outside,{recursive:true,force:true,maxRetries:3}))
+ const marker='SENSITIVE_FIXTURE_015'
+ put('secrets.ts',marker)
+ put('data.ts','x\0'+marker)
+ put('ok.ts','ok')
+ writeFileSync(join(outside,'foreign.ts'),marker)
+ symlinkSync(outside,join(base,'external'),'junction')
+ const read=discoveryReader(base)
+ for(const path of ['secrets.ts','../foreign.ts','external/foreign.ts','./ok.ts','/foreign.ts','data.ts']){
+  assert.throws(()=>read(path),e=>!String(e).includes(marker)&&(path==='external/foreign.ts'||e.code===(path==='data.ts'?'BINARY':'SCOPE')))
+ }
+ assert.equal(read('ok.ts'),'ok')
+ assert.equal(read.usage().bytesRead,marker.length+4)
+ assert.equal(discoveryReader(base,{bytes:true})('data.ts').length,marker.length+2)
+})
+
+test('binary test declarations are never treated as evidence',t=>{
+ const {room,put}=setup(t)
+ put('data.test.js','test("fake",()=>{});\0')
+ const data=testSources(room,{schemaVersion:1},new Set(),{discoverTests:true})
+ assert.equal(data.discovery.skipped,1)
+ assert.equal(data.discovery.declarations,null)
+ assert.equal(data.discovery.state,'partial')
 })

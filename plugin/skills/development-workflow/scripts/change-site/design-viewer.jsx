@@ -4,7 +4,7 @@ import './design-viewer.css'
 
 const clamp=(n,l,h)=>Math.min(h,Math.max(l,n))
 const initial={zoom:null,x:0,y:0}
-function Surface({item,second,mode,amount,position,set,measure,fail}){
+function Surface({item,second,mode,amount,position,set,measure,fail,onSize}){
  const ref=useRef(),drag=useRef()
  const [size,resize]=useState([0,0]),[image,loaded]=useState(null)
  useLayoutEffect(()=>{
@@ -40,7 +40,11 @@ function Surface({item,second,mode,amount,position,set,measure,fail}){
    if(step&&(w>width+1||h>height+1)){e.preventDefault();pan(...step)}
   }}>
   <div className="dv-layer" style={{width:w||'100%',height:h||'100%',transform:'translate(-50%,-50%) translate('+x+'px,'+y+'px)'}}>
-   <img draggable="false" src={item.src} alt={item.title} onError={()=>fail(item.src)} onLoad={e=>loaded({w:e.currentTarget.naturalWidth,h:e.currentTarget.naturalHeight})}/>
+   <img draggable="false" src={item.src} alt={item.title} onError={()=>fail(item.src)} onLoad={e=>{
+    const size={w:e.currentTarget.naturalWidth,h:e.currentTarget.naturalHeight}
+    loaded(size)
+    onSize?.(size)
+   }}/>
    {image&&item.overlay}
    {second&&<>
     <img draggable="false" src={second.src} alt={second.title} onError={()=>fail(second.src)}
@@ -51,7 +55,8 @@ function Surface({item,second,mode,amount,position,set,measure,fail}){
  </div>
 }
 
-function ViewerBody({items,mode,close,enlarge,start,present}){
+function ViewerBody({items,mode,close,enlarge,start,present,source}){
+ const [dimensions,setDimensions]=useState(null)
  const [position,set]=useState(start?.position||initial),[fit,measure]=useState(1),[amount,adjust]=useState(start?.amount??50)
  const scale=position.zoom??fit
  const paired=mode==='Overlay'||mode==='Slider'
@@ -64,6 +69,11 @@ function ViewerBody({items,mode,close,enlarge,start,present}){
  const [lower,upper]=zoomLimits(fit)
  return <div className="dv-body">
   <div className="dv-controls" role="group" aria-label="Image controls">
+   {source&&!close&&<div className="pv-source">
+    {source}
+    {ready&&dimensions&&<span>{dimensions.w} × {dimensions.h}</span>}
+    {ready&&<a href={ready.src} target="_blank" rel="noreferrer" title="Open original" aria-label={'Open original · '+ready.title}>↗</a>}
+   </div>}
    {ready&&<>
    <button aria-label="Zoom out" disabled={scale<=lower} onClick={()=>change(.8)}>−</button>
    <output>{Math.round(scale*100)}%</output>
@@ -80,18 +90,18 @@ function ViewerBody({items,mode,close,enlarge,start,present}){
   </div>
   <div className="dr-frames" data-count={active.length}>
    {active.map(item=><figure key={item.field} data-frame={item.field}>
-    <figcaption>{(paired?items:[item]).map(t=><span key={t.field}>
+    {(!source||close)&&<figcaption>{(paired?items:[item]).map(t=><span key={t.field}>
      {failed.includes(t.src)?t.title:<a href={t.src} target="_blank" rel="noreferrer" title="Open original">{t.title} ↗</a>}
      {t.detail&&<small>{t.detail}</small>}
-    </span>)}</figcaption>
+    </span>)}</figcaption>}
     {unavailable(item)?<div role="status" className="dv-error">Image unavailable. Check the bundled file or select another source.</div>:
-     <Surface key={item.src} {...{item,position,set,mode,amount,fail}} second={paired?items[1]:null} measure={item===ready?measure:null}/>}
+     <Surface key={item.src} {...{item,position,set,mode,amount,fail}} onSize={source&&!close?setDimensions:null} second={paired?items[1]:null} measure={item===ready?measure:null}/>}
    </figure>)}
   </div>
  </div>
 }
 
-function Enlarged({onDismiss,...props}){
+export function Enlarged({onDismiss,...props}){
  const dialog=useRef()
  useLayoutEffect(()=>{
   const node=dialog.current

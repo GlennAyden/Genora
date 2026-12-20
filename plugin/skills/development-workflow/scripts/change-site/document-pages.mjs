@@ -5,6 +5,8 @@ function slug(text) {
   return text.normalize('NFC').toLowerCase().trim().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s+/g, '-') || 'bagian';
 }
 
+export const isMermaid=token=>token.type==='fence'&&token.info.trim().split(/\s+/)[0]==='mermaid'
+
 export function plain(tokens,separator=' ') {
   return (tokens ?? []).map((token) => {
     if (token.children) return plain(token.children,separator);
@@ -25,7 +27,7 @@ export function documentSections(page, includeDiagrams=false) {
       const id = t.attrGet('id');
       part = { id, label: page.headings.get(id), blocks: [] };
     }
-    if (includeDiagrams && t.type==='fence' && t.info.trim()==='mermaid') {
+    if (includeDiagrams && isMermaid(t)) {
       part.blocks.push({type:'diagram',number:++diagram});
     }
     if (t.type === 'table_open') {

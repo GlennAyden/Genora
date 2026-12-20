@@ -22,7 +22,9 @@ await runBrowserSuite('accessibility',async({p,l,step,base,go,tick,check})=>{
   })
   await check('Overview disclosure '+w+' '+colorScheme,async()=>{
    await go('Overview')
-   const s=l('.ov summary').first()
+   await l('.ov .ov-metrics').first().waitFor()
+   await go('Overview','fresh')
+   const s=l('.ov .ov-more > summary').first()
    assert.ok((await s.boundingBox()).height>=36)
    await s.press('Enter');assert.ok(await s.evaluate(n=>n.parentElement.open))
    await s.press('Space');assert.ok(await s.evaluate(n=>!n.parentElement.open))

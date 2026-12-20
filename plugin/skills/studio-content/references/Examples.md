@@ -4,6 +4,10 @@ Contoh fiktif ini memetakan peminjaman buku. Gunakan hanya bagian yang sesuai ko
 
 Dari [generator](../../development-workflow/scripts/change-site/), jalankan `node open.mjs example "<jalur-absolut-di-luar-genora>/pinjaman"`. Ganti teks dalam kurung sudut dengan jalur absolut ke folder induk yang sudah ada di luar repositori, plugin, dan cache Genora. Folder `pinjaman` harus baru. Tambahkan `--profile api` untuk layanan tanpa layar. Periksa FEAT-001 melalui Features dan CHG-001 melalui Changes. Semua data bersifat simulasi. Contoh tidak menghubungi layanan sebenarnya.
 
+Buka jalur `.room` yang dicetak generator dengan [mode baca saja](../../development-workflow/references/FirstSteps.md#dari-permintaan-ke-hasil). Di Changes → CHG-001, buka Proposal dan Plan. Contoh web memiliki dua layar. Contoh API hanya menggambarkan pemicu layanan. Keduanya memuat satu kasus uji tanpa hasil pelaksanaan.
+
+Untuk mengadaptasi contoh, ambil [template perubahan](../../development-workflow/references/Studio.md#skala-perubahan) sesuai skala pekerjaan. Ganti ID dan perilaku dengan catatan yang dapat diperiksa di proyek tujuan.
+
 ## Proyek web dan API
 
 Di `INDEX.md`, pilih kemampuan `["web","api","database"]`. Gunakan judul proyek di H1. Contoh ini merupakan draf awal. Ikuti [contoh lanjutan](../../../standards/README.md) sebelum menilai kesiapan.

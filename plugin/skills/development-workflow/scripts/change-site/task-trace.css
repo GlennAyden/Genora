@@ -1,0 +1,4 @@
+.task-trace{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0;min-width:0}
+.task-trace a{display:inline-flex;align-items:center;min-height:32px;max-width:100%;color:var(--link);font-size:13px;overflow-wrap:anywhere;text-underline-offset:3px}
+.task-trace a:is(:hover,:focus-visible){text-decoration:underline}
+@media (max-width:760px){.task-trace a{min-height:40px}}

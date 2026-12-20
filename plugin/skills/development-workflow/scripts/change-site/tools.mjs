@@ -4,6 +4,7 @@ import {strictJSON} from './strict-json.mjs'
 import {readFileSync,writeFileSync,mkdirSync,realpathSync} from 'node:fs'
 import {join,dirname} from 'node:path'
 import {traceInput,traceOptions} from './scan-regression.mjs'
+import {readObservations,observeFlow} from './local-observations.mjs'
 import {scanProject} from './scan-project.mjs'
 import {inspectPrototype,hybrid} from './prototype-model.mjs'
 import {captureViews,validatePlatformViews} from './platform-views.mjs'
@@ -28,7 +29,10 @@ else if(cmd==='init'){
 }
 else if(cmd==='scan'){
  const root=realpathSync(path)
- const {values,positionals}=parseArgs({args,allowPositionals:true,options:{...traceOptions,canvas:{type:'string'},incremental:{type:'boolean'},'forget-cache':{type:'boolean'},product:{type:'string',multiple:true},decisions:{type:'string'},apply:{type:'string'}}})
+ const {values,positionals}=parseArgs({args,allowPositionals:true,options:{...traceOptions,observations:{type:'string'},'trace-target':{type:'string'},canvas:{type:'string'},incremental:{type:'boolean'},'forget-cache':{type:'boolean'},product:{type:'string',multiple:true},decisions:{type:'string'},apply:{type:'string'}}})
+ if((values.observations!==undefined||values['trace-target']!==undefined)&&(values.apply!==undefined||values['forget-cache']))
+  throw Error('Use local observations only with a scan report.')
+ const events=readObservations(values.observations,values['trace-target'])
  if(values.canvas!==undefined&&(values.apply!==undefined||values['forget-cache']||positionals.length!==1))
   throw Error('Use --canvas only with a new JSON scan report.')
  if(values['forget-cache']){
@@ -45,6 +49,7 @@ else if(cmd==='scan'){
  const opts={prefix,products:values.product,decisions,deferCache:true,...traceInput(values)}
  if(values.incremental)opts.session=(await import('./scan-incremental.mjs')).scanSession(root,opts)
  const report=scanProject(root,opts)
+ observeFlow(report.flow,events)
  const {screens}=report
  if(input){
   if(input.model.screens.length)throw Error('Scan hanya dapat mengisi kanvas kosong')
@@ -53,14 +58,19 @@ else if(cmd==='scan'){
   input.saveScreens()
  }else{
   let canvas,file
+  const {codeIndex}=await import('./code-index.mjs')
+  const index=codeIndex(report,undefined,{},root)
+  report.codeRevision=index.revision
   if(values.canvas!==undefined){
    const {flowDestination,renderFlow}=await import('./flow-export.mjs')
    file=flowDestination(root,values.canvas,positionals[0])
-   canvas=await renderFlow(report.flow)
+   const {attachCode}=await import('./code-view.mjs')
+   canvas=await renderFlow(attachCode(report.flow,index))
   }
+  if(opts.session&&!opts.session.verify())throw Error('Sources changed. Retry a full scan on stable input.')
   write(positionals[0],report)
   if(file)writeFileSync(file,canvas,{flag:'wx'})
-  if(opts.session&&!opts.session.commit())console.error('Report saved without a reusable baseline.')
+  if(opts.session&&!opts.session.commit())console.error(report.incremental?.retryRequired?'Sources changed. Retry a full scan on stable input.':'Report saved without a reusable baseline.')
  }
 }else if(cmd==='baseline'){
  const root=realpathSync(path)

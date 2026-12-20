@@ -30,3 +30,12 @@ test('an unavailable scope or missing ID cannot create a broken contract link',(
  const model=contractView({content:{registry:{entries:[{id:'A',type:'environments'}]}}})
  assert.equal(model.references({ids:['A','A']})[0].href,'?view=Relationships&id=A')
 })
+
+test('evidence categories filter independently without counting scan limits as findings',()=>{
+ const findings=[{code:'environment-key'},{code:'multiple-targets',ids:['A','B']},{code:'storage-action',level:'conflict'},{code:'scanner-limit'}]
+ const view=contractView({content:{contracts:{findings,limits:['bounded']}}})
+ assert.deepEqual(view.groups,{findings:{missing:1,ambiguous:1,conflict:1,limitation:1},limits:1})
+ assert.deepEqual(contractResults(view.findings,'','ambiguous').map(r=>r.key),[1])
+ assert.equal(view.review,3)
+ assert.equal(view.conflicts,1)
+})

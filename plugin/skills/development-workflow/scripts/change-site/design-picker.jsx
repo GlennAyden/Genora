@@ -1,10 +1,11 @@
 import {InspectImage} from './design-viewer.jsx'
 import React,{useEffect,useRef,useState} from 'react'
-import {named,photo,prototypeMessage} from './canvas-model.mjs'
+import {named,prototypeMessage} from './canvas-model.mjs'
+import {optionPreview} from './experience-preview.mjs'
+import {direction,ExplorationViewer,OptionInfo,ReadOnlyNotice,ReadOnlyOption,useExploration} from './exploration-view.jsx'
 import './design-picker.css'
 
 const label=v=>[v.device,v.state,v.orientation,v.theme].filter(Boolean).join(' · ')
-const direction=o=>[...new Set([o.id,o.name].filter(Boolean))].join(' · ')
 const screenName=(m,x)=>[x.name,x.platformId&&named(m.targets,x.platformId),x.id].filter(Boolean).join(' · ')
 
 function Thumbnails({option,active}){
@@ -21,8 +22,7 @@ function Thumbnails({option,active}){
 
 function Options({screen,d,s,v,choose,value,locked}){
  return <div className="dp-options">{screen.options.map(o=>{
-  const variant=o.views?.length?photo(o,d,s,v?.device?v:undefined):undefined
-  const image=o.views?.length?variant?.design:o.image
+  const {variant,image}=optionPreview(o,d,s,v)
   const picked=value===o.id
   return <article key={o.id} className={'dp-card'+(picked?' dp-picked':'')}>
    <h3><span>{o.id}</span>{o.name!==o.id&&o.name}</h3>
@@ -112,6 +112,9 @@ export const requestSelection=(token,payload)=>localRequest(token,payload,select
 
 function Picker({m,a,d,s,v}){
  const token=document.querySelector('meta[name="genora-selection"]')?.content
+ const viewer=useExploration(a)
+ const {active,browse,failed}=viewer
+ const {image}=optionPreview(active,d,s,v)
  const [scope,setScope]=useState('screen'),[picks,setPicks]=useState(()=>Object.create(null))
  const [reason,setReason]=useState(''),[plan,setPlan]=useState(null)
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[saved,setSaved]=useState(null)
@@ -122,7 +125,9 @@ function Picker({m,a,d,s,v}){
  const locked=!!(busy||saved||plan)
  const complete=!!reason.trim()&&choices.every(x=>!!x.optionId)
  function choose(id,value){
+  if(locked)return
   setPicks(old=>Object.assign(Object.create(null),old,{[id]:value}))
+  if(id===a.id&&value)browse(a.options.find(o=>o.id===value))
   setError('')
  }
  function cancel(){
@@ -140,6 +145,7 @@ function Picker({m,a,d,s,v}){
     if(!data.saved)throw Error('Save not confirmed. Reload to check the result.')
     const next=new URL(location.href)
     next.searchParams.delete('xp_design')
+    next.searchParams.delete('xp_option')
     history.replaceState(history.state,'',next)
     setSaved(data)
     setPlan(null)
@@ -157,40 +163,56 @@ function Picker({m,a,d,s,v}){
    setBusy(false)
   }
  }
- return <div className="design-picker">
-  <div className="dp-title"><h2>Design options</h2>
-   {a.explorationId&&<small>{a.explorationId}</small>}</div>
-  {!token?<p className="design-picker-readonly">Read-only. Save your selection in local Studio.</p>:
-   <p>Select one option per screen. Each selection includes all variants of that option.</p>}
-  <Options {...{screen:a,d,s,v,locked}} value={picks[a.id]} choose={token?choose:null}/>
-  {!token?null:
-   saved?<div role="status" className="dp-form">Selection saved. Studio will refresh the preview.
-    {saved.skipped?.length>0&&<p>Retained assets · {saved.skipped.join(', ')}</p>}
-   </div>:
-   <div className="dp-form">
-    <div className="dp-title">
-     <h3>Select the active design</h3>
-     {bundled.length>1&&<label>Scope
-      <select aria-label="Selection scope" data-selection-scope="" disabled={locked} value={scope}
-       onChange={e=>{setScope(e.target.value);setError('')}}>
-       <option value="screen">This screen</option>
-       <option value="exploration">{a.explorationId} · {bundled.length} screens remaining</option>
+ return <div className="design-picker ex-layout">
+  <ExplorationViewer {...{a,d,s,v,...viewer,picked:picks[a.id]}}/>
+  <div role="region" aria-label="Selection" className="ex-inspector">
+   <h2>Selection</h2>
+   <div className="ex-context">
+    <strong>{a.name||a.id}</strong>
+    <span>{[a.platformId&&named(m.targets,a.platformId),label({...v,device:d,state:s})].filter(Boolean).join(' · ')}</span>
+    {a.explorationId&&<small>{a.explorationId}</small>}
+   </div>
+   {!token?<ReadOnlyOption options={a.options} {...{active,browse}}/>:
+    <div className="ex-choice">
+     <label className="ex-field">Active option
+      <select data-choice-for={a.id} value={picks[a.id]||''} disabled={locked} onChange={e=>choose(a.id,e.target.value)}>
+       <option value="">Select an option</option>
+       {a.options.map(o=><option key={o.id} value={o.id}>{direction(o)}</option>)}
       </select>
-     </label>}
+     </label>
+     <button type="button" data-pick-option={active.id} aria-pressed={picks[a.id]===active.id}
+      disabled={locked} onClick={()=>choose(a.id,active.id)}>
+      {picks[a.id]===active.id?'Selected · '+active.id:'Select '+active.id}
+     </button>
+    </div>}
+   <OptionInfo {...{active,d,s,v,failed}}/>
+   <Thumbnails key={active.id} option={active} active={image}/>
+   {!token?<ReadOnlyNotice/>:saved?<div role="status" className="dp-form">Selection saved. Studio will refresh the preview.
+     {saved.skipped?.length>0&&<p>Retained assets · {saved.skipped.join(', ')}</p>}
+    </div>:<div className="dp-form">
+    <div className="ex-field">
+     {bundled.length>1?<label className="ex-field">Scope
+       <select aria-label="Selection scope" data-selection-scope="" disabled={locked} value={scope}
+        onChange={e=>{setScope(e.target.value);setError('')}}>
+        <option value="screen">This screen</option>
+        <option value="exploration">{a.explorationId} · {bundled.length} screens remaining</option>
+       </select>
+      </label>:<span>Scope · This screen</span>}
+     <small>Selection includes all variants of the chosen option.</small>
     </div>
-    {screens.map(x=><div key={x.id} className="dp-target">
+    {screens.filter(x=>x.id!==a.id).map(x=><div key={x.id} className="dp-target">
      <label>{screenName(m,x)}
       <select data-choice-for={x.id} value={picks[x.id]||''} disabled={locked}
        onChange={e=>choose(x.id,e.target.value)}>
        <option value="">Select an option</option>{x.options.map(o=><option value={o.id} key={o.id}>{direction(o)}</option>)}
       </select>
      </label>
-     {x.id!==a.id&&<details><summary>Compare options for {x.name}</summary>
+     <details><summary>Compare options for {x.name}</summary>
       <Options screen={x} d={d} s={s} v={v} choose={choose} value={picks[x.id]} locked={locked}/>
-     </details>}
+     </details>
     </div>)}
     <label className="dp-reason">Selection rationale
-     <textarea data-selection-reason="" rows={2} required maxLength={500} disabled={locked}
+     <textarea data-selection-reason="" rows={3} required maxLength={500} disabled={locked}
       value={reason} onChange={e=>{setReason(e.target.value);setError('')}}
       placeholder="How does this design meet user needs?"/>
     </label>
@@ -199,8 +221,13 @@ function Picker({m,a,d,s,v}){
      <button ref={trigger} type="button" data-selection-preview="" className="primary" disabled={busy||!complete}
       onClick={()=>submit()}>{busy?'Checking…':'Preview changes'}</button>
     </div>}
-    {plan&&<Preview data={plan} reason={reason.trim()} onCancel={cancel} onConfirm={()=>submit(true)} busy={busy}/>}
    </div>}
+  </div>
+  {plan&&<Preview data={plan} reason={reason.trim()} onCancel={cancel} onConfirm={()=>submit(true)} busy={busy}/>}
+  <details className="ex-all">
+   <summary>All design options ({a.options.length})</summary>
+   <Options {...{screen:a,d,s,v,locked}} value={picks[a.id]} choose={token?choose:null}/>
+  </details>
  </div>
 }
 

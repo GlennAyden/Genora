@@ -4,6 +4,7 @@ import {mkdtempSync,writeFileSync,mkdirSync,rmSync,readFileSync} from 'node:fs'
 import {join,dirname} from 'node:path'
 import {tmpdir} from 'node:os'
 import {project} from './project.mjs'
+import {bytes} from './goal-fixture.mjs'
 import {inventory} from './inventory.mjs'
 import {discover} from './document-sources.mjs'
 
@@ -133,4 +134,40 @@ test('recognizes the complete 12-file profile at the project root',t=>{
  assert.deepEqual(discover(root).warnings,[])
  assert.equal(inspect().docs.length,12)
  assert.equal(discover(root).standalone,false)
+})
+
+test('35-24 legacy JSON and both canvas fences preserve stable IDs, links, assets and task order',t=>{
+ const screens=[{id:'signin',name:'Masuk',route:'/enter',actions:[],views:[
+  {id:'phone',device:'Mobile',state:'Default',design:'assets/first.png'}],options:[{id:'A',image:'alternatives/A/a.png'}]}]
+ const tasks=[{id:'T01',name:'First',status:'To do'},{id:'T02',name:'Second',status:'To do',depends:['T01']}]
+ for(const mode of ['studio.json','genora','gramework']){
+  const {root,write,inspect}=fixture(t)
+  write('INDEX.md')
+  if(mode==='studio.json')write(mode,JSON.stringify({screens,tasks}))
+  else{
+   write('experience.md','~~~'+mode+'-canvas\n'+JSON.stringify(screens)+'\n~~~')
+   write('delivery.md','~~~'+mode+'-data\n'+JSON.stringify({tasks})+'\n~~~')
+  }
+  const snapshot=bytes(root)
+  const first=inspect(),second=inspect()
+  assert.equal(first.revision,second.revision)
+  const model=project(root).model
+  assert.deepEqual(model.screens,screens)
+  assert.deepEqual(model.tasks,tasks)
+  assert.deepEqual(bytes(root),snapshot)
+  const assetPaths=['assets/first.png','alternatives/A/a.png']
+  for(const path of assetPaths){
+   assert.ok(first.warnings.some(x=>x.includes('aset tidak ditemukan')&&x.endsWith(path)))
+   write(path,Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64'))
+  }
+  const withAssets=bytes(root),present=inspect()
+  assert.deepEqual(bytes(root),withAssets)
+  assert.ok(!present.warnings.some(x=>x.includes('aset tidak ditemukan')))
+  assert.ok(present.links.some(x=>x.from==='T02'&&x.field==='depends'&&x.to==='T01'))
+  for(const path of assetPaths){
+   const asset=present.assets.find(x=>x.path===path)
+   assert.ok(asset.hash)
+   assert.ok(present.links.some(x=>x.from==='signin'&&x.to===asset.id))
+  }
+ }
 })

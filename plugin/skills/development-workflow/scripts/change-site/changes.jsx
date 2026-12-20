@@ -1,5 +1,7 @@
 import {RouteNotice} from './studio-ui.jsx'
 import {TaskSteps} from './task-steps.jsx'
+import {TaskLinks} from './task-trace.jsx'
+import {milestoneURL} from './task-trace.mjs'
 import {testLink,recordURL,focusTestRecord,focusTestSection,restoreTestOrigin} from './record-links.mjs'
 import React,{useLayoutEffect,useState} from 'react'
 import {Block} from './product-block.jsx'
@@ -56,12 +58,13 @@ function Overview({m,g,url}){
   <Sources g={g}/>
  </>
 }
-function Implementation({g}){
+function Implementation({m,g}){
  return <>{!!g.work.length&&<Progress g={g}/>}
  {g.work.map(t=><div className="ch-group" key={t.id}>
-  <small><a href={recordURL('tasks',t.id)}>{t.id} →</a> · {statusLabel(t.status)}</small><h3>{t.name}</h3>
+  <small><a href={recordURL('tasks',t.id)}>{t.id} →</a> · {statusLabel(t.status)}{t.milestone&&<> · <a href={milestoneURL(t)}>Roadmap · {t.milestone}</a></>}</small><h3>{t.name}</h3>
   {t.depends?.length>0&&<p>Prerequisites · {t.depends.map(id=><a key={id} href={recordURL('tasks',id)}>{id} ↗ </a>)}</p>}
   <TaskSteps task={t}/>
+  <TaskLinks m={m} task={t}/>
  </div>)}</>
 }
 function Timeline({m,g}){

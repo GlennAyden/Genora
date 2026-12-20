@@ -1,8 +1,47 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {stashJourney,readJourney} from './prototype-return.mjs'
+import {previewSources,previewStates,optionPreview,viewedOption} from './experience-preview.mjs'
+import {screenURL} from './record-links.mjs'
 import {zoomImage,prototypeFrame,guidance,designSearch,designPairs,designTab,reviewFrames,journeyStop,sharedFrames} from './experience-preview.mjs'
 
+test('Exploration only restores a viewed option on the matching screen, never a decision',()=>{
+ const options=[{id:'A',image:'single'},{id:'B',image:'alt'},{id:'C'}]
+ const screen={id:'home',options}
+ const url=new URL('http://localhost/studio.html?view=Design&screen=home&xp_design=Exploration&xp_option=B')
+ assert.equal(viewedOption(screen,url.searchParams),options[1])
+ assert.equal(viewedOption({...screen,id:'another'},url.searchParams),options[0])
+ assert.equal(screenURL(url,{id:'home',device:'Mobile'}).searchParams.get('xp_option'),'B')
+ assert.equal(screenURL(url,{id:'another'}).searchParams.has('xp_option'),false)
+ assert.equal(viewedOption(screen,new URLSearchParams('screen=home&xp_option=unknown')),options[0])
+ assert.equal(screen.approval,undefined)
+})
+test('Exploration distinguishes a general image from the exact matching variant',()=>{
+ const dark={device:'Mobile',state:'Default',theme:'dark',orientation:'portrait',design:'dark'}
+ const light={...dark,theme:'light',design:'light'}
+ const option={image:'generic',views:[light,dark]}
+ assert.equal(optionPreview(option,'Mobile','Default',dark).image,'dark')
+ assert.equal(optionPreview(option,'Mobile','Default',light).image,'light')
+ assert.equal(optionPreview(option,'Tablet','Default',light).image,undefined)
+ assert.equal(optionPreview(option,'Mobile','Denied',light).image,undefined)
+ assert.equal(optionPreview({image:'generic'},'Mobile','Denied',light).image,'generic')
+})
+test('Preview groups states per device, including action-only states, without losing theme variants',()=>{
+ const dark={device:'Tablet',theme:'dark',state:'Ready',id:'D',design:'d'}
+ const light={...dark,id:'L',theme:'light',design:'l'}
+ const error={...dark,id:'E',state:'Error',actual:'e'}
+ const screen={views:[light,dark,error,{...dark,device:'TV',id:'TV',state:'Remote'}],
+  actions:[{state:'Denied'},{device:'TV',state:'Playing'}]}
+ const rows=previewStates(screen,'Tablet','Error',error)
+ assert.deepEqual(rows.map(row=>row.state),['Ready','Error','Denied'])
+ assert.equal(rows[0].view,dark)
+ assert.deepEqual(rows[0].variants,[light,dark])
+ assert.deepEqual(rows[2].view,{device:'Tablet',state:'Denied'})
+ assert.deepEqual(previewStates({},'Web','Default',{})[0].variants,[])
+ assert.deepEqual(previewSources({actual:'a',before:'b',design:'d',prototypeImage:'p',diff:'x'}),['design','prototypeImage','actual','before'])
+ assert.deepEqual(previewSources({before:'b'}),['before'])
+ assert.equal(designPairs({before:'b',actual:'a'}).length,0)
+})
 test('design preview uses only available sources and supporting diff images',()=>{
  const images={design:'d',prototypeImage:'p',actual:'a',diff:'diff',prototypeDiff:'pd'}
  assert.deepEqual(reviewFrames({}),{frames:[],diffs:[]})

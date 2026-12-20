@@ -7,6 +7,8 @@ import {recordURL,relationship,testLink} from './record-links.mjs'
 import {Board,TaskList,Timeline,TaskPanel} from './task-views.jsx'
 import {roadmap,deliveryURL,deliveryIndex,taskLink,taskStatus,impact,releaseFromTasks,sortFields} from './delivery-model.mjs'
 import {Evidence} from './project-panels.jsx'
+import {TaskLinks} from './task-trace.jsx'
+import {taskTrace} from './task-trace.mjs'
 
 export function useRecordFocus(selected){
  const ref=useRef(null)
@@ -34,7 +36,9 @@ function Related({t,ctx}){
  const {affected,cycle}=impact(index,t.id,via)
  const scopes=[...index.owners.get(t.id)||[]].map(id=>m.content?.passports?.[id]?.scope).filter(Boolean)
  const fromFeatures=key=>[...new Set(scopes.flatMap(s=>s[key]||[]))]
- const code=fromFeatures('code'),cases=fromFeatures('cases')
+ const direct=taskTrace(m).byTask.get(t.id)||[]
+ const linkedCases=new Set(direct.filter(row=>row.type==='cases').map(row=>row.id))
+ const code=fromFeatures('code'),cases=fromFeatures('cases').filter(id=>!linkedCases.has(id))
  return <div className="dl-related">
   <div><h3>Dependency impact</h3>
   {cycle&&<p role="status">Circular dependency. Review the prerequisites.</p>}
@@ -43,10 +47,11 @@ function Related({t,ctx}){
   {!!(index.changes.get(t.id)?.size||index.packages.get(t.id)?.size)&&<h3>Related work</h3>}
   {[...index.changes.get(t.id)||[]].map(c=><a key={c.id} href={recordURL('changes',c.id)}>{c.id} · {c.title}</a>)}
   {[...index.packages.get(t.id)||[]].map(r=><a key={r.id} href={ctx.release(r.id)}>{r.id} · {r.name}</a>)}
-  </div><div><h3>Code and tests</h3><small>Linked through features</small>
+  </div><div><h3>Code and tests</h3>
+  {(!!code.length||!!cases.length)&&<small>Linked through features</small>}
   {code.map(path=><code key={path}>{path}</code>)}
   {cases.map(id=><a key={id} href={testLink('case',id)}>{id} · Test case →</a>)}
-  {!code.length&&!cases.length&&<small>No mapped code or test cases.</small>}
+  {!code.length&&!cases.length&&!linkedCases.size&&<small>No mapped code or test cases.</small>}
   </div>{m.content?.registry?.entries?.some(x=>x.id===t.id)&&<a href={relationship(t.id)}>View relationships →</a>}
  </div>
 }
@@ -124,7 +129,7 @@ export function Tasks({m}){
   const label=compact=>[id,!compact&&item.name,taskStatus(item),context].filter(Boolean).join(' · ')
   return <a key={id} href={href(id)} title={label(false)}>{label(short)} →</a>
  }
- const ctx={m,index,selected,inspect,link:id=>link(id),shortLink:id=>link(id,true),href,results,release}
+ const ctx={m,index,selected,inspect,link:id=>link(id),shortLink:id=>link(id,true),href,results,release,filter}
  const banner=<RouteScope filter={filter} view="Tasks"/>
  if(filter?.missing)return banner
  const current=visible.has(selected)&&index.tasks.get(selected)
@@ -156,6 +161,7 @@ export function Tasks({m}){
   {!!count&&(mode==='board'?<Board ctx={ctx}/>:mode==='list'?<TaskList ctx={ctx} sort={sort} change={sort=>patch({sort})}/>:<Timeline tasks={tasks} ctx={ctx}/>)}
   <div className="dl-actions"><a href="?view=Delivery">← Delivery</a><a href="?view=Technical&point=33">Technical release checks →</a></div>
   {current&&<TaskPanel t={current} ctx={ctx} close={close}>
+   <TaskLinks m={m} task={current}/>
    <Related t={current} ctx={ctx}/>
    {!!current.evidenceIds?.length&&<><h3>Evidence</h3><Proof m={m} index={index} item={current}/></>}
   </TaskPanel>}

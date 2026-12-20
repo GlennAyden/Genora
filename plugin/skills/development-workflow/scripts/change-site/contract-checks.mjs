@@ -1,3 +1,6 @@
+import {contractGroups} from './contract-groups.mjs'
+import {codeIndex} from './code-index.mjs'
+import {attachCode} from './code-view.mjs'
 import {dirname} from 'node:path'
 import {sourceAllowed} from './source-policy.mjs'
 import {syntaxAnalysis} from './syntax-analysis.mjs'
@@ -26,7 +29,7 @@ export function contracts({model,scan,owner=()=>'.',context,observe,extraSteps,s
   if(!seen.has(key)){seen.add(key);findings.push(row)}
  }
  let observations={requests:[],handlers:[],environment:[],limits:[]}
- if(context)try{observations=contractObservations(context,scan)}
+ if(context)try{observations=context.observations??contractObservations(context,scan)}
  catch{limit('The HTTP and environment extractor could not inspect this source set.')}
  for(const message of [...observations.limits,...scan.syntax?.limits||[],...scan.database?.limits||[],...scan.backend?.limits||[]])limit(message)
  observe?.(observations)
@@ -48,12 +51,12 @@ export function contracts({model,scan,owner=()=>'.',context,observe,extraSteps,s
  const status=conflicts?'conflict':findings.length?'review':!measured?'unknown':limits.size?'partial':'observed'
  return {status,scope,confidence:'Static declarations and source observations only. Deployment, authorization, applied migrations and runtime behavior require separate verification.',
   counts:{conflicts,review:findings.length-conflicts,omitted,requests:observations.requests.length,handlers:observations.handlers.length,linkedOperations,successShapes,candidateShapes},
-  findings,http,storage,...policy,limits:[...limits]}
+  groups:contractGroups(findings,[...limits]),findings,http,storage,...policy,...observations.patterns?.length?{requestPatterns:observations.patterns}:{},limits:[...limits]}
 }
 
 // A Studio build and project check may read only the mapped code. An explicit
 // scan can supply a larger inventory, including route and query discovery.
-export function mappedAnalysis(model,inv){
+export function mappedAnalysis(model,inv,withCode=false){
  if(!model.schemaVersion||!inv.root)return
  const root=dirname(inv.root)
  const paths=inv.entries.filter(x=>x.type==='code'&&sourceAllowed(x.source,'checkpoint')).map(x=>x.source)
@@ -66,8 +69,8 @@ export function mappedAnalysis(model,inv){
   return product==='.'&&pin?pin[1]:product
  }
  const resolver=createResolver(root,paths,{...scope,owner})
- const flow=flowInspection()
- const syntax=syntaxAnalysis(root,paths,{resolver,inspect:flow.inspect})
+ const flow=flowInspection({},model)
+ const syntax=syntaxAnalysis(root,paths,{resolver,owner,boundaries:scope.report.boundaries,inspect:flow.inspect})
  const scan={syntax,mappedArchitecture:inv.architecture,database:discoverDatabase(root,paths,scope.owner),backend:{operations:[],limits:[]}}
  const result=contracts({model,scan,owner:scope.owner,context:flow.context,observe:flow.observe,scope:'mapped sources only'})
  // Additional static paths are display evidence only. The existing
@@ -78,5 +81,13 @@ export function mappedAnalysis(model,inv){
   scan.backend=backendPaths(scan,flow.extraSteps)
  }
  scan.contracts=result
- return {contracts:result,syntax,flow:flow.project({model,scan,owner:scope.owner})}
+ scan.flow=flow.project({model,scan,owner:scope.owner})
+ const structure=flow.structure
+ scan.structure=structure.summary
+ if(withCode&&syntax.symbols.length){
+  scan.features=model.features
+  scan.projectId=model.id
+  scan.flow=attachCode(scan.flow,codeIndex(scan,structure,model,root,inv.revision))
+ }
+ return {contracts:result,syntax,flow:scan.flow}
 }

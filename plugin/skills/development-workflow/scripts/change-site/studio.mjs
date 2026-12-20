@@ -5,8 +5,10 @@ import {documentIndex} from './document-index.mjs'
 import {readFileSync,writeFileSync,realpathSync,existsSync} from 'node:fs'
 import {join,relative,dirname,isAbsolute,resolve,basename} from 'node:path'
 import {build} from 'esbuild'
+import {phaseReviews} from './phase-review.mjs'
 import {workflowCompliance} from './workflow-compliance.mjs'
 import {assessDocuments} from './project-quality.mjs'
+import {attachGroupLinks} from './passport.mjs'
 import {sourceFlow} from './source-flow.mjs'
 import {recordedImportGate} from './import-readiness.mjs'
 import {releaseSummary} from './overview-readiness.mjs'
@@ -85,9 +87,14 @@ export async function studio(file,out,docs,dir,review,usage,m,source,context){
  m.content.screenEvidence=screenEvidence(m)
  projectDocuments(m,docs,source,context)
  if(m.content.importChecks&&context?.inv&&Array.isArray(review?.groups)){
-  const {quality,observed,contracts,syntax,impact,flow}=assessDocuments(m,context.inv,{delta:context.inv.delta,changes:m.content.changes})
+  const {quality,observed,contracts,syntax,impact,flow}=assessDocuments(m,context.inv,{withCode:true,delta:context.inv.delta,changes:m.content.changes})
   if(contracts)m.content.contracts=contracts
-  if(flow?.nodes.length)m.content.flow=flow
+  if(flow?.nodes.length||flow?.code?.rows.length)m.content.flow=flow
+  attachGroupLinks(m,flow)
+  if(flow?.code)m.content.codeSummary={nodes:flow.code.rows.length,relations:flow.code.total,revision:flow.code.revision,
+   anchors:flow.nodes.filter(n=>['screen','api'].includes(n.kind)).map(n=>n.id),limits:flow.code.limits.length,note:flow.code.limits[0]}
+  const reviews=phaseReviews(m,context.inv,{quality,contracts})
+  if(reviews.length)m.content.phaseReviews=reviews
   m.content.workflow=workflowCompliance(m,context.inv,{quality,impact,contracts})
   if(impact&&impact!==m.content.testing?.impact)m.content.reviewedImpact=impact
   if(syntax)m.content.syntaxCoverage=syntax.coverage
@@ -113,6 +120,9 @@ export async function studio(file,out,docs,dir,review,usage,m,source,context){
   writeFileSync(join(out,path),payload)
   return path
  })
- writeFileSync(join(out,'studio.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Genora · Studio</title><link rel="stylesheet" href="assets/studio.css"><link rel="stylesheet" href="assets/theme.css"><script src="assets/theme.js"></script><div id="root"></div><script id="data" type="application/json">${JSON.stringify(initial).replaceAll('<','\\u003c')}</script><script type="module" src="assets/studio.js"></script></html>`)
+ // Keep the Studio mark available while the local preview is disconnected.
+ const {imgImage}=JSON.parse(readFileSync(new URL('./workspace-icons.json',import.meta.url),'utf8'))
+ if(!/^data:image\/svg\+xml;base64,[a-zA-Z0-9+/]+=*$/.test(imgImage))throw Error('Invalid Studio icon')
+ writeFileSync(join(out,'studio.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Genora · Studio</title><link rel="icon" type="image/svg+xml" href="${imgImage}"><link rel="stylesheet" href="assets/studio.css"><link rel="stylesheet" href="assets/theme.css"><script src="assets/theme.js"></script><div id="root"></div><script id="data" type="application/json">${JSON.stringify(initial).replaceAll('<','\\u003c')}</script><script type="module" src="assets/studio.js"></script></html>`)
  return result?.metafile
 }

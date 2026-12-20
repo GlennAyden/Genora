@@ -7,7 +7,8 @@ import assert from 'node:assert/strict'
 
 export const runCLI=(...args)=>execFileSync(process.execPath,['open.mjs',...args],{cwd:import.meta.dirname,windowsHide:true,encoding:'utf8',timeout:110000,maxBuffer:24*1024*1024}).trim()
 export async function visitStudio(room,visit,{readOnly=true}={}){
- const browser=await chromium.launch({channel:process.env.GENORA_BROWSER||'chrome',headless:true})
+ const executablePath=process.env.GENORA_TEST_CHROMIUM
+ const browser=await chromium.launch(executablePath?{executablePath,headless:true}:{channel:process.env.GENORA_BROWSER||'chrome',headless:true})
  const errors=[]
  const child=spawn(process.execPath,['open.mjs',room,...(readOnly?['--read-only']:[]),'--port','0'],{cwd:import.meta.dirname,stdio:['ignore','pipe','inherit'],windowsHide:true})
  const timer=setTimeout(()=>child.kill(),150000)

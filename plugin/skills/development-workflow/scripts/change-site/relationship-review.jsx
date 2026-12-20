@@ -16,7 +16,7 @@ function projectRows(input,m){
  for(const r of scan.relationships){
   const label=r.id||r.path
   evidence.set(label,r.reason||r.basis)
-  for(const p of r.proposals||[])evidence.set(label+'#'+p.featureId,[p.relevance,p.basis,p.code,p.path||p.source||p.target,p.symbol,p.action,
+  for(const p of r.proposals||[])evidence.set(label+'#'+p.featureId,[p.journey?.reason,p.journey?.alternative,p.relevance,p.basis,p.code,p.path||p.source||p.target,p.symbol,p.action,
    p.line?(p.assertionLine?'Test L':'L')+p.line:'',p.callLine?'Call L'+p.callLine:'',
    p.assertionLine?'Assertion L'+p.assertionLine:'',p.field,p.related?.length?'+'+p.related.length+' matching assertions':''].filter(Boolean).join(' · '))
  }

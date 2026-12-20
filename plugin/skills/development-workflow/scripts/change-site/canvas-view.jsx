@@ -13,11 +13,11 @@ export function Gallery({items}){
 }
 
 export function Designs({m,a,d,s,v,onVariant}){
+ const decision=a.decision&&<p><b>{a.approval?.optionId&&typeof a.decision==='string'&&a.decision.split(' · ')[0]==='Dipilih '+a.approval.optionId?a.decision.replace(/^Dipilih /,'Selected '):a.decision}</b> {a.approval?.reason}</p>
  return <>
-  <DesignReview {...{m,a,v,d,s,onVariant}}>
+  <DesignReview {...{m,a,v,d,s,onVariant,decision}}>
    {!!a.options?.length&&<DesignPicker m={m} a={a} d={d} s={s} v={v}/>}
   </DesignReview>
-  {a.decision&&<p><b>{a.approval?.optionId&&typeof a.decision==='string'&&a.decision.split(' · ')[0]==='Dipilih '+a.approval.optionId?a.decision.replace(/^Dipilih /,'Selected '):a.decision}</b> {a.approval?.reason}</p>}
   {a.approval&&<details className="spec"><summary>Implementation handoff</summary><div className="practice">
    <p>{[a.id,a.route,a.platformId,...a.featureIds||[],...a.componentIds||[]].filter(Boolean).join(' · ')}</p>
    <code>node open.mjs context studio "&lt;project&gt;/.room" handoff --screen {a.id}</code>

@@ -28,6 +28,8 @@ test('edge review keeps explicit owners and cases, handles partial decisions and
  assert.deepEqual(s.relationships[0].candidateIds,['B','C'])
  const decisions=[decide(items[0]),decide(items[1],'rejected'),decide(items[2])]
  const result=reviewRelationships(s,decisions)
+ assert.equal(result.relationshipReview.items[0].origin,'decision')
+ assert.equal(result.relationshipReview.items[0].fingerprint,items[0].fingerprint)
  assert.deepEqual(result,reviewRelationships(scan(),decisions))
  const [operation,file,recorded,screen]=result.relationships
  assert.deepEqual(operation.featureIds,['A'])
@@ -95,4 +97,18 @@ test('relationship decision files are bounded, strict, read-only and safe to val
  writeFileSync(path,valid)
  linkSync(path,join(root,'second.json'))
  assert.throws(()=>readDecisions(path),/without links/)
+})
+
+test('anonymous scopes also protect legacy tests and proposals removed during re-review stay dormant',()=>{
+ const input=()=>({...scan(),projectId:undefined})
+ const a=reviewRelationships(input(),[],undefined,'one')
+ const d=a.relationshipReview.items.map(i=>decide(i))
+ const b=reviewRelationships(input(),d,undefined,'two')
+ assert.ok(b.relationshipReview.items.every(i=>i.status==='stale'))
+ reviewRelationships(a,d)
+ assert.equal(a.relationshipReview.counts.accepted,4)
+ a.relationships[0].proposals=[]
+ reviewRelationships(a,d)
+ assert.equal(a.relationshipReview.counts.accepted,2)
+ assert.equal(a.relationshipReview.unmatched.length,2)
 })

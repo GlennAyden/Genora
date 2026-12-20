@@ -1,5 +1,7 @@
+import {taskLabels} from './task-state.mjs'
 // Stored review states and test results retain their existing wire values.
 const labels={
+ ...taskLabels,
  "Belum diperiksa": "Not checked",
  "Sedang ditinjau": "In review",
  "Lulus": "Passed",
@@ -11,7 +13,6 @@ const labels={
  "Belum diketahui": "Unknown",
  "Belum dijalankan": "Not run",
  "Gagal": "Failed",
- "Terhambat": "Blocked",
  "Perlu diuji ulang": "Retest required",
  "Sebagian": "Partial",
  "Terverifikasi": "Verified",
@@ -23,9 +24,6 @@ const labels={
  "Belum ada": "None yet",
  "Perlu ditinjau": "Needs review",
  "Belum dimulai": "Not started",
- "Selesai": "Done",
- "Sedang dikerjakan": "In progress",
- "Direncanakan": "Planned",
  "Belum diuji": "Not tested",
  "Perlu verifikasi": "Needs verification"
 }

@@ -1,4 +1,5 @@
-import {openSync,closeSync,fstatSync,lstatSync,readFileSync,constants} from 'node:fs'
+import {sameIdentity,pathInfo,handleInfo} from './file-identity.mjs'
+import {openSync,closeSync,readFileSync,constants} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {strictJSON} from './strict-json.mjs'
 import {sourceAllowed} from './source-policy.mjs'
@@ -11,11 +12,11 @@ export function readScopeManifest(path){
  const fail=()=>{throw Error('Use a local scope manifest with version 1, kind "snapshot" and excluded project-relative file paths (max 512 KiB).')}
  let fd
  try{
-  const before=lstatSync(path)
+  const before=pathInfo(path)
   if(!before.isFile()||before.nlink!==1||before.size>524288)fail()
   fd=openSync(path,constants.O_RDONLY|(constants.O_NOFOLLOW||0))
-  const check=fstatSync(fd)
-  if(!check.isFile()||check.nlink!==1||check.ino!==before.ino||check.dev!==before.dev||check.size!==before.size)fail()
+  const check=handleInfo(fd)
+  if(!check.isFile()||check.nlink!==1||!sameIdentity(check,before)||check.size!==before.size)fail()
   const body=readFileSync(fd,'utf8')
   const data=strictJSON(body.replace(/^\uFEFF/,''))
   if(data?.version!==1||data.kind!=='snapshot'||!Array.isArray(data.excluded)||data.excluded.length>5000||

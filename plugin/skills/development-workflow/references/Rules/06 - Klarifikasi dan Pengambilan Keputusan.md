@@ -6,6 +6,8 @@ dibuat: 2026-09-17
 
 # Klarifikasi dan pengambilan keputusan
 
+Gunakan [pemeriksaan kebutuhan](../Goal-Driven.md#feature-completeness-review) untuk inisiasi dan perubahan fitur.
+
 ## Aturan utama
 
 Pada setiap tugas, perubahan fitur, atau permintaan lain, periksa terlebih dahulu apakah tujuan, cakupan, hasil yang diharapkan, dan batasan sudah cukup jelas. Jika ada ketidakjelasan yang dapat mengubah hasil atau menimbulkan risiko berarti, wajib meminta klarifikasi sebelum mengerjakan bagian yang bergantung pada jawaban tersebut.
@@ -17,6 +19,17 @@ Jika diperlukan keputusan pengguna, jelaskan keputusan yang perlu diambil, alasa
 AI mengambil keputusan rutin, minor, reversibel dan detail implementasi/tampilan sesuai konteks serta otorisasi pengguna. Catat asumsi yang relevan pada sumber pekerjaan; jangan mengubah detail kecil menjadi pertanyaan persetujuan. Hanya ajukan keputusan material yang belum diputuskan kepada pemilik/pengambil keputusan proyek (Project Master bila istilah itu digunakan). Dampak pada tujuan, scope, akses, biaya, risiko atau perilaku/pengalaman utama menjadi dasar materialitas, bukan banyaknya opsi teknis.
 
 Ikuti preferensi jumlah pertanyaan pengguna. Jika diminta satu per satu, ajukan satu keputusan lalu tunggu jawabannya; pengelompokan hanya bila sesuai preferensi. Keputusan yang sudah ada tidak ditanyakan ulang kecuali bukti/kondisi berubah secara material, dengan alasan yang dijelaskan.
+
+## Bila aturan tampak bertentangan
+
+Periksa [asal dan kewenangan](../Context.md#batas-kepercayaan), lingkup pekerjaan, versi yang berlaku serta tindakan yang diminta. Bandingkan akibatnya pada objek yang sama. Urutan tanggal saja tidak cukup untuk membatalkan keputusan yang masih berlaku.
+
+| Situasi | Tindakan |
+|---|---|
+| Pengingat dan pedoman meminta hasil yang sama | Gunakan pedoman pemilik. Cukup satu pemeriksaan dan satu bukti. Gunakan izin yang masih berlaku untuk tindakan, objek dan cakupan yang sama tanpa meminta ulang. |
+| Contoh lama berbeda dari standar aktif | Pertahankan format sumber lama saat membacanya. Untuk pekerjaan baru, gunakan aturan aktif yang berlaku pada proyek itu. |
+| Satu keputusan secara eksplisit menggantikan yang lama | Tautkan keduanya. Catat bagian yang berubah dan pertahankan keputusan lain yang masih berlaku. |
+| Dua ketentuan yang sama-sama berlaku menghasilkan tindakan yang tidak dapat dijalankan bersama | Jelaskan sumber dan akibat bagi pengguna. Jika material, minta keputusan hanya untuk bagian yang bergantung padanya. Lanjutkan pekerjaan yang tetap jelas. |
 
 ## Sebelum bertanya
 
@@ -37,26 +50,23 @@ Jangan bertanya hanya karena ada detail kecil yang belum disebutkan. Jika kontek
 
 ## Cara menyampaikan pertanyaan keputusan
 
-- Jelaskan konteks dan alasan keputusan diperlukan secara singkat.
-- Berikan dua atau tiga opsi yang nyata dan layak bila tersedia. Jangan menciptakan pilihan semu jika yang dibutuhkan adalah informasi faktual.
-- Jelaskan kelebihan, kekurangan, serta dampak penting setiap opsi dengan bahasa sederhana.
-- Nyatakan rekomendasi dan alasannya; rekomendasi tidak berarti pengguna sudah menyetujui.
-- Ajukan pertanyaan pilihan yang spesifik. Kelompokkan pertanyaan yang berkaitan hanya jika sesuai preferensi pengguna; jika pengguna meminta satu per satu, ikuti.
+1. Jelaskan keputusan yang diperlukan dan hubungannya dengan tujuan pengguna.
+2. Bila tersedia, tawarkan dua atau tiga pilihan yang benar-benar layak. Bandingkan dengan kriteria yang sama, termasuk manfaat, risiko bagi pihak terdampak dan pekerjaan ulang bila keputusan berubah.
+3. Rekomendasikan pilihan berdasarkan kebutuhan pengguna. Sebutkan asumsi penting dan tunggu keputusan bila diperlukan.
+4. Ajukan satu pertanyaan yang spesifik sesuai preferensi pengguna.
 
 ### Format yang dapat digunakan
 
-**Keputusan:** [apa yang perlu dipilih]
+**Keputusan** — [apa yang perlu dipilih dan dampaknya]
 
-**Mengapa diperlukan:** [dampak pilihan terhadap hasil pekerjaan]
-
-| Opsi | Kelebihan | Kekurangan / konsekuensi |
+| Opsi | Kelebihan | Kekurangan dan konsekuensi |
 |---|---|---|
 | A — [pilihan] | [kelebihan] | [kekurangan] |
 | B — [pilihan] | [kelebihan] | [kekurangan] |
 
-**Rekomendasi:** [opsi dan alasan berdasarkan kebutuhan pengguna]
+**Rekomendasi** — [opsi, alasan dan asumsi]
 
-**Pertanyaan:** [pilihan yang diminta dari pengguna]
+**Pertanyaan** — [pilihan yang diminta dari pengguna]
 
 Untuk klarifikasi faktual, cukup pertanyaan langsung seperti proyek atau halaman mana yang dimaksud; tabel opsi tidak wajib.
 

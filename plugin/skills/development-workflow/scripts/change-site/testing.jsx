@@ -1,3 +1,4 @@
+import {CodeLink} from './code-link.jsx'
 import {statusLabel,diagnostic} from './ui-labels.mjs'
 import React from 'react'
 import {statusKey} from './review-filters.mjs'
@@ -47,6 +48,7 @@ function Impact({m,impact:current,cases,info,onPick,g,filter,changes=[],rows=[]}
   <div className="tc-line"><h3>Impact and retesting</h3>{!filter&&!g&&!scope&&<small>Entire project</small>}
    {ids.length>1&&ids.length!==subset.size&&<button type="button" onClick={()=>onPick(ids,'Affected cases')}>View {ids.length} affected cases →</button>}
   </div>
+  {!g&&<CodeLink m={m} area="Testing" feature={filter?.id}/>}
   {!g&&!filter&&options.length>0&&<label className="tc-line tc-scope">Retest scope
    <select aria-label="Impact scope" value={selected} onChange={e=>{setMode('');setSelected(e.target.value)}}>
     <option value="">Changes since the last index and pending results</option>
@@ -71,6 +73,7 @@ function Impact({m,impact:current,cases,info,onPick,g,filter,changes=[],rows=[]}
     <div><small>{[item.priority&&'#'+item.priority,caseId,test&&kindName(test.kind),(item.regression||info[caseId]?.regression)&&'Regression'].filter(Boolean).join(' · ')}</small>
      <strong>{test?.name||caseId}</strong>
      <p>{diagnostic(reason)}</p>
+     {item.orderReason&&<small>Order basis · {item.orderReason}{item.findingIds?.length?' · '+item.findingIds.join(', '):''}</small>}
      {test?.testCommand&&<code>{test.testCommand}</code>}
      <TargetEvidence row={item}/>
     </div>

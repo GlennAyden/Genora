@@ -74,26 +74,7 @@
 @media(max-width:410px){.dr-tabs svg{display:none}}
 
 
-@media(min-width:1120px){
- .design-review[data-portrait=true]{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,31%);column-gap:24px;grid-template-rows:auto auto auto auto auto 1fr auto;align-items:start}
- .design-review[data-portrait=true]>:is(.dr-top,.dr-tabs,.dr-foot){grid-column:1/-1}
- .design-review[data-portrait=true]>:is(.dr-status,.dr-result,.dr-shared,.dr-variants){grid-column:2}
- .design-review[data-portrait=true] #panel-Preview{grid-column:1;grid-row:3/7;min-width:0}
- .design-review[data-portrait=true] .dr-status{display:grid;gap:7px;border-bottom:1px solid var(--line);padding:6px 0 12px;margin-bottom:10px}
- .design-review[data-portrait=true] .dr-status span{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
- .design-review[data-portrait=true] .dr-variants{display:grid;max-height:340px;gap:7px;margin-top:6px}
- .design-review[data-portrait=true] .dr-variants>div{justify-content:space-between}
- .design-review[data-portrait=true] .dr-variants button{flex:1;max-width:none}
- .design-review[data-portrait=true] .dr-frames[data-count="1"] .dv-canvas{height:clamp(420px,calc(100dvh - 360px),960px)}
- .design-review[data-portrait=true] .dr-shared{display:block}
- .design-review[data-portrait=true] .dr-shared button{padding:0;text-align:left}
-}
-
 @media(max-width:760px){
- .design-review[data-portrait=true]{display:flex;flex-direction:column}
- .design-review[data-portrait=true] .dr-shared{order:1;margin-top:10px}
- .design-review[data-portrait=true] .dr-variants,.design-review[data-portrait=true] .dr-foot{order:2}
- .design-review[data-portrait=true] .dr-top>div{max-width:100%}
  .workspace .tools.xp-tools:has(.dr-chooser) h2{display:none}
  .workspace .tools.xp-tools:has(.dr-chooser) .dr-chooser{grid-column:1;grid-row:1}
  .workspace .tools.xp-tools:has(.dr-chooser) .xp-filters{grid-column:2;grid-row:1}
@@ -111,7 +92,6 @@
  .dr-wide-label{display:none}
  .dr-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;margin-top:10px}
  .dr-pager button{min-width:44px;min-height:40px}
- .design-review[data-portrait=true] .dr-pager{order:2}
  .design-review .dr-variants{scroll-snap-type:x mandatory;scroll-padding-inline:0}
  .design-review .dr-variants>div{scroll-snap-align:center;flex-basis:100%;justify-content:space-between}
  .design-review .dr-variants button{max-width:none;flex:1}

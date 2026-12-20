@@ -1,3 +1,4 @@
+import {scannerNodeArgs} from './runtime-check.mjs'
 import {doctor,installation,readyForOffline} from './runtime-check.mjs'
 import {previewSummary} from './local-privacy.mjs'
 import {runtime,ensure} from './studio-runtime.mjs'
@@ -28,6 +29,11 @@ const explicit=flag('--source-here')
 const help=helpFor(args)
 if(help){console.log(help);process.exit(0)}
 const dir=dirname(fileURLToPath(import.meta.url)),[src,...rest]=args
+if(src==='project'&&['detect','route'].includes(rest[0])){
+ const {projectProbe}=await import('./project-detection.mjs')
+ console.log(JSON.stringify(projectProbe(rest),null,2))
+ process.exit(0)
+}
 if(src==='storage'&&rest.length===2&&rest[1]==='--uninstall-preview'){
  const {uninstallPreview}=await import('./storage-portability.mjs')
  console.log(JSON.stringify(uninstallPreview(),null,2))
@@ -101,7 +107,7 @@ if(src==='redact'){
 }
 function dispatch(script,...args){
  const hook=pathToFileURL(join(bin,'cli-errors.mjs')).href
- const child=spawnSync(process.execPath,['--import',hook,join(bin,script+'.mjs'),...args],{stdio:'inherit'})
+ const child=spawnSync(process.execPath,[...scannerNodeArgs,'--import',hook,join(bin,script+'.mjs'),...args],{stdio:'inherit'})
  if(child.error)throw child.error
  process.exit(child.status??1)
 }
@@ -136,7 +142,8 @@ const server=createServer(async(req,res)=>{
  if(path==='/_gw/selection')return selection.handle(req,res)
  if(!['GET','HEAD'].includes(req.method))throw Error()
  if(preview.handle(path,res))return
- const out=preview.current()
+ // Preserve the generation identity across the asynchronous file read.
+ const view=preview.snapshot(),out=view.out
  // Browsers probe this path even when the preview has no site icon.
  // Respect a supplied icon and keep ordinary missing files as 404s.
  if(path==='/favicon.ico'&&!existsSync(join(out,'favicon.ico'))){
@@ -161,7 +168,7 @@ const server=createServer(async(req,res)=>{
  const embedded=/^(?:doc-\d+|document-[\w-]+)\.html$/.test(rel)&&/^[1-9]\d*$/.test(figure)&&bytes.includes('<figure class="diagram" id="diagram-'+figure+'"')
  const ancestors=embedded?"'self'":"'none'"
  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors "+ancestors+"; base-uri 'none'"+policy)
- res.end(extname(file)==='.html'?preview.inject(bytes,path.slice(1)):bytes)
+ res.end(extname(file)==='.html'?preview.inject(bytes,path.slice(1),view):bytes)
  }catch{res.writeHead(404);res.end()}
 })
 server.on('error',e=>{if(e.code==='EADDRINUSE')server.listen(0,'127.0.0.1');else throw e})

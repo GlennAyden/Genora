@@ -117,3 +117,31 @@ test('an observed error branch is never reported as a successful handler contrac
  const unknown=run({server:[{...handler,statusKnown:false}]})
  assert.equal(unknown.links.find(x=>x.role==='handler').outcome,'unknown status')
 })
+
+test('SDK source and recorded operation constrain cross-service links by version and verb',()=>{
+ const client={...request,path:'mobile/sdk.generated.ts',route:'/v2/orders/200'}
+ const versions=[1,2].map(n=>({...op,id:'API-'+n,path:'/v'+n+'/orders/:id',source:'server/v'+n+'.ts'}))
+ const inspect=(endpointIds,req=client,endpoints=versions)=>{
+  const model={endpoints,implementations:[{id:'I',source:client.path,endpointIds}]}
+  const result=httpContracts({model,scan:{},observations:{requests:[req],handlers:[]},owner:path=>path.split('/')[0],emit(){},limit(){}})
+  return result.filter(x=>x.role==='client')
+ }
+ const link=inspect(['API-1','API-2'])
+ assert.deepEqual(link.map(x=>x.operationId),['API-2'])
+ assert.equal(link[0].provider,'server')
+ assert.equal(link[0].confidence,'recorded')
+ assert.deepEqual(inspect(['API-1']),[])
+ assert.deepEqual(inspect(['API-2'],{...client,method:'GET'}),[])
+ assert.deepEqual(inspect(undefined),[])
+ assert.deepEqual(inspect(['API-2','twin'],client,[...versions,{...versions[1],id:'twin'}]),[])
+ assert.deepEqual(inspect(['API-2','static'],client,[...versions,{...versions[1],source:'other/api.ts',id:'static',path:client.route}]),[])
+})
+
+test('legacy empty endpoint lists preserve local matches and recorded coordinates resolve exactly',()=>{
+ const check=(ids,source)=>{
+  const model={implementations:[{source:request.path+':3:14',endpointIds:ids}],endpoints:[{...op,source}]}
+  return httpContracts({model,scan:{},observations:{requests:[request],handlers:[]},owner:p=>p.split('/')[0],emit(){},limit(){}})
+ }
+ assert.equal(check([],request.path+':1')[0].operationId,op.id)
+ assert.equal(check([op.id],op.source+':17:5')[0].provider,'app')
+})

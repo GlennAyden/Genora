@@ -19,8 +19,22 @@ function measure(){
  for(const n of controls){
   if(!n.clientWidth||n.disabled||getComputedStyle(n).visibility==='hidden')continue
   const label=n.getAttribute('aria-label')||n.title||n.innerText?.trim().slice(0,50)||n.type
-  const r=n.getBoundingClientRect()
-  if(Math.min(r.width,r.height)<24)data.small.push(label)
+  // A wrapping checkbox label is also a pointer target. Record clipped
+  // keyboard shortcuts separately and check their size when focused.
+  const hit=n.matches('input[type=checkbox]')?n.closest('label')||n:n
+  const r=hit.getBoundingClientRect()
+  if(Math.min(r.width,r.height)<24){
+   if(n.id==='xp-details-button'&&getComputedStyle(n).clipPath!=='none') (data.clipped??=[]).push(label)
+   else if(n.matches('.prototype-hotspot')){
+    // An image hotspot scales with its image. Require an equivalent visible
+    // action for this exact choice in the current player at every size.
+    const choice=n.closest('.pp-player')?.querySelector('[data-prototype-choice="'+n.dataset.choiceIndex+'"]')
+    const box=choice?.getBoundingClientRect()
+    if(!box||choice.disabled||choice.getAttribute('aria-label')!==label||getComputedStyle(choice).visibility==='hidden'||Math.min(box.width,box.height)<24)
+     data.small.push(label)
+    else (data.scaledHotspots??=[]).push({label,controlHeight:box.height})
+   }else data.small.push(label)
+  }
   if(n.matches('input[type=search],textarea,select')&&parseFloat(getComputedStyle(n).fontSize)<16)data.fonts.push(label)
  }
  return data
@@ -45,9 +59,17 @@ await runBrowserSuite('viewport',async({ctx,base,check})=>{
     const measurement=await page.evaluate(measure)
     results.push({view,...measurement})
    }
+   if(results.some(r=>r.clipped?.length)){
+    await page.setViewportSize({width:1440,height:900})
+    const button=page.locator('#xp-details-button')
+    await button.focus()
+    await page.waitForFunction(()=>document.activeElement?.id==='xp-details-button')
+    const rect=await button.boundingBox()
+    assert.ok(rect&&Math.min(rect.width,rect.height)>=24)
+   }
    rows.push(...results)
-   assert.deepEqual(results.filter(d=>d.overflow>0||d.blocked||d.width<=760&&d.fonts.length),[])
-  })
+   assert.deepEqual(results.filter(d=>d.overflow>0||d.blocked||d.small.length||d.width<=760&&d.fonts.length),[])
+  },page)
   await page.close()
  }
  await Promise.all([scan(runs.filter((_,i)=>i%2===0)),scan(runs.filter((_,i)=>i%2))])

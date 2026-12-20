@@ -13,6 +13,8 @@ Untuk [alur desain baru](<Rules/05 - Desain Visual dan Audit UI.md>), periksa [a
 
 Gunakan [pemetaan Studio Content](../../studio-content/references/Model.md) untuk menghubungkan `bindings` ke layar dan aksi, serta `endpoints` ke layanan, entitas, fitur dan kriteria. Baca `node open.mjs content lookup "<folder>" API-001` dan periksa kode terkait. Pertahankan operasi tanpa UI seperti job, CLI dan event. Periksa kasus uji serta bukti per lingkungan. Isi kebutuhan penyimpanan hanya bila relevan dengan proyek.
 
+Rujuk [pemetaan berbasis tujuan](../../studio-content/references/Import.md#pemetaan-berbasis-tujuan) ketika menghubungkan aksi, kontrak dan bukti. Pemeriksaan statis tambahan bersifat opsional.
+
 ## Contoh ilustratif untuk integrasi berdasarkan layar pada proyek lama
 Proyek catatan bersama berikut hanya contoh format. Gunakan data repositori sebenarnya. Di experience.md, layar create pada /baru memiliki aksi Simpan menuju detail. Tambahkan properti ke blok genora-data pemilik yang sudah ada. Jangan menggandakan properti. Teks contoh di bawah bukan bukti pengujian.
 

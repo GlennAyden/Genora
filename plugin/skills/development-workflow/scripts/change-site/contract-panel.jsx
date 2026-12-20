@@ -1,3 +1,4 @@
+import {categories} from './contract-groups.mjs'
 import React,{useMemo,useRef,useState} from 'react'
 import {integrationLink} from './engineering-route.mjs'
 import {useResultWindow} from './result-window.jsx'
@@ -38,6 +39,8 @@ function Findings({view}){
     <option value="">All findings</option>
     <option value="conflict">Conflicts · {view.conflicts}</option>
     <option value="review">Needs review · {view.review}</option>
+    {Object.entries(view.groups.findings).filter(([id,count])=>id!=='conflict'&&count).map(([id,count])=>
+     <option key={id} value={id}>{categories[id]} · {count}</option>)}
    </select>
    {(query||level)&&<button type="button" aria-label="Reset contract filters" onClick={reset}>Reset</button>}
   </div>
@@ -46,7 +49,7 @@ function Findings({view}){
    {rows.slice(0,page.limit).map(r=><div key={r.key} className="ct-row" data-contract-finding={r.code} data-severity={r.severity} tabIndex={-1}>
     <span className="hc-badge" data-level={r.severity==='conflict'?'issue':'review'}>{r.severity==='conflict'?'Conflict':'Review'}</span>
     <div>
-     <strong>{r.label}</strong>{r.field&&<> · <code>{r.field}</code></>}
+     <strong>{r.label}</strong> · {categories[r.group]}{r.field&&<> · <code>{r.field}</code></>}
      <p>{r.message}</p>
      <Location row={r}/>
      <References rows={r.refs}/>

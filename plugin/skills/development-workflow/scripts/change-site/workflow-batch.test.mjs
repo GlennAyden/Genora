@@ -128,3 +128,33 @@ test('reviewed aliases resolve to one package and cannot lend evidence to anothe
  first.changeId='CHG-0012-login'
  assert.equal(report(scope).status,'review')
 })
+
+test('35-09 old unit proof cannot certify a later repair',()=>{
+ const {m,add,report}=fixture()
+ m.runs[2].result='failed'
+ const repair=add('B2',10)
+ const latest=m.evidence.at(-1),at=latest.at
+ for(const previous of [time(1),repair.completedAt]){
+  latest.at=previous
+  assert.match(report().message,/fresh batch evidence/)
+ }
+ latest.at=at
+ assert.equal(report().status,'ready')
+})
+
+test('35-14 scoped evidence must match target, environment, revision and device',()=>{
+ const {m,report}=fixture()
+ const artifact=m.evidence[0]
+ for(const field of ['environment','targetId','revision','device','platformId']){
+  const valid=artifact[field]
+  delete artifact[field]
+  assert.notEqual(report().status,'ready','missing '+field)
+  artifact[field]='other'
+  assert.notEqual(report().status,'ready',field)
+  artifact[field]=valid
+ }
+ artifact.platformId=m.evidence[1].platformId
+ assert.notEqual(report().status,'ready','evidence belongs to another registered platform')
+ artifact.platformId='WEB'
+ assert.equal(report().status,'ready')
+})

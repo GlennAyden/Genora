@@ -34,6 +34,13 @@ test('filters, scroll and focus survive a return URL with special characters',()
  assert.equal(p.get('doc_y'),'587')
  assert.equal(p.get('doc_focus'),'DOC-1')
 })
+test('Reader counts only Mermaid fences rendered by Studio and excludes their source from search',()=>{
+ const tokens=[inline('mermaid'),{type:'fence',info:'mermaid title',content:'graph LR; A-->B'},
+  {type:'fence',info:'genora-data',content:'mermaid'},{type:'code_block',info:'mermaid',content:'not a diagram'}]
+ const index=documentIndex(model,[{tokens},...pages.slice(1)])
+ assert.deepEqual(index.items.map(d=>d.diagramCount),[1,0,0])
+ assert.equal(index.items[0].sections[0].text,'mermaid')
+})
 test('collections are disjoint, feature and backlink use explicit sources',()=>{
  assert.deepEqual(data.items.map(d=>d.collection),['Project','Changes','Other'])
  assert.equal(groupDocuments(data.items).length,3)

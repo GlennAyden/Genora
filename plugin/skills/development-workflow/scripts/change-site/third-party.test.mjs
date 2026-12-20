@@ -106,3 +106,19 @@ test('include the LICENSE-MIT.txt filename used by punycode.js in offline kits',
  assert.deepEqual(summary.gaps,[])
  assert.match(text,/Original notice/)
 })
+
+test('scanner search bundles require verified credits and fail closed on missing attribution',t=>{
+ const {base,pkg}=fixture(t)
+ const dependency=pkg('demo','1.0.0','example')
+ const inputs={[dependency]:{bytesInOutput:1},[join(base,'code-search.mjs')]:{bytesInOutput:10}}
+ const meta=[{outputs:{'bundle.js':{inputs}}}]
+ const raw='Scanner attribution'
+ writeFileSync(join(base,'scanner-distribution.json'),JSON.stringify({notice:sha(raw)}))
+ assert.throws(()=>bundleNotices(base,meta),/scanner attribution/i)
+ writeFileSync(join(base,'SCANNER-NOTICES.md'),raw)
+ const shipped=bundleNotices(base,meta)
+ assert.ok(shipped.text.includes(raw))
+ assert.equal(shipped.summary.sha256,sha(shipped.text))
+ writeFileSync(join(base,'SCANNER-NOTICES.md'),'different')
+ assert.throws(()=>bundleNotices(base,meta),/attribution mismatch/)
+})

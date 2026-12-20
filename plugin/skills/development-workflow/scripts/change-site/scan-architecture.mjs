@@ -18,14 +18,18 @@ const directories={web:'web',frontend:'web',mobile:'mobile',api:'api',backend:'a
  database:'database',prisma:'database',migrations:'database',shared:'shared',config:'config'}
 export function architectureProfile(files,read,limits,workerEntries=new Set()){
  const httpRoots=new Set([...workerEntries].map(path=>path.match(/^((?:.*\/)?(?:workers?|[^/]+-worker))\//i)?.[1]))
- const kinds=new Set()
+ const kinds=new Set(),frameworks=[]
+ function observe(name,source,via){
+  technologies.add(name)
+  frameworks.push({name,source,via})
+ }
  const roots=new Map(),technologies=new Set(),entryPoints=[]
  const configs=viteRoots(files,read,limits),viteInputs=new Set(),inventory=new Set(files)
  const manifestsAt=new Set(files.filter(f=>posix.basename(f)==='package.json').map(f=>posix.dirname(f)))
  let manifests=0
  for(const path of files){
   if(/(?:^|\/)(?:fixtures?|mocks?|testdata)\//i.test(path))continue
-  if(testCandidate(path)||/(?:^|\/)(?:__tests__|tests|spec|e2e|androidTest|integration_test)\//i.test(path)){
+  if(testCandidate(path)||/(?:^|\/)(?:__tests__|tests?|spec|e2e|androidTest|integration_test)\//i.test(path)){
    const dir=/^((?:[^/]+\/)*?(?:__tests__|tests?|spec|e2e|androidTest|integration_test))\//i.exec(path)
    if(dir)add(roots,'tests',dir[1])
    continue
@@ -47,11 +51,20 @@ export function architectureProfile(files,read,limits,workerEntries=new Set()){
     if(++manifests>128)throw Error('Limit')
     const pkg=strictJSON(read(path))
     for(const name of Object.keys(packages))
-     if(Object.hasOwn(pkg.dependencies||{},name)||Object.hasOwn(pkg.devDependencies||{},name))technologies.add(packages[name])
+     if(Object.hasOwn(pkg.dependencies||{},name)||Object.hasOwn(pkg.devDependencies||{},name))observe(packages[name],path,'manifest')
    }catch{limits.add('Some manifests could not be read within the scan limits.')}
    continue
   }
-  if(/\.py$/.test(path))technologies.add('Python')
+  if(/\.py$/.test(path)){
+   technologies.add('Python')
+   try{
+    // Source evidence only. Ignore docstrings, comments and quoted examples.
+    const imports=read(path).replace(/"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|#[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,' ')
+    if(imports.split('\n').some(line=>/^\s*from\s+fastapi(?:\.|\s+import\b)/.test(line)||
+     /^\s*import\s+/.test(line)&&line.replace(/^\s*import\s+/,'').split(',').some(s=>/^\s*fastapi(?:[\s.]|$)/.test(s))))
+     observe('FastAPI',path,'import')
+   }catch{limits.add('Some Python imports could not be inspected within the scan limits.')}
+  }
   if(/\.kt$/.test(path))technologies.add('Kotlin')
   if(/\.swift$/.test(path))technologies.add('Swift')
   if(/\.csproj$/.test(path))technologies.add('.NET')
@@ -85,7 +98,9 @@ export function architectureProfile(files,read,limits,workerEntries=new Set()){
   if(worker){kinds.add('worker');add(roots,httpRoots.has(worker[1])?'api':'job',worker[1])}
   if(script&&!api&&!page){kinds.add('tool');add(roots,'cli',script[1])}
   if(library&&!api&&!page){kinds.add('shared library');add(roots,'library',library[1])}
-  if(api)add(roots,'api',api[1])
+  const migration=/^((?:.*\/)?drizzle)\/.+\.sql$/i.exec(path)
+  if(migration)add(roots,'database',migration[1])
+  else if(api)add(roots,'api',api[1])
   else if(page)add(roots,'web',page[1]||page[2])
   else if(native&&/\.(?:kt|java|swift)$/.test(path))add(roots,'mobile',native[1])
   else if(module&&!library&&!(module[2]==='api'&&/(?:^|\/)(?:lib|types|utils|clients?|sdk|generated)\/api\//i.test(path)))add(roots,directories[module[2]],module[1])
@@ -115,6 +130,7 @@ export function architectureProfile(files,read,limits,workerEntries=new Set()){
  }
  const observed=Object.fromEntries(roles.map(role=>[role,sorted(roots.get(role))]))
  const result={status:roles.length||technologies.size?'candidate':'unknown',capabilities,technologies:sorted(technologies),roots:observed}
+ if(frameworks.length)result.frameworks=frameworks
  if(viteInputs.size)result.viteInputs=sorted(viteInputs)
  if(kinds.size)result.roles=sorted(kinds)
  if(Object.keys(layout).length)result.codeLayout={roots:layout,reason:'Observed repository paths. Confirm ownership before adopting.'}

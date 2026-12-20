@@ -1,11 +1,13 @@
 import {posix} from 'node:path'
 import {sourcePathResolver} from './scan-cases.mjs'
-import {discoveryPath,discoveryReader,testCandidate} from './test-sources.mjs'
+import {sourceAllowed} from './source-policy.mjs'
+import {discoveryPath,discoveryReader,testCandidate,sourceFile} from './test-sources.mjs'
 import {strictJSON} from './strict-json.mjs'
 import {architectureProfile} from './scan-architecture.mjs'
 
 // Partition an inventory, not the filesystem. Selections never open paths
 // outside the bounded walk. A nested application owns its own files.
+const manifest=path=>/\/(?:package\.json|Cargo\.toml|go\.mod|pubspec\.yaml|pyproject\.toml|pom\.xml)$/.test(path)&&!/(^|\/)(tests?|fixtures?|__tests__)\//.test(path)
 function boundary(path){
  const segments=path.split('/')
  const first=segments[0]
@@ -20,7 +22,7 @@ function boundary(path){
  if(/^(?:(?:chrome|browser|firefox|safari)-)?extensions?$/i.test(first)||/-extension$/i.test(first))return [first,'extension']
  if(/^(desktop|android|ios|mobile|web|frontend|backend)$/i.test(first))return [first,first==='backend'?'service':'application']
  if(/^(scripts|tools|ops)$/i.test(first))return [first,'tool']
- if(/\/(?:package\.json|Cargo\.toml|go\.mod|pubspec\.yaml|pyproject\.toml|pom\.xml)$/.test(path)&&!/(^|\/)(tests?|fixtures?|__tests__)\//.test(path))return [posix.dirname(path),'application']
+ if(manifest(path))return [posix.dirname(path),'application']
 }
 // A root test script can point at tests colocated with support tools.
 // Keep their discovery separate from whether the script runs each file.
@@ -49,7 +51,7 @@ function rootToolTests(base,paths,limits){
 }
 export function scanScope(files,model,products=[],base){
  const roots=new Map([['.','application']])
- const paths=files.filter(discoveryPath)
+ const paths=[...new Set(files.filter(discoveryPath))]
  const resolve=sourcePathResolver(paths)
  const priority=new Set()
  for(const type of ['cases','screens','bindings','services','endpoints','implementations','components','entities','modules']){
@@ -65,6 +67,9 @@ export function scanScope(files,model,products=[],base){
  for(const path of paths){
   const hit=boundary(path)
   if(hit)roots.set(...hit)
+  // A nested application with its own manifest belongs to the nearest root.
+  if(hit&&['application','service','extension'].includes(hit[1])&&manifest(path)&&posix.dirname(path)!==hit[0])
+   roots.set(posix.dirname(path),'application')
  }
  const requested=new Set(products.map(p=>p.replaceAll('\\','/').replace(/\/+$/,'')))
  const all=requested.has('all')
@@ -104,13 +109,26 @@ export function scanScope(files,model,products=[],base){
    kind==='tool'&&app?'support tooling':'discovered'
   const included=['recorded','selected','shared','discovered'].includes(reason)
   if(included)for(const p of members)selected.add(p)
-  boundaries.push({root,kind,files:members.length,included,reason})
+  // Deployment metadata alone does not establish an application. Keep selection unchanged.
+  const configOnly=root==='.'&&rows.size>1&&members.every(p=>p==='vercel.json')
+  boundaries.push({root,kind:configOnly?'shared':kind,files:members.length,included,reason})
  }
  const selectedPaths=paths.filter(p=>selected.has(p))
- const report={mode:all?'all':requested.size?'explicit':linked.size?'recorded':'automatic',
+ const structure=[],languages=new Map()
+ let protectedFiles=0
+ for(const path of selectedPaths){
+  if(!sourceFile(path))continue
+  if(!sourceAllowed(path,'checkpoint')){protectedFiles++;continue}
+  structure.push(path)
+  const ext=posix.extname(path).toLowerCase()
+  languages.set(ext,(languages.get(ext)||0)+1)
+ }
+ const inventory={policyExcluded:files.length-paths.length,symbolPolicyExcluded:protectedFiles,
+  structuralFiles:structure.length,byExtension:Object.fromEntries([...languages].sort())}
+ const report={inventory,mode:all?'all':requested.size?'explicit':linked.size?'recorded':'automatic',
   considered:paths.length,selected:selected.size,excluded:paths.length-selected.size,boundaries}
  if(scopedTests)report.toolTests={listed:scopedTests.declared.size,candidates:scopedTests.files.size}
- return {owner,priority:[...priority].filter(p=>selected.has(p)),report,files:selectedPaths,
+ return {owner,structure,priority:[...priority].filter(p=>selected.has(p)),report,files:selectedPaths,
   resolve:sourcePathResolver(selectedPaths),include:path=>selected.has(path),
   describe(base,architecture,limits,workerEntries){
    for(const issue of scopeLimits)limits.add(issue)
@@ -124,6 +142,7 @@ export function scanScope(files,model,products=[],base){
     if(local.viteInputs)b.viteInputs=local.viteInputs
     b.capabilities=local.capabilities
     b.technologies=local.technologies
+    if(local.frameworks)b.frameworks=local.frameworks
     b.roots=local.roots
    }
    if(groups.length>64)limits.add('Only the first 64 selected roots have individual technology profiles.')

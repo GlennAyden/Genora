@@ -60,13 +60,21 @@ function stream(fd){
   const buf=Buffer.alloc(n)
   for(let i=0;i<n;){
    const count=readSync(fd,buf,i,n-i,pos)
-   if(!count)throw Error('Truncated kit')
+   if(!count)throw Error('Truncated kit. Obtain a complete copy for this host and verify its SHA-256 against a trusted source before retrying.')
    i+=count;pos+=count
   }
   hash.update(buf)
   return buf
  }
- return {take,json:()=>JSON.parse(take(take(4).readUInt32BE(),2*MiB)),finish:()=>{
+ function json(){
+  const bytes=take(take(4).readUInt32BE(),2*MiB)
+  try{
+   const value=JSON.parse(bytes)
+   if(value&&typeof value==='object'&&!Array.isArray(value))return value
+  }catch{}
+  throw Error('Damaged kit metadata. Replace the kit and verify its SHA-256 before retrying.')
+ }
+ return {take,json,finish:()=>{
   if(pos!==fstatSync(fd).size)throw Error('Unexpected trailing data')
   return hash.digest('hex')
  }}
@@ -80,8 +88,11 @@ function verify(spec,fd,stage){
   const entry=json(),name=kitPath(entry.name),key=name.toLowerCase()
   if(seen.has(key)||!Number.isInteger(entry.size)||entry.size<0||entry.size>64*MiB||(total+=entry.size)>1024*MiB)throw Error('Duplicate or oversized entry')
   seen.add(key)
-  const body=take(entry.bytes),data=entry.size>512?inflateRawSync(body,{maxOutputLength:entry.size}):body
-  if(data.length!==entry.size||sha(data)!==entry.sha256)throw Error('Damaged kit file')
+  const body=take(entry.bytes)
+  let data
+  try{data=entry.size>512?inflateRawSync(body,{maxOutputLength:entry.size}):body}
+  catch{throw Error('Damaged kit compression. Replace the kit and verify its SHA-256 before retrying.')}
+  if(data.length!==entry.size||sha(data)!==entry.sha256)throw Error('Damaged kit file. Replace the kit and verify its SHA-256 before retrying.')
   if(name===noticePath)noticeHash=entry.sha256
   if(stage){
    const dest=join(stage,name)
@@ -103,7 +114,7 @@ export function kit(spec,[action,file,flag,expected,...extra],publish=installGen
  try{
   const report=verify(spec,fd)
   if(install){
-   if(report.sha256!==expected.toLowerCase())throw Error('Kit SHA-256 mismatch')
+   if(report.sha256!==expected.toLowerCase())throw Error('Kit SHA-256 mismatch. Stop and confirm the expected digest with the kit provider before replacing the file.')
    publish(spec,stage=>{
     if(verify(spec,fd,stage).sha256!==report.sha256)throw Error('Kit changed during installation')
    },{force:true})

@@ -1,6 +1,7 @@
+import {sameIdentity,pathInfo,handleInfo} from './file-identity.mjs'
 // One bounded repository walk for route, test and architecture candidates.
 // Inspect regular files only. The caller decides which bodies to open.
-import {closeSync,constants,fstatSync,lstatSync,opendirSync,openSync,readSync,realpathSync} from 'node:fs'
+import {closeSync,constants,opendirSync,openSync,readSync,realpathSync} from 'node:fs'
 import {join,relative} from 'node:path'
 
 const reserved=/^(?:\.|node_modules$|vendor$|bower_components$|pods$|__pycache__$|venv$)/i
@@ -24,8 +25,9 @@ export function generatedPath(path){
 export function walkSources(root,onFile,inspect,limits,{priority=[],include=()=>true,byteLimit=maxTotal}={}){
  const base=realpathSync.native(root)
  let entries=0
+ const omitted={reserved:0,links:0,generated:0}
  const pending=[]
- const budget={maxBytes:Math.min(maxTotal,byteLimit),maxFileBytes:maxBytes,bytesRead:0,read:0,priorityRead:0,excluded:0,hardlinks:0,protectedEntries:0,oversized:0,exhausted:0,unreadable:0,parseFailures:0}
+ const budget={omitted,maxBytes:Math.min(maxTotal,byteLimit),maxFileBytes:maxBytes,bytesRead:0,read:0,priorityRead:0,excluded:0,hardlinks:0,protectedEntries:0,oversized:0,exhausted:0,unreadable:0,parseFailures:0}
  function read(file,stat,rank){
   if(stat.size>maxBytes||budget.bytesRead+stat.size>budget.maxBytes){
    if(stat.size>maxBytes)budget.oversized++
@@ -36,9 +38,9 @@ export function walkSources(root,onFile,inspect,limits,{priority=[],include=()=>
   let fd
   try{
    fd=openSync(file,constants.O_RDONLY|(constants.O_NOFOLLOW||0))
-   const now=fstatSync(fd)
+   const now=handleInfo(fd)
    if(now.nlink>1){budget.hardlinks++;return ''}
-   if(!now.isFile()||now.nlink!==1||now.dev!==stat.dev||now.ino!==stat.ino||now.size!==stat.size||now.mtimeMs!==stat.mtimeMs)throw Error()
+   if(!now.isFile()||now.nlink!==1||!sameIdentity(now,stat)||now.size!==stat.size||(now.mtimeNs??now.mtimeMs)!==(stat.mtimeNs??stat.mtimeMs))throw Error()
    budget.bytesRead+=stat.size
    const data=Buffer.alloc(now.size)
    for(let i=0;i<data.length;){
@@ -64,9 +66,10 @@ export function walkSources(root,onFile,inspect,limits,{priority=[],include=()=>
    handle=opendirSync(dir)
    for(let entry;(entry=handle.readSync());){
     if(++entries>maxEntries){limits.add('Repository walk reached '+maxEntries+' entries.');break}
-    if(reserved.test(entry.name)||entry.isSymbolicLink())continue
+    if(reserved.test(entry.name)){omitted.reserved++;continue}
+    if(entry.isSymbolicLink()){omitted.links++;continue}
     if(protectedName.test(entry.name)){budget.protectedEntries++;continue}
-    if(entry.isDirectory()&&(output.test(entry.name)||generatedPath(prefix+entry.name+'/')))continue
+    if(entry.isDirectory()&&(output.test(entry.name)||generatedPath(prefix+entry.name+'/'))){omitted.generated++;continue}
     if(entry.isDirectory()||entry.isFile())listing.push(entry.name)
    }
   }catch(error){
@@ -77,7 +80,7 @@ export function walkSources(root,onFile,inspect,limits,{priority=[],include=()=>
    const file=join(dir,name)
    let stat
    try{
-    stat=lstatSync(file)
+    stat=pathInfo(file)
     if(stat.isSymbolicLink()||realpathSync.native(file)!==file)throw Error()
    }catch{limits.add('Some paths changed or could not be resolved.');continue}
    if(stat.isDirectory()){

@@ -4,6 +4,7 @@ import {Tag} from './overview.jsx'
 import {Progress} from './delivery-home.jsx'
 import {recordURL} from './record-links.mjs'
 import {TaskSteps} from './task-steps.jsx'
+import {PhaseReviews} from './phase-ui.jsx'
 import {taskStatus,stepSummary,prerequisites,blockReason,phaseRows,sortFields} from './delivery-model.mjs'
 
 export function TaskFeatures({t,ctx}){
@@ -91,7 +92,9 @@ export function Timeline({tasks,ctx}){
      <span aria-hidden="true" className="tk-chevron">{open?'−':'+'}</span>
     </button></h2>
     <Progress data={d} label={'Completed · '+title}/>
-    <div id={target} hidden={!open}><div className="tk-phase-grid">
+    <div id={target} hidden={!open}>
+     <PhaseReviews m={ctx.m} rows={d.shown} filter={ctx.filter}/>
+     <div className="tk-phase-grid">
      {shown.map(t=><TaskCard key={t.id} t={t} ctx={ctx} road/>)}
     </div></div>
    </li>
@@ -143,6 +146,7 @@ export function TaskPanel({t,ctx,close,children}){
    {t.milestone&&<small>Milestone · {t.milestone}</small>}
    {typeof t.description==='string'&&<p>{t.description}</p>}
    <Blocker t={t}/>
+   <PhaseReviews m={ctx.m} task={t} filter={ctx.filter}/>
    {!!t.steps?.length&&<><h3>{stepSummary(t)}</h3><TaskSteps task={t}/></>}
    {!!deps.length&&<><h3>Prerequisites</h3><div className="task-links">{deps.map(ctx.link)}</div></>}
    {!!ctx.index.owners.get(t.id)?.size&&<><h3>Features</h3><TaskFeatures t={t} ctx={ctx}/></>}

@@ -41,8 +41,8 @@ export function storageObserver({ts,checker},limits){
   return confidence
  }
  function fields(arg){
-  const columns=new Set()
-  if(!arg||!ts.isObjectLiteralExpression(arg))return []
+  const columns=new Set(),reads=[],writes=new Set()
+  if(!arg||!ts.isObjectLiteralExpression(arg))return {columns:[]}
   for(const group of arg.properties){
    if(--remaining<0)break
    if(!ts.isPropertyAssignment(group)||!ts.isIdentifier(group.name)||!clauses.has(group.name.text)||
@@ -53,21 +53,30 @@ export function storageObserver({ts,checker},limits){
     const k=p.name.text
     if(!safe.test(k)||ignored.has(k))continue
     if(group.name.text==='select'&&p.initializer?.kind!==ts.SyntaxKind.TrueKeyword)continue
-    if(p.initializer&&(ts.isObjectLiteralExpression(p.initializer)||ts.isArrayLiteralExpression(p.initializer)))continue
+    if(p.initializer&&(ts.isObjectLiteralExpression(p.initializer)||ts.isArrayLiteralExpression(p.initializer))){
+     const filter=group.name.text==='where'&&ts.isObjectLiteralExpression(p.initializer)&&p.initializer.properties.length>0&&
+      p.initializer.properties.every(child=>ts.isPropertyAssignment(child)&&/^(equals|in|notIn|gt|gte|lt|lte|contains|startsWith|endsWith)$/.test(child.name.text))
+     if(!filter){limits.add('Nested ORM input requires field review.');continue}
+    }
     columns.add(k)
+    if(group.name.text==='select'||group.name.text==='where')reads.push({field:k,role:group.name.text==='where'?'filter':'select'})
+    else writes.add(k)
    }
   }
   if(remaining<0)limits.add('Some query fields exceeded the flow analysis limit.')
-  return [...columns]
+  return {columns:[...columns],reads,writes:[...writes]}
  }
  return call=>{
   const expr=call.expression
-  if(!ts.isPropertyAccessExpression(expr)||!isQueryOperation(expr.name.text))return
+  if(!ts.isPropertyAccessExpression(expr))return
+  if(['commit','rollback'].includes(expr.name.text)&&client(expr.expression))
+   return {transaction:expr.name.text,confidence:'candidate'}
+  if(!isQueryOperation(expr.name.text))return
   const model=expr.expression
   if(!ts.isPropertyAccessExpression(model)||!ts.isIdentifier(model.name)||!safe.test(model.name.text))return
   const confidence=client(model.expression)
   if(!confidence)return
-  return {entity:model.name.text,operation:expr.name.text,columns:fields(call.arguments[0]),
+  return {entity:model.name.text,operation:expr.name.text,...fields(call.arguments[0]),
    confidence:ts.isOptionalChain(call)||ts.isOptionalChain(expr)||ts.isOptionalChain(model)?'candidate':confidence}
  }
 }

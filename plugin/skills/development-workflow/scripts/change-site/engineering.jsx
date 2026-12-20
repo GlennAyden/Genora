@@ -156,7 +156,7 @@ export function Integration({m}){
   {!filter?.missing&&<>
    <div className="eng-tabs" role="navigation" aria-label="Integration sections">{tabs.map(([key,label])=>
     <a key={key} aria-current={tab===key?'page':undefined} href={key==='flow'?integrationLink({tab:key,id:state.id||state.screen}):integrationLink(state,{tab:key,id:''})}>{label}</a>)}</div>
-   {tab==='flow'?<FlowCanvas m={m} flow={m.content?.flow} focus={state.id} onFocus={id=>update({id})}/>:<>
+   {tab==='flow'?<FlowCanvas initial={state.q} m={m} flow={m.content?.flow} focus={state.id} onFocus={id=>update({id})}/>:<>
    <Filters state={state} all={all} update={update}/>
    <div className="eng-count" role="status">
     {!!all.endpoints.length&&<span>{model.endpoints.length} of {all.endpoints.length} {all.endpoints.length===1?'operation':'operations'}</span>}

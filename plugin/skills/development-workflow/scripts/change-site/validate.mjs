@@ -1,3 +1,4 @@
+import {scopedOutcome} from './outcome-review.mjs'
 import {readFileSync} from 'node:fs'
 import {validateTargetEvidence} from './target-evidence.mjs'
 import {validatePlatformViews,variantKey} from './platform-views.mjs'
@@ -50,13 +51,43 @@ function acyclic(items,edges,label){
  for(const {id} of items)visit(id)
 }
 import {indexSteps} from './full-stack.mjs'
-export function validate(m,documents=[]){
- const strict=m.schemaVersion!==undefined,warnings=[]
+// Validate writers strictly. Only a detached projection of an existing document
+// may quarantine schema-1 extensions which predate the corresponding fields.
+export function validate(m,documents=[],reading=false){
+ const strict=m.schemaVersion!==undefined,warnings=[],compatibility=[]
+ function uncertain(id,field){
+  compatibility.push(id)
+  warnings.push(id+' · '+field+' · unrecognized metadata preserved in source. Review before use.')
+ }
+ if(reading&&m.schemaVersion===1){
+  function readable(obj,field,spec,id,label){
+   if(!obj||!Object.hasOwn(obj,field))return obj
+   try{shape(spec,obj[field],label);return obj}
+   catch{
+    uncertain(id,label)
+    const projection={...obj}
+    delete projection[field]
+    if(field==='relatedIds'&&Array.isArray(obj[field]))
+     projection[field]=[...new Set(obj[field].filter(id=>typeof id==='string'&&pattern.test(id)))]
+    return projection
+   }
+  }
+  if(m.testing)m.testing=readable(m.testing,'outcomes',schema.properties.testing.properties.outcomes,m.id,'testing.outcomes')
+  if(Array.isArray(m.tasks))m.tasks=m.tasks.map(t=>{
+   const row=readable(t,'relatedIds',schema.$defs.tasks.properties.relatedIds,t?.id,'tasks.relatedIds')
+   return Array.isArray(row?.relatedIds)?{...row,relatedIds:[...row.relatedIds]}:row
+  })
+ }
  if(m.standardsVersion!==undefined&&!strict)fail('INDEX','standardsVersion memerlukan schemaVersion')
  if(m.architectureVersion!==undefined&&!m.standardsVersion)fail('INDEX','architectureVersion memerlukan standardsVersion')
  if(m.codeLayout!==undefined&&!m.architectureVersion)fail('Engineering','codeLayout memerlukan architectureVersion')
  if(strict){
   shape(schema,m,'project')
+  if(m.testing?.outcomes?.some(row=>!scopedOutcome(row))){
+   if(!reading)fail('testing.outcomes','Expected exactly one owner and a milestone for phase only.')
+   uncertain(m.id,'testing.outcomes')
+   m.testing={...m.testing,outcomes:m.testing.outcomes.filter(scopedOutcome)}
+  }
   if(m.architectureVersion)shape(schema.then,m,'project')
   if(m.targets!==undefined)shape(schema.$defs.platformProject,m,'project')
   if(m.implementations!==undefined&&!m.targets?.length)fail('INDEX','implementations memerlukan targets')
@@ -97,6 +128,18 @@ export function validate(m,documents=[]){
   if(strict&&type==='features')for(const target of item.dependsOn||[]){
    if(nodes.get(target)?.type!=='features'||target===id)fail(id,'dependensi fitur tidak sah · '+target)
    links.push({from:id,to:target,field:'dependsOn'})
+  }
+  if(strict&&type==='tasks'&&reading&&m.schemaVersion===1&&item.relatedIds){
+   const known=item.relatedIds.filter(target=>nodes.has(target))
+   if(known.length!==item.relatedIds.length){
+    if(!compatibility.includes(id))uncertain(id,'tasks.relatedIds')
+    item.relatedIds=known
+   }
+  }
+  if(strict&&type==='tasks')for(const target of item.relatedIds||[]){
+   const related=nodes.get(target)
+   if(!related||target===id)fail(id,'relatedIds tidak cocok '+target)
+   links.push({from:id,to:target,field:'relatedIds'})
   }
   if(strict&&type==='cases')for(const target of item.relatedIds||[]){
    const related=nodes.get(target)
@@ -140,7 +183,7 @@ export function validate(m,documents=[]){
   for(const n of m.testing.needs||[]){
    const key=n.featureId+'/'+n.kind
    if(nodes.get(n.featureId)?.type!=='features'||needs.has(key))fail('testing.needs','fitur belum terdaftar atau aturan ganda '+key)
-   if(n.state!=='required'&&!n.reason?.trim())fail(key,'alasan diperlukan')
+   if(schema.$defs.testNeed.if.properties.state.enum.includes(n.state)&&!n.reason?.trim())fail(key,'alasan diperlukan')
    needs.add(key)
    for(const id of n.criterionIds||[]){
     const c=nodes.get(id)
@@ -189,5 +232,5 @@ export function validate(m,documents=[]){
  const rules=policy(schema)
  if(m.standardsVersion){checkVisual(m,warnings,rules);checkEngineering(m,nodes,warnings,rules)}
  const stages=strict?checkProcess(m,nodes,warnings,rules):new Map()
- return {nodes,links,warnings,rules,stages}
+ return {nodes,links,warnings,rules,stages,compatibility}
 }

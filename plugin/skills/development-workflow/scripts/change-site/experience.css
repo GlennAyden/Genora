@@ -105,6 +105,7 @@
 }
 @container(max-width:570px){
  .xp-inventory .si-gaps{gap:3px 10px}
+ .xp-inventory .ps-note+.si-gaps{margin-top:4px}
  .xp-inventory .si-gaps button{font-size:12px;gap:4px;padding:5px 1px}
  .xp-inventory .xp-filter[data-open=false]>select{display:none}
  .xp-inventory .xp-filter{gap:6px;padding:10px 0 0}

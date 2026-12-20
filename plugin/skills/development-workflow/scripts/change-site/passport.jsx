@@ -1,3 +1,5 @@
+import {integrationLink} from './engineering-route.mjs'
+import {CodeLink} from './code-link.jsx'
 import {RouteNotice} from './studio-ui.jsx'
 import {Checklist} from './feature-readiness.jsx'
 import {readinessLabel} from './feature-action.mjs'
@@ -83,6 +85,7 @@ export function Passport({m}){
   <div className="pa-nav"><a href={back}>← All features</a><a href={relationship(id)}>View relationships →</a><a href={'?view=Simulation&id='+encodeURIComponent(id)}>Simulate impact →</a></div>
   <small>{format(id,f.reviewStatus)}</small>
   <h1>{f.name}</h1>
+  <CodeLink m={m} area="Passport" feature={id}/>
   {f.problem&&<p>{f.problem}</p>}
   {f.outcome&&<p>{f.outcome}</p>}
   <div className="pa-facts">
@@ -160,7 +163,18 @@ export function Passport({m}){
     {!scope.targets?.length&&!scope.implementations?.length&&<p>No targets mapped.</p>}
    </Block>
    <Block name="code" title="Code and data">
-    {scope.code?.map(path=><code key={path}>{path}</code>)}
+     {scope.code?.map(path=>{
+      const module=data.modules?.find(row=>row.path===path)
+      if(!module)return <code key={path}>{path}</code>
+      const source=q=>integrationLink({tab:'flow',q})
+      return <details key={path} data-code-group={module.group}>
+       <summary>{path} · {module.group}{module.bridge?' · Bridge':''}</summary>
+       <p>Suggested group · {module.targets.join(', ')||'Target not recorded'}</p>
+       <a href={source(module.id)}>Open declaration · {module.id}</a>
+       {module.refs.map((r,i)=><p key={i}><a href={source(r.peer)}>{r.side} · {r.kind} · {r.peer}</a> {r.confidence}{r.line?' · Site line '+r.line:''}</p>)}
+       {module.more&&<small>More links available in Code relationships.</small>}
+      </details>
+     })}
     {refs('Services',scope.services)}
     {refs('Database entities',scope.entities)}
     {refs('Bindings',scope.bindings)}

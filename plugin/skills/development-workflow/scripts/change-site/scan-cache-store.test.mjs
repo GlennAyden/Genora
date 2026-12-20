@@ -107,3 +107,96 @@ test('hard-linked files, unsafe key permissions and damaged keys are not silentl
  assert.equal(cache.clear(),false)
  assert.ok(existsSync(file))
 })
+
+import {spawnSync} from 'node:child_process'
+test('competing process sees only complete slots and cannot race publish or clear',t=>{
+ const {root,home,store,dir}=fixture(t),slot=store()
+ assert.ok(slot.save({generation:'first'}))
+ let child
+ const saved=slot.save({generation:'second'},{stage:step=>{
+  if(step!=='publishing')return
+  child=spawnSync(process.execPath,['--input-type=module','-e',[
+   "import {cacheStore} from './scan-cache-store.mjs'",
+   "const [root,home]=process.argv.slice(1),slot=cacheStore(root,'web',{home})",
+   "const observations=Array.from({length:12},()=>slot.load().value.generation)",
+   "console.log(JSON.stringify({observations,saved:slot.save({generation:'racer'}),cleared:slot.clear()}))"
+  ].join('\n'),root,home],{cwd:import.meta.dirname,encoding:'utf8',timeout:20000})
+ }})
+ assert.equal(child.status,0,child.stderr)
+ assert.deepEqual(JSON.parse(child.stdout),{observations:Array(12).fill('first'),saved:false,cleared:false})
+ assert.ok(saved)
+ assert.equal(slot.load().value.generation,'second')
+ assert.ok(!readdirSync(dir).some(f=>f.endsWith('.lock')))
+})
+test('a contender becoming active or a changed staging file cancels a delayed commit',t=>{
+ const {store,dir}=fixture(t),a=store(),b=store()
+ assert.ok(a.save({n:1}))
+ assert.equal(a.save({n:2},{stage:step=>{if(step==='verified')b.save({n:3})}}),false)
+ assert.equal(a.load().value.n,3)
+ assert.equal(a.save({n:4},{stage:step=>{
+  if(step==='verified')writeFileSync(join(dir,readdirSync(dir).find(f=>f.endsWith('.tmp'))),'damaged')
+ }}),false)
+ assert.equal(a.load().value.n,3)
+})
+
+test('a generation switch between lookup and opening retries the new complete slot',t=>{
+ const {store}=fixture(t),writer=store(),reader=store()
+ assert.ok(writer.save({n:1}))
+ let attempts=0
+ const next=reader.load({stage:(_,attempt)=>{
+  attempts++
+  if(!attempt)assert.ok(writer.save({n:2}))
+ }})
+ assert.equal(attempts,2)
+ assert.deepEqual(next,{state:'ready',value:{n:2}})
+ const churn=reader.load({stage:(_,attempt)=>writer.save({n:3+attempt})})
+ assert.equal(churn.state,'unavailable')
+ assert.equal(reader.load().value.n,5)
+})
+
+import {hostname} from 'node:os'
+test('a verified stopped process releases its slot. Live, unknown and competing owners stay untouched',t=>{
+ const {store,bins}=fixture(t),cache=store()
+ assert.ok(cache.save({n:1}))
+ const file=bins()[0]+'.lock'
+ const dead=spawnSync(process.execPath,['-e','process.stdout.write(String(process.pid))'],{encoding:'utf8'})
+ assert.equal(dead.status,0)
+ const token=pid=>JSON.stringify({pid,host:hostname(),id:'1'.repeat(32)})
+ const stopped=token(Number(dead.stdout))
+ for(const text of [token(process.pid),'partial',stopped.replace(hostname(),'other-host')]){
+  writeFileSync(file,text,{mode:0o600})
+  assert.ok(!store().save({n:2}))
+  for(const reader of [store(),store()])assert.equal(reader.load().value.n,1)
+  assert.equal(readFileSync(file,'utf8'),text)
+ }
+ writeFileSync(file,stopped)
+ writeFileSync(file+'.claim','unverified',{mode:0o600})
+ assert.ok(!cache.save({n:3}))
+ assert.equal(readFileSync(file,'utf8'),stopped)
+ rmSync(file+'.claim')
+ assert.ok(cache.save({n:4}))
+ assert.ok(!existsSync(file)&&!existsSync(file+'.claim'))
+ assert.equal(store().load().value.n,4)
+})
+
+import {utimesSync} from 'node:fs'
+import {checksum} from './checkpoints.mjs'
+test('retention only reclaims old authenticated staging files of a stopped local process',t=>{
+ const {store,other,dir,bins}=fixture(t),cache=store()
+ assert.ok(cache.save({n:1}))
+ const [slot]=bins(),data=readFileSync(slot)
+ const dead=spawnSync(process.execPath,['-e','process.stdout.write(String(process.pid))'],{encoding:'utf8'})
+ assert.equal(dead.status,0)
+ const tmp=(id,pid=dead.stdout)=>slot+'.'+checksum(hostname()).slice(0,12)+'.'+pid+'.'+id.repeat(32)+'.tmp'
+ const expired=tmp('a'),active=tmp('b',process.pid),fresh=tmp('c'),foreign=tmp('d'),outside=join(other,'user'),linked=tmp('e')
+ for(const file of [expired,active,fresh,foreign,outside,join(dir,'user.tmp')]){
+  writeFileSync(file,file===foreign?'user':data,{mode:0o600})
+  if(file!==fresh)utimesSync(file,1,1)
+ }
+ linkSync(outside,linked)
+ assert.equal(cache.prune(),1)
+ assert.ok(!existsSync(expired))
+ for(const file of [slot,active,fresh,foreign,outside,linked,join(dir,'user.tmp')])assert.ok(existsSync(file))
+ assert.equal(cache.load().value.n,1)
+ assert.deepEqual(readFileSync(outside),data)
+})

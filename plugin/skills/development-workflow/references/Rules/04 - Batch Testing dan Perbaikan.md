@@ -78,6 +78,26 @@ Simpan hasil di Validation dan tautkan dari Review. Pertahankan dokumen 06 bila 
 [03 - Subagent dan Pembagian Kerja](<03 - Subagent dan Pembagian Kerja.md>).
 [Kembali ke indeks rules](<00 - Indeks dan Cara Menggunakan Rules.md>).
 
+## Penilaian per fase
+
+Tentukan lingkup tes dari tautan task, kriteria, target dan batch. Periksa juga kasus wajib yang tidak disebut dalam ringkasan hasil. Satu kegagalan relevan menahan fase serta serah terima meski kasus lain lulus. Terapkan tautan eksplisit bila kasus hanya milik fase mendatang. Pertahankan kasus tujuan akhir yang terpisah dari batch tugas.
+
+Ikuti [kontrak kebutuhan dan target tes](<../../../../standards/10-evidence/standard.md#pemetaan-dan-kebijakan>). Setiap run yang dinyatakan dalam batch memerlukan bukti baru sesudah `completedAt` pada target, revisi, lingkungan, platform dan perangkat yang sesuai. Referensi lama dapat mendampingi hasil pengujian ulang. Dua hasil bertentangan pada waktu dan lingkup yang sama perlu pemeriksaan. Untuk menutup konflik, catat run baru dengan bukti yang diperoleh setelah konflik tersebut.
+
+Tes integrasi dapat menjadi satu-satunya tes task bila sesuai lingkup. Catat run dalam batch terkait dan rujuk hasil yang sama untuk menilai integrasi. Untuk penerimaan fase, waktu run dan bukti integrasi harus sesudah penyelesaian seluruh task yang dinilai dan paling lambat saat penilaian. Hasil akhir membutuhkan bukti yang relevan sejak evaluasi fase terakhir. Waktu yang dinyatakan tidak membuktikan eksekusi tanpa bukti dan revisi yang cocok.
+
+Setelah semua task selesai dan batch masing-masing lulus, uji integrasi antartask, jalur gagal dan dampak lintas komponen pada target yang relevan. Jika ada kekurangan, buka kembali pekerjaan terkait, perbaiki sekaligus, tambah tes permanen untuk bug dan ulangi batch serta integrasi terkait. Jangan menguji per langkah. Jika tidak ada bukti baru, cari penyebab atau laporkan hambatan nyata. Untuk penggantian periksa [pemakai, pembersihan dan tes kompatibilitas](../Replacement.md).
+
+Jawab secara internal lima pertanyaan. Apakah tujuan fase tercapai? Apakah hasilnya memenuhi kebutuhan pengguna? Apa yang luput dari tes? Apa dampaknya pada fase berikutnya? Adakah penyempurnaan yang layak disampaikan? Perbaiki kekurangan dalam lingkup. Saran di luar lingkup tetap usulan dan tidak menunda pekerjaan yang sudah siap. Jika kebutuhan berubah, simpan keputusan baru, telusuri dampak ke belakang dan ke depan, lalu revisi bagian terkait setelah disepakati. Pertahankan bukti lama dan uji ulang bagian yang terdampak.
+
+Catat kesimpulan di `testing.outcomes` dalam Validation setelah pemeriksaan. Gunakan satu rujukan ke kasus integrasi yang sudah ada. Tambahkan hasil terbaru dengan waktu berbeda bila evaluasi diulang. Jangan menghapus riwayat. Pilih tepat satu pemilik. Gunakan `changeId` lengkap untuk paket perubahan atau `featureId` untuk satu fitur mandiri. Untuk satu hasil bersama lintas fitur, tautkan paket perubahan yang disepakati. Bila hasilnya terpisah, nilai setiap tujuan mandiri menurut pemiliknya. Urutan fitur tidak menentukan pemilik. Isi `milestone` hanya untuk penilaian fase. Gunakan `gap` saat tujuan belum tercapai, `blocked` untuk penghambat dan `met` hanya ketika terbukti.
+
+~~~json
+{"stage":"phase","changeId":"CHG-001","milestone":"Search","revision":"r2","at":"2026-01-02T02:02:00Z","verdict":"met","caseIds":["CASE-002"],"summary":"Hasil sesuai untuk pengguna berizin dan akses lain ditolak."}
+~~~
+
+Periksa perubahan substansial dengan `node open.mjs project check "<root>" --change <ID> --phase "<milestone>"`. Gunakan nama fase persis. Periksa tujuan, task, langkah, integrasi, batch, regresi, dokumen dan peta di Studio. Gunakan `workflow.outstanding` untuk kekurangan konkret dan `workflow.next` untuk kelanjutan. Progres 100% saja belum membuktikan hasil fase. Kendala fase berikutnya tidak membatalkan bukti fase yang selesai. Lanjutkan otomatis bila persyaratan, akses dan izin terpenuhi. Pemeriksaan ini menilai catatan yang tersedia. AI tetap memeriksa perilaku pengguna, peta aktual dan bukti. Untuk sumber lama tanpa milestone, gunakan pemeriksaan fitur atau perubahan seperti biasa.
+
 ## Bukti penyelesaian di Genora
 
 Gunakan `node open.mjs project check "<root>" --workflow --feature FEAT-001`. Untuk perubahan tertentu tambahkan `--change CHG-001` dan, bila diperlukan, `--scale substantial` atau `--scale small`. Pakai ID sebenarnya. Opsi tersebut mengaktifkan pemeriksaan penyelesaian dengan kode keluar 1 bila bukti belum siap. Pemanggilan lama tanpa ketiga opsi tetap mengikuti status dokumentasi. Keduanya melaporkan `quality` dan `workflow` secara terpisah.

@@ -57,6 +57,7 @@ export function readScreen(search){
 
 export function screenURL(url,{id,device,state,viewId}){
  const next=new URL(url)
+ if(next.searchParams.get('screen')!==id)next.searchParams.delete('xp_option')
  for(const [key,v] of Object.entries({screen:id,device,state,variant:viewId})){
   if(v)next.searchParams.set(key,v)
   else next.searchParams.delete(key)

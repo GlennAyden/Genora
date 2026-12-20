@@ -2,17 +2,21 @@
 
 ## Sumber dan identitas
 
+Simpan setiap fakta di satu sumber pemilik. Pakai ID yang sama dari dokumen perubahan, tugas dan bukti. Daftar kolom yang dibaca mengikuti [pemetaan dalam pembaca proyek](../../development-workflow/scripts/change-site/project.mjs) dan [kontrak data](../../development-workflow/scripts/change-site/schema.json). Perbarui isi sumber terlebih dahulu. Indeks, Passport dan laporan merupakan tampilan turunan. Pertahankan pemilik dan ID proyek lama saat membacanya.
+
+Contoh perubahan kriteria AC-001 cukup mengubah teks di Product. Delivery dan Validation menunjuk ID itu lewat `criterionIds`. Changes merujuk fitur atau tugas terkait. Pastikan arti tes masih cocok setelah perubahan, lalu tinjau ulang bukti pada revisi yang berlaku. Jika kebutuhan menjadi perilaku yang berbeda, pertahankan riwayat keputusan dan gunakan ID yang sesuai.
+
 `INDEX.md` menyimpan nama, ID proyek, tahap dan kemampuan. Proyek baru memakai `schemaVersion: 1` dalam blok `genora-data`. Ikuti [skema](../../development-workflow/scripts/change-site/schema.json) untuk kolom terstruktur. Gunakan Markdown di luar blok untuk alasan, catatan dan rincian yang tidak dicakup skema. Satu properti punya satu sumber pemilik. Gunakan dokumen tunggal seperti `product.md` atau folder `product/README.md` dengan berkas topik. Gabungkan isi ke properti yang sudah ada.
 
 Pertahankan ID milik generator. Untuk objek baru gunakan ID stabil dan unik dalam proyek, misalnya `FEAT-001`. Gunakan huruf, angka, tanda hubung dan garis bawah. Periksa ID yang sudah terpakai. Jangan mengubah ID ketika nama, rute, lokasi file atau urutan berubah. Jangan memakai ulang ID yang pernah mewakili objek lain. Saat menyalin proyek tentukan apakah ini kelanjutan proyek yang sama atau proyek lain yang memerlukan identitas baru.
 
 | Pemilik | Contoh ID dan relasi |
 |---|---|
-| Product | `ROLE`, `GOAL`, `FEAT`, `REQ` dan `AC`. Setiap kebutuhan menunjuk fitur, setiap kriteria menunjuk kebutuhan. Rekam hasil yang diinginkan. Untuk beberapa modul gunakan `modules` berisi `id` dan `name` serta `moduleIds` pada fitur. |
+| Product | Keputusan, alasan dan batasan proyek beserta `affectedIds`. `ROLE`, `GOAL`, `FEAT`, `REQ` dan `AC`. Setiap kebutuhan menunjuk fitur, setiap kriteria menunjuk kebutuhan. Rekam hasil yang diinginkan. Untuk beberapa modul gunakan `modules` berisi `id` dan `name` serta `moduleIds` pada fitur. |
 | Experience | `SCR`, `VIEW`, `ACT`, `FLOW`, `CMP`. Layar merujuk fitur, peran dan komponen. Untuk layer bersama gunakan daftar `layers` berisi `id` dan `name` di genora-data, lalu `layerIds` di layar. Satu fitur bisa melintasi beberapa layar atau berjalan tanpa layar. |
 | Engineering | `BIND` memetakan layar atau aksi ke kode frontend. `SVC`, `API`, `JOB`, `DB` memetakan layanan, operasi dan entitas. Hubungkan operasi melalui `featureIds`, `criterionIds`, `actionIds` dan `entityIds` yang relevan. |
 | Delivery | `TASK` dan `REL`. Gunakan `depends` untuk prasyarat, `taskIds` untuk isi rilis. Pisahkan target dari rilis aktual per lingkungan. |
-| Validation | `TC` menunjuk kriteria dan target. `RUN` menghubungkan eksekusi ke kasus dan `EVD` untuk bukti. |
+| Validation | Kebutuhan tes, batch, penilaian, temuan serta pelajaran. `TC` menunjuk kriteria dan target. `RUN` menghubungkan eksekusi ke kasus dan `EVD` untuk bukti. |
 | Operations | `MON` menghubungkan layanan, pemilik dan panduan pemulihan. |
 | changes | `CHG` mencatat waktu, status dan `affectedIds` dalam `events`. Pertahankan ID perubahan asli dan tautan ke dokumen. |
 
@@ -25,6 +29,10 @@ genoraId: DOC-001
 ```
 
 Tanpa `genoraId`, identitas dokumen diturunkan dari hash path relatif. Saat memindah dokumen yang sudah dirujuk, pertahankan ID sebelumnya di frontmatter agar tautan tetap utuh. Jangan menambahkan ID baru saat audit saja.
+
+### Metadata proyek lama
+
+Bila muncul `metadata-compatibility`, baca sumber asli dan peringatan lokasi. Pada skema 1, proyek terdahulu dapat memakai `testing.outcomes` untuk catatan bebas atau `tasks[].relatedIds` untuk tiket eksternal. Pembaca mempertahankan berkas dan menyisihkan nilai yang tidak dapat ditafsirkan dari model penilaian. Tautan internal yang sah tetap terlihat. Jangan menimpa catatan lama dengan hasil proyeksi. Periksa arti kolom sebelum mengusulkan perubahan. Gunakan bentuk skema yang sah untuk data baru dan pertahankan keputusan pengguna atas migrasi.
 
 ## Pilih kemampuan sesuai kebutuhan nyata
 
@@ -40,6 +48,10 @@ Untuk beberapa platform, ikuti [profil target](Platforms.md) dan [variasi layar]
 | `cli`, `library` | Perintah atau antarmuka publik, masukan, keluaran dan kompatibilitas. |
 
 Bedakan informasi belum diketahui, belum dikerjakan, belum diuji, tidak berlaku dengan alasan dan bukti yang perlu diperbarui. Proyek API murni dapat diuji dengan kasus yang menunjuk operasi. Jangan membuat UI atau basis data fiktif untuk memenuhi checklist.
+
+## Fase dan penelusuran
+
+Ikuti [perencanaan fase](<../../development-workflow/references/Rules/02 - Perencanaan Task dan Step.md#perencanaan-fase>). Simpan relasi sekali pada task di Delivery. Kaitkan kasus di Validation dengan kriteria dan target yang benar. Tinjau jalur dari Roadmap ke Tasks, Changes, kriteria, Canvas dan bukti, lalu kembali ke tugas asal. Penanda yang belum dipetakan harus tetap terlihat sebagai ketidakpastian.
 
 ## Layar, aset dan kode
 

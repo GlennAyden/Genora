@@ -12,14 +12,14 @@ export function DomainHeader({number,title,id,description,actions,children}){
 }
 
 // Reset may unmount both the button and the empty state in the same commit.
-export function FilterReset({onClick,children,...props}){
+export function FilterReset({onClick,children,returnFocus,...props}){
  function reset(event){
   const scope=event.currentTarget.closest('dialog, #studio-content')
   onClick(event)
   if(!scope)return
   requestAnimationFrame(()=>{
    if(!scope.isConnected||scope.inert)return
-   const input=[...scope.querySelectorAll('input[type=search]:enabled')].find(node=>node.getClientRects().length)
+   const input=returnFocus?.current||[...scope.querySelectorAll('input[type=search]:enabled')].find(node=>node.getClientRects().length)
    input?.focus({preventScroll:true})
   })
  }

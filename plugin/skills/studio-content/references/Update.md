@@ -1,5 +1,7 @@
 # Pembaruan dan pemeriksaan
 
+Ikuti [sumber pemilik per domain](Model.md#sumber-dan-identitas) untuk setiap fakta yang berubah.
+
 1. Tentukan cakupan, target, bukti yang diperlukan dan rencana verifikasi. Baca indeks, perubahan yang diminta dan sumber yang dirujuk oleh `content lookup`. Periksa perubahan Git, berkas baru, konsumen kontrak, aset dan dependensi yang mungkin belum tercatat. Gunakan [konteks selektif](../../development-workflow/references/Context.md) untuk tugas panjang.
 2. Bandingkan sumber saat ini dengan keputusan terakhir. Jangan menimpa suntingan yang muncul sejak pembacaan. Pertahankan ID saat mengganti label dan periksa semua rujukan sebelum menghapus objek. Catat perubahan substansial dalam Proposal, Plan dan Review secara bertahap. Perubahan kecil cukup nol atau satu catatan.
 3. Ubah domain pemilik. Jangan mengisi jumlah fitur, persentase atau relasi balik secara manual. Simpan bukti lama dan tandai dampaknya ketika kode, kontrak, desain atau lingkungan berubah. Tinjau dampak pada akses, data, simpul terkait dan uji regresi. Jika sumber lama perlu migrasi, laporkan konflik dan minta keputusan.
@@ -17,6 +19,21 @@ Ikuti [aturan skala dan template](../../development-workflow/references/Studio.m
 Ikuti [cakupan bukti](../../../standards/10-evidence/standard.md). Simpan hasil aktual di Validation dan jaga keterkaitan target, lingkungan dan revisi antara kasus, eksekusi dan bukti.
 
 Untuk bukti v1, ambil `fingerprint` target dari `node open.mjs content lookup "<sumber>" API-001` dengan ID aktual. Simpan nilai tersebut pada `evidence.fingerprint` bersama revisi kode yang diuji. Gunakan sidik data target pada saat pemeriksaan. Jika target berubah di tengah eksekusi, tinjau perbedaannya dan ulangi pemeriksaan yang terdampak. Jangan menyalin sidik terbaru ke bukti lama untuk meluluskan pemeriksaan. Jika sidik tidak dapat dicocokkan, perlakukan bukti sebagai belum terverifikasi.
+
+## Pembaruan selama pengembangan
+
+Gunakan pratinjau lokal dari sumber terbaru tanpa `--sync` untuk memisahkan perkembangan pekerjaan dari indeks pembanding. Buka dengan `node open.mjs "<sumber>" --read-only --port 0` untuk melihat saja. Mode ini tidak mengizinkan server menyimpan keputusan atau indeks. AI menulis sumber hanya jika pekerjaan mengizinkannya.
+
+| Saat | Tampilan yang diperbarui |
+|---|---|
+| Permintaan pertama | Documents atau Changes memperlihatkan draf awal. |
+| Keputusan berubah | Product dan sumber terdampak mengikuti revisi terakhir. Pertahankan riwayat. |
+| Cakupan disepakati dan dicatat | Hubungkan Roadmap, Tasks, Changes dan Canvas. Periksa rincian fase dan rencana yang akan dikerjakan. |
+| Sesudah batch task | Catat status task dan langkah, hasil, regresi, bukti dan celah di Validation. |
+| Sesudah integrasi fase | Cocokkan Feature Passport, Screens, Design, Prototype, Full-stack Canvas, lokasi kode, Health serta Changes dengan hasil aktual. Periksa [hasil fase](<../../development-workflow/references/Rules/04 - Batch Testing dan Perbaikan.md#penilaian-per-fase>). |
+| Tujuan akhir | Periksa seluruh tujuan, hasil, selisih dan keputusan akhir di Review. |
+
+Perbarui hanya sumber yang terdampak. Jika pemuatan gagal, pertahankan tampilan terakhir, periksa revisi dan selesaikan masalah sebelum menggunakan bukti tersebut. Simpan indeks lama untuk pemeriksaan dampak, lalu sinkronkan sekali di akhir lingkup yang diizinkan setelah hasil tercatat.
 
 ## Indeks lokal
 

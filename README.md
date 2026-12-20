@@ -4,7 +4,9 @@
 
 *Where ideas take form.*
 
-Genora is an AI-agnostic development framework that enables AI agents to build, understand, document, maintain, and evolve software through a standardized, continuously updated project knowledge system.
+Genora helps a team and its AI tools keep project decisions, code and test results connected across sessions. The records live in Markdown alongside the project. You can open them in Genora Studio or read them in any editor.
+
+**Who does what?** Tell your AI assistant what you want. It checks the code, records the scope you agree on, proposes a roadmap and maps the affected screens, services and data. Within your authorization it implements and tests each task, then records the evidence. Genora Core checks the recorded IDs, relationships and evidence. Studio displays those records and highlights gaps. The AI runs in your chosen tool. Opening Studio starts no coding agent.
 
 [Install the plugin](#install-the-plugin) · [Try Genora Studio](#try-genora-studio) · [Map an existing project](#work-with-your-own-project) · [Browse the standards](plugin/standards/README.md)
 
@@ -20,7 +22,7 @@ The name *Genora* draws on *genesis*, a beginning, and *aurora*, the first light
 
 ## Try Genora Studio
 
-You can explore Studio independently of Codex. Install Git, **Node.js 22.12 or later**, and npm. The first setup may need network access. An [offline setup](plugin/skills/development-workflow/references/Installation.md) is also available.
+You can explore Studio independently of Codex. Install Git, **Node.js 22.12 or later**, and npm. The first setup may need network access. An [offline setup](plugin/skills/development-workflow/references/Installation.md) is also available. Use a kit matching the host platform and Node version. The [host matrix](plugin/RELEASE.md#cakupan-dukungan) distinguishes Windows x64 test targets from hosts that still need verification. A browser preview alone cannot verify a native app.
 
 ```sh
 git clone https://github.com/GlennAyden/Genora.git
@@ -90,6 +92,12 @@ Run commands from [`change-site`](plugin/skills/development-workflow/scripts/cha
 
 **Scanning is static.** It can find routes, handlers, references to data models, and test declarations within the selected scope. Review those suggestions against the code. A model name alone cannot establish the physical database schema. The scanner does not run the application or its tests.
 
+Once you have project records, set `<docs>` to the existing documentation directory, such as `<repo>/.room`. From `change-site`, run the following command and open the printed local URL.
+
+```sh
+node open.mjs "<docs>" --read-only --port 0
+```
+
 In **Health → Import checks**, inspect each result separately. An accepted import can still have an unverified build or no runtime evidence. The [import guide](plugin/skills/studio-content/references/Import.md) covers multi-product repositories, partial checkouts, and migration on a separate copy.
 
 ## Project standards
@@ -115,7 +123,7 @@ Replace example IDs with those from your records. In **Engineering → Integrati
 
 ## Releases and versioning
 
-The [4.4.0 working version](plugin/RELEASE.md) includes the [interactive full-stack canvas](plugin/skills/studio-content/references/Import.md#peta-full-stack), per-record documentation checks, source and contract analysis, regression plans and evidence checks in Studio. Impact reports distinguish selected endpoints and possible HTTP links from resolved call paths. The latest tagged release is [4.2.0](https://github.com/GlennAyden/Genora/releases/tag/v4.2.0). The clone instructions above follow `main`.
+[Genora 4.5.0](plugin/RELEASE.md) connects Workspace and Development. Follow a task from a release to its test evidence, or open the matching screen variant from a design decision. The [full-stack canvas](plugin/skills/studio-content/references/Import.md#peta-full-stack) and code graph help trace a change across the interface, services and data. Existing projects and Classic Studio links remain available. The clone instructions above follow `main`.
 
 Genora keeps one working version throughout an iteration. The [manifest](plugin/.codex-plugin/plugin.json) gives the checkout version, and the [source snapshot](plugin/source-snapshot.json) records package hashes. See [versioning](plugin/skills/development-workflow/references/Versioning.md) for release decisions and the [installation guide](plugin/skills/development-workflow/references/Installation.md) for upgrades and recovery.
 

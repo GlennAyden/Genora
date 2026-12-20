@@ -55,6 +55,18 @@ test('reverse impact is finite and distinct for cycles and indirect dependencies
  const tasks=[{id:'x',depends:['z']},{id:'y',depends:['x','x']},{id:'z',depends:['y']}]
  assert.deepEqual(impact(deliveryIndex({tasks}),'x'),{cycle:true,affected:['y','z']})
 })
+test('milestones and task rows normalize intra-phase and cross-phase dependencies without rewriting input',()=>{
+ const rows=[{id:'last',milestone:'B',depends:['second']},{id:'second',milestone:'A',depends:['first']},{id:'first',milestone:'A'}]
+ const groups=milestones(rows)
+ assert.deepEqual(groups.map(g=>g.name),['A','B'])
+ assert.deepEqual(groups[0].items.map(t=>t.id),['first','second'])
+ assert.deepEqual(roadmap(rows).rows.map(t=>t.id),['first','second','last'])
+ assert.deepEqual(rows.map(t=>t.id),['last','second','first'])
+ rows[2].depends=['last']
+ const conflicted=milestones(rows)
+ assert.ok(conflicted.every(g=>g.orderConflict))
+ assert.equal(conflicted.flatMap(g=>g.items).length,rows.length)
+})
 test('legacy bookmarks reach the release owner, exact release IDs and filters retain the requested target',()=>{
  const {mode,canonical}=readView(new URL('http://localhost/studio.html?view=Tugas&feature=F#releases'),['Tugas','Releases'])
  assert.equal(mode,'Releases')

@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react'
-import {neededDetails} from './performance-data.mjs'
+import {neededDetails,readDetail} from './performance-data.mjs'
 import {registerSnapshot} from './snapshot-index.mjs'
 export const model=registerSnapshot(JSON.parse(document.getElementById('data').textContent))
 const requests=new Map()
@@ -8,7 +8,7 @@ async function read(key){
  if(!/^assets\/detail-[a-f0-9]{64}\.json$/.test(path))throw Error('Invalid detail file')
  const response=await fetch(path,{cache:'no-store',mode:'same-origin'})
  if(!response.ok)throw Error('Missing detail file')
- model.content[key]=await response.json()
+ model.content[key]=await readDetail(path,response)
 }
 function load(key){
  if(!requests.has(key))requests.set(key,read(key).catch(e=>{requests.delete(key);throw e}))

@@ -59,7 +59,7 @@ Untuk penambahan fitur yang memakai dokumen 05 (Plan), mulai isi Plan dengan flo
 
 ### Peta awal Brief dan website review
 
-Awali isi Brief, setelah judul dan sebelum identitas, dengan peta layar/navigasi frontend dari atas ke bawah. Tampilkan cabang peran relevan dan hubungan dengan produk yang sudah ada. Tambahkan peta hierarki bila produk mempunyai beberapa program atau turunan. Tampilkan diagram backend tersendiri yang mengikuti tindakan pada layar dari masukan sampai hasil. Diagram Brief menjelaskan produk dan status cakupannya; flowchart Plan tetap menjelaskan urutan pengerjaan.
+Setelah cakupan disepakati dan dicatat, awali isi Brief, setelah judul dan sebelum identitas, dengan peta layar/navigasi frontend dari atas ke bawah. Tampilkan cabang peran relevan dan hubungan dengan produk yang sudah ada. Tambahkan peta hierarki bila produk mempunyai beberapa program atau turunan. Tampilkan diagram backend tersendiri yang mengikuti tindakan pada layar dari masukan sampai hasil. Diagram Brief menjelaskan produk dan status cakupannya; flowchart Plan tetap menjelaskan urutan pengerjaan.
 
 Gunakan simpul ringkas, legenda garis, serta lima status teks dan warna yang konsisten: **Done**, **In progress**, **Adaptasi**, **To do**, **Perlu definisi**. Status harus memiliki bukti dan batas program/lingkungan; bedakan fitur existing, pekerjaan baru, serta integrasi yang belum diverifikasi. Jangan menggambar ulang kartu layar untuk memelihara peta. [Panduan peta dan situs perubahan](<01 - Peta dan Situs Perubahan.md>) menjelaskan arti status, contoh Mermaid, cara membangun situs, dan batch pemeriksaannya.
 

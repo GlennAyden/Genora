@@ -111,3 +111,54 @@ test('suggested paths are projected from scanner references and never inferred a
  assert.equal(index.suggestions.has('unrelated'),false)
  assert.ok(index.limits.some(l=>l.includes('incomplete path')))
 })
+
+test('an off-window direct relation can be focused without losing the previous overview',()=>{
+ const nodes=[node('A','screen'),...Array.from({length:52},(_,i)=>node('n'+i)),node('E')]
+ const edges=nodes.slice(1).map(n=>link('A',n.id))
+ const index=flowIndex({nodes,edges})
+ const overview=()=>flowFrame(index,flowTrace(index,index.defaultId)).nodes.map(row=>row.node.id)
+ const before=overview()
+ assert.equal(before.includes('E'),false)
+ assert.equal(index.byId.get('A').outgoing.at(-1).to,'E')
+ const focused=flowFrame(index,flowTrace(index,'E'))
+ assert.deepEqual(focused.nodes.map(n=>n.node.id).sort(),['A','E'])
+ assert.deepEqual(overview(),before)
+})
+
+test('language coverage is optional in older maps and distinguishes unknowns from zero',()=>{
+ const rows=[{name:'Ruby',ext:'.rb',parser:'unavailable',selected:1,parsed:0,framework:'not evaluated',calls:null,declarations:null,unresolved:null}]
+ assert.deepEqual(flowIndex({analysis:{languages:rows}}).languages,rows)
+ assert.deepEqual(flowIndex({}).languages,[])
+ assert.deepEqual(flowIndex({analysis:{languages:[null,{}]}}).languages,[])
+})
+
+test('the inspector retains candidate states and await locations on a shared line',()=>{
+ const nodes=['a','b'].map(id=>({id,kind:'service',label:id,confidence:'observed'}))
+ const edges=[{state:'fulfilled'},{state:'rejected'},{awaited:true}].map(site=>({from:'a',to:'b',kind:site.state?'callback':'call',confidence:'candidate',site:{...site,line:4,column:8}}))
+ const model=flowIndex({nodes,edges})
+ assert.deepEqual(model.links[0].relations.map(x=>x.label),['Callback · fulfilled · L4:8','Callback · rejected · L4:8','Call · awaited · L4:8'])
+})
+
+import {foldMap} from './flow-canvas.mjs'
+test('folding preserves jumps, internal edges, a reverse cycle and the focused node without inventing links',()=>{
+ const flow={nodes:[...'ABCDE'].map(id=>node(id,'service',{source:id+'.ts:1'})),
+  edges:['AB','BC','CD','DE','AE','EB'].map(([a,b])=>link(a,b)),code:{rows:[...'BCD'].map(id=>({kind:'module',path:id+'.ts',groupId:'mid'}))}}
+ const before=JSON.stringify(flow),model=flowIndex(flow)
+ const folded=foldMap(model,new Set(['mid']),'A')
+ assert.deepEqual(folded.model.links.map(e=>e.from+e.to),['AE'])
+ assert.deepEqual(folded.links.map(e=>e.from+e.to),['AB','BC','CD','DE','EB'])
+ assert.ok(foldMap(model,new Set(['mid']),'B').model.byId.has('B'))
+ assert.equal(flowFrame(folded.model,undefined,true).links.length,1)
+ assert.equal(foldMap(model,new Set()).model,model)
+ assert.equal(JSON.stringify(flow),before)
+})
+
+test('reveal pins both endpoints and the chosen line even beyond the incoming window',()=>{
+ const ids=Array.from({length:110},(_,i)=>'src'+i)
+ const model=flowIndex({nodes:[...ids,'hub'].map(id=>node(id)),edges:ids.map(id=>link(id,'hub'))})
+ const selected=model.links.at(-1)
+ const layout=flowFrame(model,flowTrace(model,'hub','both',selected),true)
+ assert.ok(layout.nodes.some(row=>row.node.id===selected.from))
+ assert.ok(layout.links.some(row=>row.edge.id===selected.id))
+ assert.equal(model.links.length,110)
+})

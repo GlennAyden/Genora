@@ -65,3 +65,30 @@ test('scoped discovery does not execute SQL or infer runtime success',t=>{
  assert.ok(!JSON.stringify(scan.database).includes('NO_PAYLOAD'))
  assert.equal(scan.backend.operations.length,0)
 })
+
+test('a recorded local path preserves distinct symbols in one file without discovery or synthetic HTTP',()=>{
+ const m=model()
+ m.bindings=[{id:'BTN',screenId:'UI',actionId:'SEND',source:'src/app.ts#onSave',handler:'onSave'}]
+ const op=m.endpoints[0]
+ delete op.method;delete op.path
+ Object.assign(op,{kind:'local',handler:'commitOrder',source:'src/app.ts#commitOrder'})
+ const out=trace(m,'SEND')
+ assert.equal(out.nodes.find(n=>n.id==='BTN').source,'src/app.ts#onSave')
+ assert.equal(out.nodes.find(n=>n.id==='POST').handler,'commitOrder')
+ assert.equal(out.operations.find(o=>o.id==='POST').path,undefined)
+ assert.ok(out.operations.some(o=>o.steps.some(s=>s.entityId==='ITEMS')))
+ assert.ok(!out.operations.some(o=>o.id==='OTHER'))
+ assert.match(out.scope,/No runtime/)
+})
+
+test('36-12 a scheduled job sharing a service does not imply a screen or an HTTP call',()=>{
+ const m=model()
+ const task=m.endpoints.find(x=>x.id==='OTHER')
+ task.executionPath=[{kind:'query',entityId:'BOOKS',action:'read',label:'Inspect inventory'}]
+ const r=trace(m,'OTHER')
+ assert.deepEqual(r.operations.map(o=>o.id),['OTHER'])
+ assert.ok(r.nodes.some(n=>n.id==='BOOKS'))
+ assert.ok(!r.nodes.some(n=>['UI','SEND','POST'].includes(n.id)))
+ assert.equal(r.operations[0].path,undefined)
+ assert.match(r.scope,/No runtime/)
+})

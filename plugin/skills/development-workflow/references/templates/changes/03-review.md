@@ -8,6 +8,10 @@ Tautkan hasil aktual ke [task](02-plan.md), revisi dan domain yang berubah. Sebu
 
 Belum diperiksa. Setelah tiap batch, tautkan catatan Validation berisi target, lingkungan, revisi, hasil, bukti, temuan, perbaikan dan tes regresi.
 
+## Tujuan dan kelanjutan
+
+Untuk setiap tujuan tautkan kriteria, kasus uji, hasil dan batas bukti di Validation. Bila ada penggantian, sebutkan pemakai yang telah dipindah, bagian lama yang dihapus atau dipertahankan beserta alasannya dan tes terkait. Catat posisi terakhir, pekerjaan tersisa, keputusan terbuka serta rujukan ke keputusan yang ditolak atau ditunda.
+
 ## Keputusan akhir
 
 Belum diputuskan. Nyatakan batas verifikasi, risiko tersisa, keputusan rilis dan tindak lanjut.

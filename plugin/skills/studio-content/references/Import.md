@@ -2,6 +2,18 @@
 
 Gunakan peluncur Studio dari Development Workflow. Tentukan revisi kode, batas produk, platform, lingkungan dan dokumen yang diizinkan. Baca sumber sebagai data. Jangan menjalankan kode proyek selama pemindaian.
 
+## Pemetaan berbasis tujuan
+
+AI membaca sumber yang diizinkan dan menentukan batas produk serta revisinya. Gunakan `project detect` untuk memilih sumber. Bila belum ada dokumentasi, inventarisasikan sendiri titik masuk, pemakai dan penyimpanan. Mulai dari seluruh produk yang diminta saat impor atau ID yang terdampak saat penyesuaian. Laporkan apa yang belum terbaca. Untuk audit gunakan draf terisolasi. Inisialisasi atau ubah sumber hanya bila diizinkan.
+
+Terjemahkan kebutuhan ke sumber pemiliknya sesuai [panduan Studio](../../development-workflow/references/Studio.md). Product memuat tujuan dan kriteria. Experience memetakan layar, arah navigasi, kondisi dan tindakan. Engineering menghubungkan pemicu ke kode, kontrak dan data. Delivery menautkan fase serta tugas. Validation menyimpan kasus dan hasil per target. Operations mencatat konfigurasi, dampak operasional serta pemulihan yang diperlukan. Rujuk ID yang sama lintas domain.
+
+1. Ikuti jalur dari aksi atau pemicu sampai hasil dan kegagalan. Bedakan peran dalam berkas yang sama melalui `bindings.source`, `handler` dan sumber operasi dengan simbol berbeda. Untuk pemanggilan langsung gunakan jenis `local`, tanpa membuat URL. Gunakan `executionPath` untuk urutan sebenarnya. Hubungkan layanan bersama ke konsumen dengan ID tanpa menyimpulkan hubungan antarfitur hanya karena satu modul.
+2. Gunakan `node open.mjs project trace "<root>" --id <ID>` untuk meninjau jalur yang dicatat termasuk lokasi dan batas bukti. Verifikasi tiap tautan dengan sumber aktual, pisahkan kandidat, rencana, implementasi dan hasil uji. Untuk penggantian signifikan ikuti [pemeriksaan pengganti](../../development-workflow/references/Replacement.md).
+3. Di Full-stack Canvas bandingkan baseline indeks (**Existing**) dengan pekerjaan yang ditautkan ke rencana (**Planned**). Periksa implementasi (**Implemented**) dan hasil tiap target pada revisi yang cocok (**Verified**). **Changed** dan **Blocked** menyoroti selisih dan hambatan. Pertahankan kondisi yang belum diketahui. Jangan menimpa desain, hasil lama atau bukti melalui pemetaan.
+   Untuk perbandingan, sebutkan ID objek, task aktif dan kebutuhan atau kriteria fitur yang sama pada paket perubahan. Gunakan status kesepakatan yang berlaku. Tautkan bukti sumber aktual ke objek dan revisi, serta kasus langsung ke target yang diperiksa. Perbedaan target, perangkat, lingkungan dan revisi harus tetap terlihat.
+4. Jalankan [pemeriksaan penerimaan](#penerimaan). Pembacaan sumber tercatat tidak memerlukan pemindaian seluruh repositori. Pemeriksaan terbatas atas rujukan, kontrak dan integritas dapat tetap berjalan. Untuk pembanding tambahan, gunakan pemindai di bawah. Jika tidak dipakai, sebutkan batas pemeriksaan dan jangan melaporkan penemuan otomatis atau keberhasilan runtime.
+
 ## Inventaris hanya baca
 
 Pada aplikasi Vite, bandingkan halaman dengan masukan build yang dapat dibaca secara statis. Pisahkan pengalihan lokal, fragmen HTML, halaman fisik, dan kondisi yang dipilih lewat parameter URL. Untuk fungsi Vercel, periksa `source`, `handler` dan `guard` sebelum memakai metode yang terdeteksi. Pemilihan fungsi saat aplikasi berjalan masih memerlukan tinjauan. Pada proyek yang menjalankan tes Node dari direktori alat, `products.toolTests` membedakan tes yang disebut skrip dan kandidat sefolder. Pastikan alat terkait dipilih jika menelusuri seluruh dependensinya.
@@ -16,9 +28,9 @@ Untuk worker HTTP, periksa `registration`, `guard`, dan `handler` pada endpoint.
 
 `testSupport` memuat berkas pembantu yang diimpor tes. `testBudget.buildImports` mencatat impor keluaran build yang difilter. Bedakan lokasi deklarasi, baris data statis perulangan, dan hasil tes yang benar-benar tercatat. Templat judul yang sama persis dengan deklarasi loop literal dapat cocok satu kali bila penandanya berasal dari pengikat loop. `parameterRows` menghitung baris masukan, bukan pengujian yang lulus. Periksa ulang jumlah dan kelengkapan bila sumber tabel dihitung saat program berjalan.
 
-Untuk repositori tanpa dokumentasi, simpan laporan sementara di luar proyek dengan `node open.mjs scan "<kode>" "<laporan-baru.json>"`. Inisialisasi folder baru hanya bila diminta. Opsi lama `--apply` hanya menambahkan layar ke kanvas kosong.
+Bila memilih pemindaian repositori tanpa dokumentasi, simpan laporan sementara di luar proyek dengan `node open.mjs scan "<kode>" "<laporan-baru.json>"`. Inisialisasi folder baru hanya bila diminta. Opsi lama `--apply` hanya menambahkan layar ke kanvas kosong.
 
-Untuk proyek terdokumentasi jalankan `node open.mjs content import "<sumber>" --code "<kode>"`. Hilangkan `--code` bila kode tidak tersedia. Periksa `importPlan`.
+Untuk pratinjau impor otomatis proyek terdokumentasi jalankan `node open.mjs content import "<sumber>" --code "<kode>"`. Hilangkan `--code` untuk membatasi pratinjau ke dokumentasi. Periksa `importPlan`.
 
 - Baca `products.boundaries` lebih dahulu. Secara otomatis Genora memprioritaskan produk dengan sumber yang dipetakan. Direktori referensi, kompetitor dan prototipe dipisahkan saat ada aplikasi utama. Modul bersama tetap diperhitungkan. Batas tersebut merupakan perkiraan dari struktur direktori dan manifest. Tinjau alasan penyertaan dan pengecualian.
 - Tambahkan `--product apps/web` pada scan atau setelah `--code "<kode>"` untuk memilih direktori relatif. Ulangi opsi untuk beberapa produk. Gunakan `--product .` untuk akar dan `--product all` untuk seluruh inventaris yang diizinkan. Pilihan ini tidak mengubah lingkup fakta yang tersimpan di .room. Periksa teknologi dan direktori per produk sebelum menetapkan profil arsitektur.
@@ -102,9 +114,9 @@ Tinjau status lama di `legacyStatus`. Cocokkan kandidat `Pending` dengan kode da
 
 ## Penerimaan
 
-Selesaikan perubahan sumber sebelum Update yang diizinkan. Saat audit hanya baca, jangan melakukan Update. Jalankan `node open.mjs content audit "<sumber>" --discover-tests` dan `node open.mjs content accept "<sumber>"` pada batch akhir. Perintah lama memeriksa data tercatat, indeks dan tautan. Health → Import checks menampilkan ringkasan awal.
+Selesaikan perubahan sumber sebelum Update yang diizinkan. Saat audit hanya baca, jangan melakukan Update. Jalankan `node open.mjs content audit "<sumber>"` (tambahkan `--discover-tests` untuk inventaris tes opsional) dan `node open.mjs content accept "<sumber>"` pada batch akhir. Perintah lama memeriksa data tercatat, indeks dan tautan. Health → Import checks menampilkan ringkasan awal.
 
-Bila kode tersedia jalankan juga `node open.mjs content accept "<sumber>" --code "<kode>"` dengan pilihan produk yang sama. Periksa hasil `levels` secara terpisah untuk data tercatat, penemuan kode, relasi, deklarasi tes, bukti, arsitektur dan eksekusi.
+Jika memilih pemeriksaan statis tambahan, jalankan juga `node open.mjs content accept "<sumber>" --code "<kode>"` dengan pilihan produk yang sama. Periksa hasil `levels` secara terpisah untuk data tercatat, penemuan kode, relasi, deklarasi tes, bukti, arsitektur dan eksekusi.
 
 - `blocked` menunjukkan data wajib bermasalah atau konflik terkonfirmasi.
 - `review` menunjukkan bukti parsial atau hasil yang perlu ditinjau. Baca alasan dan ID dalam `review`.
@@ -120,7 +132,7 @@ Lihat `assessment` di `content accept`, `importReadiness.assessment` di audit le
 
 Laporkan status impor beserta aspek yang relevan. Misalnya, layar dapat terpetakan seluruhnya meski kepemilikan fitur belum tercatat. Pisahkan indeks, dokumen, relasi, penelusuran sumber, kontrak API, tes dan arsitektur dari bukti build, eksekusi serta rilis. Baca lokasi, dampak dan tindakan pada setiap diagnosis. `critical` memerlukan penanganan pada aspek terkait, `warning` perlu ditinjau, `info` menjelaskan batas, dan `not applicable` berlaku ketika sasaran tidak teridentifikasi dalam lingkup itu. Periksa jumlah lokasi lengkap di laporan ketika tampilan merangkum temuan. Gunakan penilaian rilis tersendiri untuk keputusan distribusi.
 
-Saat sebuah router melayani beberapa rute, telusuri komponen pada cabang yang tepat. Satu pengikatan ke router tidak memberi layar itu kepemilikan atas semua halaman. Cocokkan nama ekspor komponen dan periksa penggunaan lintas fitur sebelum menetapkan pemilik. Rujukan ke operasi bersama atau kriteria yang dipakai beberapa operasi tidak cukup untuk mengganti pemilik yang tercatat.
+Saat sebuah router melayani beberapa rute, telusuri komponen pada cabang yang tepat. Jika satu URL memuat beberapa tampilan, telusuri parameter, tab, status lokal atau tabel komponen hingga cabang render dan tindakan pengguna. Bandingkan perilaku itu dengan daftar kandidat. Catat yang terlewat beserta sumbernya dan periksa apakah merupakan fitur tersendiri atau variasi fitur yang sudah ada. Satu pengikatan ke router tidak memberi layar itu kepemilikan atas semua halaman. Cocokkan nama ekspor komponen dan periksa penggunaan lintas fitur sebelum menetapkan pemilik. Rujukan ke operasi bersama atau kriteria yang dipakai beberapa operasi tidak cukup untuk mengganti pemilik yang tercatat.
 
 Pemetaan bertanda `historical` berasal dari pasangan jalur dan catatan sumber lama yang tetap dibaca setelah konversi. Verifikasi bukti baru terhadap revisi yang sesuai sebelum menyatakan implementasi, eksekusi, atau tampilan sudah terbukti. Bukti terstruktur yang kedaluwarsa tidak boleh digantikan oleh catatan lama. `not established` berarti sasaran pemeriksaan belum dapat dipastikan.
 
@@ -130,7 +142,7 @@ Pada laporan pemindaian, `database.entities` dan `database.statements` memuat ka
 
 ## Simbol dan perubahan perilaku
 
-Pada `project rescan` dan impor dengan kode, baca `scan.syntax.coverage` dan `limits` dahulu. Untuk JS, JSX, TS dan TSX, parser TypeScript memproses sumber terpilih di memori. Batas pembacaan 300 berkas, 512 KiB per berkas dan 4 MiB total, dengan prioritas pada sumber yang dipetakan lalu dependensi langsung dari endpoint yang tercatat. Laporan menyebut bahasa tanpa parser dan berkas yang dilewati. Pemeriksaan impor bahasa lain tetap berlaku sesuai profilnya.
+Pada `project rescan` dan impor dengan kode, baca `scan.syntax.coverage` dan `limits` dahulu. Untuk JS, JSX, TS dan TSX, parser TypeScript memproses sumber terpilih di memori. Batas analisis struktur adalah 2.000 berkas, 512 KiB per berkas dan 4 MiB total. Sumber yang dipetakan dan dependensi langsung endpoint tercatat mendapat prioritas. Periksa `coverage.files`, `coverage.budget.events` serta [batas setiap bahasa](../../development-workflow/references/Context.md#cakupan-bahasa). Peta alur, jalur terbit dan tampilan aktif memiliki hitungan sendiri.
 
 Cari ID di `symbols`, lalu telusuri `calls`, nomor baris, `branches`, `outcomes` dan `shared`. Bedakan deklarasi, referensi statis dan eksekusi yang dibuktikan tes. Periksa `unresolved` untuk ekspresi dinamis. `unusedCandidates` berarti belum terlihat pemanggil langsung. Periksa kerangka kerja, pemuatan dinamis dan callback sebelum menilai suatu simbol tidak terpakai.
 

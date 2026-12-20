@@ -1,0 +1,46 @@
+#gw dialog:has(>.gw-find){max-width:min(962px,94vw);max-height:92dvh}
+#gw dialog:has(>.gw-find-quality){max-width:min(1200px,94vw)}
+#gw .gw-find{display:flex;flex-direction:column;gap:18px;min-height:min(604px,90dvh);padding:22px 26px 26px}
+#gw .gw-find>div:first-child{border-bottom:1px solid var(--fine);padding-bottom:18px}
+#gw .gw-find>div:first-child>.gw-btn{float:right;min-width:44px}
+#gw .gw-find>div:first-child>small{color:var(--link);font-size:12px;text-transform:uppercase}
+#gw .gw-find h2{margin:14px 0 15px;font-size:26px;line-height:32px}
+#gw .gw-find-controls,#gw .gw-find-foot{display:flex;gap:10px;flex-wrap:wrap}
+#gw .gw-find-controls input{flex:1}
+#gw .gw-find-grid{display:grid;gap:12px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#gw .gw-find-grid .gw-row{color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:62px;font-size:15px;font-weight:560}
+#gw .gw-find-grid .gw-row small{font-size:13px;font-weight:400;color:var(--dim);line-height:18px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#gw .gw-find-foot{margin-top:auto}
+#gw .gw-find-foot .gw-btn{flex:1;min-width:110px}
+#gw .gw-find-quality{min-height:min(810px,90dvh);padding:30px 37px}
+#gw .gw-find-quality .gw-find-grid{gap:22px}
+#gw .gw-find-quality .gw-row,#gw .gw-find-knowledge .gw-row{background:var(--control)}
+#gw .gw-find-grid a:hover{border-color:var(--link)}
+#gw .gw-find-notice{margin-top:auto;padding:20px 16px;min-height:65px;color:var(--sub);background:var(--surface);border:1px solid var(--line);border-radius:10px}
+#gw .gw-find-notice+.gw-find-foot{margin-top:0}
+@media(min-width:1024px){
+ #gw .gw-find-map.gw-find-quality{padding:30px 43px 54px 37px;gap:29px}
+ #gw .gw-find-map.gw-find-quality>div:first-child{min-height:125px;padding:0;border:0}
+ #gw .gw-find-map.gw-find-quality>div:first-child>small{font-size:15px}
+ #gw .gw-find-map.gw-find-quality h2{font-size:32px;line-height:40px;margin:18px 0 16px}
+ #gw .gw-find-map.gw-find-quality p{font-size:17px}
+ #gw .gw-find-map.gw-find-quality .gw-find-grid{gap:29px 22px}
+ #gw .gw-find-map.gw-find-quality .gw-row{min-height:66px}
+ #gw .gw-find-map.gw-find-quality .gw-row small{font-size:14px;color:var(--sub)}
+ #gw .gw-find-map .gw-find-foot .gw-btn{min-height:39px}
+ #gw dialog:has(>.gw-find-knowledge){max-width:min(978px,94vw)}
+ #gw .gw-find-knowledge{min-height:min(810px,90dvh);padding:29px 28px 33px;gap:28px}
+ #gw .gw-find-knowledge .gw-find-grid{gap:17px 18px}
+ #gw .gw-find-knowledge:not(.gw-find-map) .gw-find-grid{grid-template-columns:1fr}
+ #gw .gw-find-knowledge .gw-row{min-height:68px}
+ #gw .gw-find-knowledge h2{font-size:28px;line-height:35px;margin:23px 0 17px}
+ #gw .gw-find-knowledge>div:first-child{min-height:148px}
+ #gw .gw-find-knowledge p{font-size:16px}
+}
+@media(max-width:680px){
+ #gw .gw-find,#gw .gw-find-quality{padding:16px;min-height:0}
+ #gw .gw-find .gw-find-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ #gw .gw-find-controls input{flex:0 0 100%}
+ #gw .gw-find-controls .gw-btn{flex:1}
+ #gw .gw-find h2{font-size:22px}
+}

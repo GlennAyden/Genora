@@ -71,3 +71,11 @@ test('partial registries retain both links without manufacturing records',()=>{
  assert.equal(registry.issues.length,2)
  assert.equal(registry.available,false)
 })
+
+import {readDetail} from './performance-data.mjs'
+import {createHash} from 'node:crypto'
+test('lazy Studio details must match the content hash of the loaded generation',async()=>{
+ const text='{"id":"one"}',path='assets/detail-'+createHash('sha256').update(text).digest('hex')+'.json'
+ assert.deepEqual(await readDetail(path,new Response(text)),{id:'one'})
+ await assert.rejects(()=>readDetail(path,new Response('{"id":"two"}')),/revision mismatch/)
+})

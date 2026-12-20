@@ -7,7 +7,7 @@ import {sourcePathResolver} from './scan-cases.mjs'
 export function contractSources(root,files,model,inv){
  const candidates=new Set(),limits=new Set()
  const resolve=sourcePathResolver(files)
- const keys=['entities','endpoints','bindings','screens','services','components']
+ const keys=['entities','endpoints','bindings','screens','services','components','implementations']
  const declarations=keys.flatMap(k=>Array.isArray(model[k])?model[k]:[])
  if(inv?.root)for(const entry of declarations){
   const raw=entry.source?.split('#')[0].replaceAll('\\','/')

@@ -1,3 +1,5 @@
+import {taskStatus} from './task-state.mjs'
+export {taskStatus}
 import {statusLabel} from './ui-status.mjs'
 import {records,knownTaskStatus} from './product-data.mjs'
 
@@ -7,24 +9,58 @@ export function taskSteps(task){
   status:typeof s?.status==='string'?statusLabel(s.status):''
  }))
 }
-export function taskStatus(t){
- const state=statusLabel(t.status)
- return state==='In Progress'?'In progress':state==='To do'?'Planned':state||'Unspecified'
-}
 export function progress(tasks){
  const active=tasks.filter(t=>taskStatus(t)!=='Cancelled')
  const done=active.filter(t=>taskStatus(t)==='Done').length
  const unknown=active.filter(t=>!knownTaskStatus({status:taskStatus(t)})).length
  return {done,total:active.length,unknown,cancelled:tasks.length-active.length}
 }
-export function milestones(tasks){
- const map=new Map()
- for(const t of tasks){
-  const key=String(t.milestone??'')
-  if(!map.has(key))map.set(key,[])
-  map.get(key).push(t)
+// Stable dependency-first walk. Keep every record visible, including a
+// legacy cycle. An unresolved group must never certify the order of work.
+function ordered(rows,needs){
+ const active=new Set(),seen=new Set(),items=[],stack=[]
+ let conflict=false
+ for(const root of rows){
+  stack.push(root)
+  while(stack.length){
+   const row=stack.at(-1)
+   if(seen.has(row)){stack.pop();continue}
+   if(active.has(row)){
+    active.delete(row);seen.add(row);items.push(row);stack.pop()
+    continue
+   }
+   active.add(row)
+   for(const dep of [...(needs.get(row)||[])].reverse()){
+    if(active.has(dep))conflict=true
+    else if(!seen.has(dep))stack.push(dep)
+   }
+  }
  }
- return [...map].map(([name,items])=>({name,items,...progress(items)}))
+ return {items,conflict}
+}
+export function milestones(tasks){
+ const map=new Map(),owners=new Map(),byId=new Map(),needs=new Map()
+ for(const t of tasks){
+  const name=String(t.milestone??'')
+  if(!map.has(name))map.set(name,{name,items:[]})
+  const phase=map.get(name)
+  phase.items.push(t)
+  owners.set(t,phase)
+  if(taskStatus(t)!=='Cancelled')byId.set(t.id,t)
+ }
+ for(const t of byId.values())for(const id of t.depends||[]){
+  const dep=byId.get(id)
+  if(!dep)continue
+  const same=owners.get(t)===owners.get(dep)
+  const item=same?t:owners.get(t)
+  if(!needs.has(item))needs.set(item,new Set())
+  needs.get(item).add(same?dep:owners.get(dep))
+ }
+ const phases=ordered(map.values(),needs)
+ return phases.items.map(phase=>{
+  const {items,conflict}=ordered(phase.items,needs)
+  return {name:phase.name,items,...progress(items),...(conflict||phases.conflict?{orderConflict:true}:{})}
+ })
 }
 export function deliveryIndex(m){
  const tasks=records(m.tasks),features=records(m.content?.features?.length?m.content.features:m.features)
@@ -90,7 +126,7 @@ export function roadmap(tasks,{query='',milestone='',status='',sort=''}={},index
  const groups=new Map(),phases=new Set(),statuses=new Set(taskOrder),matches=new Map(),rows=[]
  const wanted=status&&taskStatus({status})
  const includes=x=>String(x??'').toLowerCase().includes(needle)
- for(const t of tasks){
+ for(const {items} of milestones(tasks))for(const t of items){
   const state=taskStatus(t),phase=String(t.milestone??'')
   if(phase)phases.add(phase)
   statuses.add(state)

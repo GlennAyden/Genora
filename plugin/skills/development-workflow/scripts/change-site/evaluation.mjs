@@ -1,5 +1,5 @@
 import {runtimeIssues} from './runtime-proof.mjs'
-import {caseRows,targetGaps} from './target-evidence.mjs'
+import {caseRows,targetGaps,conflictCutoffs,afterInstant} from './target-evidence.mjs'
 import {regression} from './regression.mjs'
 // Evaluate cases separately for each environment. Never borrow a result from another target.
 export function evaluate(m,inv,now=Date.now()){
@@ -11,10 +11,13 @@ export function evaluate(m,inv,now=Date.now()){
    (e.fingerprint||e.revision)!==inv.fingerprints[e.targetId]
   evidenceState[e.id]=missing?'Missing':expired?'Outdated':'Valid'
  }
- const runIssues=Object.create(null)
+ const runIssues=Object.create(null),cutoff=conflictCutoffs(m.runs)
  for(const r of m.runs||[]){
   const test=inv.nodes.get(r.caseId)?.item||m.cases.find(c=>c.id===r.caseId)
-  const issues=runtimeIssues(m,r)
+  const issues=runtimeIssues(m,r),conflict=cutoff(r)
+  if(conflict&&r.result==='passed'&&afterInstant(r.at,conflict)&&
+   !(r.evidenceIds||[]).some(id=>afterInstant(inv.nodes.get(id)?.item?.at,conflict)))
+   issues.push('Bukti baru diperlukan setelah hasil yang bertentangan')
   if(m.schemaVersion&&m.testing?.revision&&r.revision!==m.testing.revision)issues.push('Revisi berbeda dari '+m.testing.revision)
   if(!r.evidenceIds?.length)issues.push('Bukti belum dilampirkan')
   for(const id of r.evidenceIds||[]){
@@ -31,7 +34,7 @@ export function evaluate(m,inv,now=Date.now()){
   let pass=rows.length>0
   for(const {run,required,...scope} of rows){
    const proven=run&&!runIssues[run.id]
-   const result=run?.result==='passed'&&!proven?'unverified':run?.result||'untested'
+   const result=scope.conflictIds?'blocked':scope.ambiguousRevisionIds?'unverified':run?.result==='passed'&&!proven?'unverified':run?.result||'untested'
    environmentResults.push({caseId:c.id,...scope,runId:run?.id,result,required})
    if(required&&result!=='passed')pass=false
   }

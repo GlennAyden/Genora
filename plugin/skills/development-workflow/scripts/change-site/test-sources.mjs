@@ -1,8 +1,9 @@
+import {sameIdentity,pathInfo,handleInfo} from './file-identity.mjs'
 import {scriptCode,testSignals} from './scan-test-signals.mjs'
 import {generatedPath,excludedSourceName} from './route-scan-files.mjs'
 export {testDeclarations} from './scan-test-signals.mjs'
 import {strictJSON} from './strict-json.mjs'
-import {closeSync,constants,fstatSync,lstatSync,opendirSync,openSync,readSync,realpathSync} from 'node:fs'
+import {closeSync,constants,opendirSync,openSync,readSync,realpathSync} from 'node:fs'
 import {basename,dirname,isAbsolute,join,relative} from 'node:path'
 
 // Repository discovery is advisory. Only declared cases and runs can satisfy a gate.
@@ -40,7 +41,7 @@ function inspect(base,path){
  let file=base,stat
  for(const part of path.split('/')){
   file=join(file,part)
-  stat=lstatSync(file,{throwIfNoEntry:false})
+  stat=pathInfo(file,{throwIfNoEntry:false})
   if(!stat)return null
   if(stat.isSymbolicLink())throw Error('Tautan simbolik dilewati.')
  }
@@ -51,14 +52,15 @@ function readText({file,stat},bytes=false){
  if(!stat.size||stat.size>maxBytes||stat.nlink!==1)throw Error('Berkas laporan tidak sesuai batas.')
  const fd=openSync(file,constants.O_RDONLY|(constants.O_NOFOLLOW||0))
  try{
-  const current=fstatSync(fd)
-  if(current.ino!==stat.ino||current.dev!==stat.dev||current.size!==stat.size)throw Error('Laporan berubah.')
+  const current=handleInfo(fd)
+  if(!current.isFile()||current.nlink!==1||!sameIdentity(current,stat)||current.size!==stat.size||(current.mtimeNs??current.mtimeMs)!==(stat.mtimeNs??stat.mtimeMs))throw Error('Laporan berubah.')
   const data=Buffer.alloc(stat.size)
   for(let i=0;i<data.length;){
    const n=readSync(fd,data,i,data.length-i)
    if(!n)throw Error('Laporan terpotong.')
    i+=n
   }
+  if(!bytes&&data.includes(0))throw Object.assign(Error('Binary source excluded'),{code:'BINARY'})
   return bytes?data:data.toString('utf8').replace(/^\uFEFF/,'')
  }finally{closeSync(fd)}
 }
@@ -79,21 +81,27 @@ export function discoveryPath(path){
  return router==='app'?/^(?:page|route)\.[jt]sx?$/.test(file):
   /^(?:[\w-]+|\[(?:\.\.\.)?[\w-]+\]|\[\[\.\.\.[\w-]+\]\])\.[jt]sx?$/.test(file)&&!candidate(file)
 }
-export function discoveryReader(root,{bytes=false,byteLimit=maxBytes}={}){
+export function discoveryReader(root,{bytes=false,byteLimit=maxBytes,fileBytes=512*1024}={}){
  const base=realpathSync.native(root)
  const fail=(code,msg)=>{throw Object.assign(Error(msg),{code})}
  if(!Number.isSafeInteger(byteLimit)||byteLimit<1||byteLimit>4*maxBytes)throw Error('Invalid scan budget')
+ if(!Number.isSafeInteger(fileBytes)||fileBytes<1||fileBytes>512*1024)throw Error('Invalid file budget')
  let remaining=byteLimit
- const read=path=>{
+ const prepare=path=>{
   if(!discoveryPath(path))fail('SCOPE','Out of scope')
   const ref=inspect(base,path)
   if(!ref)fail('MISSING','File not found')
   if(ref.stat.nlink!==1)fail('LINK','Linked file excluded')
-  if(ref.stat.size>512*1024)fail('FILE_LIMIT','File exceeds 512 KiB')
-  if(ref.stat.size>remaining)fail('BUDGET','Read budget exhausted')
-  remaining-=ref.stat.size
-  return ref.stat.size?readText(ref,bytes):bytes?Buffer.alloc(0):''
+  if(ref.stat.size>fileBytes)throw Object.assign(Error('File exceeds read budget'),{code:'FILE_LIMIT',size:ref.stat.size})
+  const size=ref.stat.size
+  return {size,consume(){
+   if(size>remaining)fail('BUDGET','Read budget exhausted')
+   remaining-=size
+   return size?readText(ref,bytes):bytes?Buffer.alloc(0):''
+  }}
  }
+ const read=path=>prepare(path).consume()
+ read.prepare=prepare
  read.usage=()=>({byteLimit,bytesRead:byteLimit-remaining})
  return read
 }

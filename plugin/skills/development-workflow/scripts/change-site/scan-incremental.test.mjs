@@ -95,3 +95,90 @@ test('failing to publish a scan never advances the reusable baseline',t=>{
  assert.equal(second.status,0,second.stderr)
  assert.deepEqual(JSON.parse(readFileSync(join(home,'second.json'))).incremental.impact.changed,['src/unit.js'])
 })
+
+import {scanEngineDigest} from './scan-incremental.mjs'
+test('bundled parser, lock and resolver versions affect cache identity',t=>{
+ const {root,write}=fixture(t)
+ for(const name of ['tree-sitter-kotlin.wasm','package-lock.json','scanner-distribution.json','resolver.mjs']){
+  write(name,'a')
+  const hash=scanEngineDigest(root)
+  write(name,'b')
+  assert.notEqual(scanEngineDigest(root),hash)
+ }
+})
+test('cache and full scan agree across multi-language reuse, moves, deletes and aborted writes',t=>{
+ const {root,write,run,home}=fixture(t)
+ write('cart.py','from pricing import cost\ndef checkout(): return cost()')
+ write('pricing.py','def cost(): return 10')
+ run()
+ assert.equal(run().metrics.languageReused,2)
+ write('pricing.py','def cost(): return 20')
+ assert.equal(run().metrics.languageReused,0)
+ rmSync(join(root,'pricing.py'))
+ write('other.py','def cost(): return 20')
+ assert.equal(run().metrics.languageReused,0)
+ const session=scanSession(root,{deferCache:true},{home})
+ const delayed=scanProject(root,{session})
+ write('cart.py','from other import cost\ndef checkout(): return cost()')
+ assert.equal(session.commit(),false)
+ assert.equal(delayed.incremental.reason,'source changed')
+ assert.ok(delayed.incremental.retryRequired)
+ assert.ok(delayed.incremental.limits.some(s=>s.includes('Retry a full scan')))
+ assert.ok(run().impact.changed.includes('cart.py'))
+ const held=scanSession(root,{deferCache:true},{home})
+ const report=scanProject(root,{session:held})
+ write('new.js','export const unrelated=1')
+ assert.equal(held.commit(),false)
+ assert.equal(report.incremental.retryRequired,true)
+ rmSync(join(root,'other.py'))
+ assert.equal(run().metrics.languageReused,0)
+})
+
+import {cacheStore} from './scan-cache-store.mjs'
+import {createHash} from 'node:crypto'
+import {realpathSync} from 'node:fs'
+test('different engine revisions never feed prior edges into impact or symbol deltas',t=>{
+ const {run,root,home}=fixture(t)
+ run()
+ const key=createHash('sha256').update(JSON.stringify([[],'','SCR-',[],''])).digest('hex')
+ const store=cacheStore(realpathSync(root),key,{home})
+ const {value}=store.load()
+ value.engine='previous'
+ assert.ok(store.save(value))
+ const r=run()
+ assert.equal(r.mode,'full')
+ assert.equal(r.reason,'engine changed')
+ assert.ok(r.limits.some(s=>s.includes('No comparable baseline')))
+ assert.equal(r.metrics.modulesReused,0)
+})
+
+test('warm baseline identity follows resolved parser binaries outside the project',t=>{
+ const {root,home,write}=fixture(t)
+ const digest=()=>scanEngineDigest(home,name=>join(root,name.replaceAll('/','_')))
+ for(const rel of ['web-tree-sitter','web-tree-sitter_tree-sitter.wasm','typescript']){
+  write(rel,'working')
+  const before=digest()
+  write(rel,'corrupt')
+  assert.notEqual(digest(),before)
+  rmSync(join(root,rel))
+  assert.notEqual(digest(),before)
+ }
+})
+
+test('one process reuses its loaded scanner but invalidates damaged, removed and replaced parser payloads',t=>{
+ const {root,write}=fixture(t)
+ const memo={files:new Map()},resolve=()=>join(root,'runtime.js')
+ const digest=()=>scanEngineDigest(root,resolve,memo)
+ write('runtime.js','live')
+ write('tree-sitter-kotlin.wasm','123')
+ const a=digest()
+ assert.equal(a,digest())
+ write('tree-sitter-kotlin.wasm','4567')
+ const b=digest()
+ assert.notEqual(b,a)
+ rmSync(join(root,'runtime.js'))
+ assert.notEqual(b,digest())
+ write('runtime.js','live')
+ assert.equal(digest(),b)
+ assert.ok(memo.files.size<=8)
+})

@@ -1,8 +1,12 @@
-# Genora Studio 4.4.0 · panduan proyek
+# Genora Studio 4.5.0 · panduan proyek
 
 Baru menggunakan Studio? Mulai dari [tugas pertama](FirstSteps.md).
 
-## Delivery · 4.4.0
+## Workspace dan Development
+
+Buka `studio.html?workspace=overview` untuk menelusuri produk, fitur, layar, arsitektur, hasil uji dan operasi. Buka `studio.html?development=overview` untuk mengikuti satu perubahan dari diskusi hingga serah terima. Board dan List membaca kumpulan tugas yang sama. Gunakan ID tugas, percobaan, target dan revisi untuk memeriksa bukti saat berpindah area. Periksa varian layar yang sama saat kembali ke Design. Simulasi tersedia di Settings → Developer Tools dan terpisah dari data proyek. Tautan lama melalui `?view=` tetap didukung.
+
+## Delivery · 4.5.0
 
 Buka Delivery untuk progres dan hambatan. Di `?view=Tasks`, Board mengelompokkan status, Roadmap mengikuti urutan milestone di sumber, dan List membandingkan kolom. Progres milestone mencakup seluruh tugas dalam lingkup proyek atau fitur aktif, sedangkan jumlah yang ditampilkan mengikuti filter. Hitungan selesai memakai Done di luar Cancelled. Jangan mengasumsikan penyelesaian langkah tanpa status atau menyimpulkan alasan hambatan dari prasyarat.
 
@@ -41,6 +45,12 @@ Di Screens gunakan List untuk membandingkan status atau Grid untuk melihat gamba
 Pilih layar untuk meninjau bukti, varian, aksi masuk dan keluar. Status pengerjaan terpisah dari jumlah varian yang memiliki capture. Visual review mengacu pada verifikasi visual layar. Wireflow membuka diagram dan Related work mengelompokkan tautan teknis. Back to Screens mengembalikan konteks daftar. Escape menutup detail.
 
 Di Canvas, Sitemap menampilkan induk yang tercatat atau navigasi jika tidak ada hierarki. User flow menampilkan tindakan dan Wireflow menambahkan pratinjau. Gunakan Filters untuk peran, perangkat, kondisi dan varian. Find screens serta Connections menelusuri layar dan hubungan.
+
+Pada tab Exploration, gunakan gambar kecil atau tombol panah untuk mengganti alternatif yang dilihat. Tombol Home dan End pada deretan gambar membuka alternatif pertama dan terakhir. Pilih gambar utama untuk memperbesar, atau buka Open original. Parameter xp_option hanya menyimpan tampilan pada tautan. All design options menampilkan seluruh alternatif berdampingan. Periksa kondisi layar dan bukti di Preview atau Compare. Design details di kedua tab menyediakan rincian serta tautan ke gambar asli. Di Exploration, Open original membuka alternatif yang sedang dilihat. Gambar umum ditandai General preview. Bila varian tidak tersedia, periksa More previews untuk varian lain.
+
+Pada pratinjau hanya baca, Viewing option hanya mengganti gambar. Saat penyuntingan tersedia, gunakan Active option atau tombol Select untuk menetapkan pilihan sementara. Tentukan cakupan jika beberapa layar berada dalam eksplorasi yang sama. Lengkapi alasan dan buka Preview changes. Tinjau layar, pilihan dan dampak pada aset sebelum konfirmasi. Cancel mengembalikan pengguna ke formulir tanpa menyimpan perubahan.
+
+Pada tab Preview, pilih perangkat lalu pilih kondisi di galeri atau gunakan panah Previous state dan Next state. Galeri berada di kiri dan berubah menjadi deretan mendatar pada area sempit. Pilih judul States untuk melipat atau membuka galeri. Tombol panah tetap aktif ketika galeri dilipat. Posisi panel diingat per proyek selama sesi tab bila penyimpanan browser tersedia. Kondisi yang hanya memiliki aksi tetap muncul. Pilih varian bila tersedia beberapa tema atau orientasi. Pemilih sumber di bawah gambar mencakup desain, prototipe, tangkapan implementasi dan desain sebelumnya sesuai berkas yang tersedia. Ukuran menunjukkan dimensi asli sumber aktif. Desain sebelumnya hanya tersedia untuk dilihat. Status bukti mengikuti pemeriksaan pada varian tersebut. Buka Design details untuk melihat konteks layar, keputusan, penjelasan bukti dan tautan ke gambar asli. Tahap desain dan navigasi ke Screens, Prototype, Assets serta Validation tetap terlihat ketika rincian ditutup. Ketika tahap menunjukkan Awaiting Selection, Review options membuka Exploration untuk layar dan varian aktif. Tombol ini tidak menyimpan pilihan. Tahap dihitung otomatis dari data dan bukti.
 
 Design memilih Exploration saat tersedia alternatif, Compare untuk beberapa gambar, atau Preview untuk meninjau satu gambar dan varian kosong. Gunakan xp_design=Preview, Exploration atau Compare untuk menautkan tab tertentu. Pencarian layar menerima ID, nama dan rute. Gunakan Fit, 1:1, tombol panah atau seret untuk memeriksa gambar. Tautan ke Screens, Prototype, Assets dan Validation mempertahankan konteks asal. Compare menyediakan tampilan berdampingan, overlay, slider dan peta selisih sesuai bukti. Persentase memakai jumlah piksel yang melampaui toleransi terhadap seluruh piksel gambar. Periksa tahap, persetujuan dan bukti secara terpisah. Selisih nol tidak menjamin verifikasi. Tinjau gambar identik antarvarian melalui Assets. Berkas identik dapat dipakai bersama secara sah.
 
@@ -100,10 +110,12 @@ Baca indeks, instruksi pengguna dan sumber terkait. Ikuti aturan proyek eksplisi
 | validation.md | Strategi dan skenario per REQ, batas dan kegagalan, fungsi, integrasi, akses, E2E, UI, responsif, aksesibilitas, performa, keamanan, hasil, cacat, bukti serta kesiapan rilis. |
 | operations.md | Pemilik layanan, kesehatan, SLI/SLO/SLA, error budget, insiden, RTO/RPO, backup dan uji restore, kapasitas, pemeliharaan, risiko sisa dan biaya. |
 
-Untuk perubahan substansial gunakan changes/<id>/ dengan tiga template berikut. Ganti isian contoh sesuai bukti. Sisakan hal yang belum diketahui sebagai pertanyaan dan tautkan data yang sudah tersedia.
-1. [01-proposal.md](templates/changes/01-proposal.md) memuat diagram Mermaid frontend, hierarki bila perlu dan backend terpisah sesuai panduan peta 1.x. Jelaskan kondisi aktual, diagnosis, dampak, tujuan, lingkup, risiko, REQ dan kriteria terukur.
+### Skala perubahan
+
+Untuk perubahan kecil gunakan nol atau satu catatan. Untuk perubahan substansial gunakan `changes/<id>/` dengan tiga template berikut. Ganti isian contoh sesuai bukti. Sisakan hal yang belum diketahui sebagai pertanyaan dan tautkan data yang sudah tersedia.
+1. [01-proposal.md](templates/changes/01-proposal.md) dimulai dari draf tanpa peta rencana. Setelah kesepakatan tercatat, tambahkan diagram Mermaid frontend, hierarki bila perlu dan backend terpisah sesuai panduan peta 1.x. Ikuti [perkembangan dokumen](Goal-Driven.md). Jelaskan kondisi aktual, diagnosis, dampak, tujuan, lingkup, risiko, REQ dan kriteria terukur.
 2. [02-plan.md](templates/changes/02-plan.md) memuat alternatif dan pilihan, desain, wireflow, kontrak, migrasi, flowchart Mermaid di awal untuk task dan dependensi, langkah, strategi validasi dan rollback.
-3. [03-review.md](templates/changes/03-review.md) memuat hasil implementasi dan tiap batch (versi, lingkungan, bukti, temuan, perbaikan, keterbatasan), perbandingan, perubahan domain, keputusan rilis dan ringkasan. Tautkan dari domain utama. Untuk perubahan kecil gunakan nol atau satu catatan.
+3. [03-review.md](templates/changes/03-review.md) memuat hasil implementasi dan tiap batch (versi, lingkungan, bukti, temuan, perbaikan, keterbatasan), perbandingan, perubahan domain, keputusan rilis dan ringkasan. Tautkan dari domain utama.
 
 Di menu Changes, buka satu entri untuk melihat delapan bagian dari sumber yang sama. Gunakan [pemetaan detail perubahan](../../studio-content/references/Update.md#detail-perubahan) saat mengisi dan memeriksa relasi.
 
@@ -113,7 +125,7 @@ Baca Product dan domain terdampak saja. Cocokkan alur dan kelayakan, sepakati ko
 
 ## Menjalankan Studio
 
-Gunakan Node.js 22.12 atau lebih baru. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Ikuti [panduan instalasi](Installation.md) untuk penyiapan lewat npm atau kit luring. Runtime dan hasil statis terpisah di ~/.genora/4.4.0. Gunakan Ctrl+C untuk menghentikan server terminal.
+Gunakan Node.js 22.12 atau lebih baru. Versi yang diuji adalah Node.js 24.16. Dari scripts/change-site jalankan perintah berikut dengan path absolut proyek. Ikuti [panduan instalasi](Installation.md) untuk penyiapan lewat npm atau kit luring. Runtime dan hasil statis terpisah di ~/.genora/4.5.0. Gunakan Ctrl+C untuk menghentikan server terminal.
 
 ```powershell
 node open.mjs C:/proyek/.room --read-only --port 0
@@ -178,7 +190,7 @@ Scan hanya mencari kandidat rute file umum dan path literal. Tinjau kode, guard,
 
 Ikuti [Rules 05](<Rules/05 - Desain Visual dan Audit UI.md>) untuk pemetaan, eksplorasi dan revisi. Gunakan [pemilihan desain](../../studio-content/references/Selection.md) untuk identitas aset, pilihan visual, pendaftaran dan persetujuan prototipe kode, serah terima serta pembandingan visual. Tambahkan `--read-only` pada server untuk audit. Ekspor statik tidak dapat menyimpan persetujuan.
 
-## Navigasi Studio 4.4.0
+## Navigasi Studio 4.5.0
 
 Antarmuka, nama menu, kontrol dan parameter `view` yang diterbitkan memakai bahasa Inggris. Tautan lama tetap terbaca. Gunakan `?view=Explore`, `?view=FeaturePassport&feature=FEAT-001` atau `?view=Changes&change=CHG-001&section=validation` sesuai tujuan. `Validation` adalah domain, sedangkan `Testing` membuka detail pengujian. Pertahankan bahasa sumber untuk judul, isi Markdown, istilah proyek, identitas layar, keputusan, bukti dan penanda bagian dokumen. Jangan menerjemahkan data tersimpan untuk mengikuti bahasa menu.
 
@@ -199,7 +211,7 @@ Gunakan stage di INDEX.md dan lastValidation di validation.md. Overview menampil
 
 Buka Explore → Utilities → Token usage. Sources menautkan dokumen berdasarkan ID dan menghitung persentase dari seluruh hasil filter sebelum paginasi. Tasks membandingkan riwayat estimasi per tugas dengan pemakaian aktual yang diimpor. Ikuti [protokol konteks](Context.md) untuk memilih sumber, menyimpan pengukuran dan membaca batas telemetri. Pada Validasi, jika perubahan PNG terlokalisasi, gunakan tautan potongan area aktual dan cek acuan lengkap bila diperlukan.
 
-## Sinkronisasi lokal 4.4.0
+## Sinkronisasi lokal 4.5.0
 
 Jalankan node open.mjs "<proyek>/.room" sekali. Pertahankan server selama peninjauan. Setelah simpan, node:fs memantau perubahan, menunggu 220 ms, membangun salinan baru dan mengganti hasil hanya jika valid. Tab aktif memeriksa revisi lokal tiap 800 ms, tab latar tiap 3 detik atau saat kembali aktif. Waktu total bergantung ukuran proyek dan komputer. Tidak ada inferensi AI. Instalasi awal dependensi melalui npm dapat memerlukan jaringan. Ekspor statis build.mjs tidak memantau sumber.
 
@@ -217,7 +229,7 @@ Markdown biasa memperbarui dokumen, pencarian, indeks dan estimasi penggunaan. U
 
 Kanvas memakai ID, parent, actions, label, status dan views yang ditulis eksplisit. Jangan simpulkan hubungan dari prosa. Kesalahan JSON, dua sumber layar aktif atau target hilang menahan pratinjau terakhir. Perbaiki dan simpan ulang. Periksa log terminal. Saat memuat ulang, halaman aktif dipertahankan jika masih ada, kontrol sementara dapat kembali ke nilai awal. Periksa revisi sumber dan aset pada checklist serta draf sebelum memakai kembali bukti. Ekspor draf penting sebelum mengubah sumber.
 
-## Pedoman dan serah terima 4.4.0
+## Pedoman dan serah terima 4.5.0
 Setiap domain memiliki Pedoman implementasi yang dibuka per topik. Buka Engineering → Integration untuk melihat jejak tindakan serta kebutuhan database, kualitas, deployment dan operasi. Gunakan [kontrak fitur](Handoff.md). Data terisi bukan pengesahan. Lihat [daftar pedoman](Guidelines.md).
 
 ## Indeks saat pratinjau

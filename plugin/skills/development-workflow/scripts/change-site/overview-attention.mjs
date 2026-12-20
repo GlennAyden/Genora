@@ -10,6 +10,18 @@ import {records,awaitingSelection} from './product-data.mjs'
 const rank={Critical:0,High:1,Issue:2,Review:3,Pending:4}
 const filters={Documentation:15,Architecture:16,Consistency:17}
 const designLink=id=>'?view=Design&screen='+encodeURIComponent(id)
+const integrityLabels=new Map([
+ ['Legacy project. Only recognized relationships are shown.',{shortTitle:'Legacy project relationships',icon:'box'}],
+ ['No previous index to compare revisions.',{shortTitle:'No previous index for comparison',icon:'history'}]
+])
+
+export function attentionPage(queue,requested){
+ const total=queue.length,size=3,pages=Math.ceil(total/size)
+ const page=Math.max(1,Math.min(requested,pages)),start=(page-1)*size
+ const items=queue.slice(start,start+size),counts=new Map()
+ for(const {priority} of queue)counts.set(priority,(counts.get(priority)||0)+1)
+ return {total,pages,page,items,counts,first:total?start+1:0,last:start+items.length}
+}
 
 export function attention(m,checks){
  const c=m.content||{},groups=c.health?.groups||[]
@@ -19,9 +31,9 @@ export function attention(m,checks){
  const test=c.testing||{},names=records(m.targets)
  const tests=new Map((c.environmentResults||[]).filter(x=>x.runId).map(x=>[x.runId,x]))
  const target=id=>names.get(id)?.name||id
- function add(id,domain,priority,title,action,href){
+ function add(id,domain,priority,title,action,href,display){
   const previous=queue.get(id)
-  if(!previous||rank[previous.priority]>rank[priority])queue.set(id,{id,domain,priority,title,action,href})
+  if(!previous||rank[previous.priority]>rank[priority])queue.set(id,{id,domain,priority,title,action,href,...display})
  }
  for(const f of findings.values())if(f.state==='Open'){
   add(f.id,'Validation',f.severity==='Critical'?'Critical':f.blocking||f.severity==='High'?'High':'Issue',
@@ -60,7 +72,9 @@ export function attention(m,checks){
   }else{
    const domain=group.name==='Documentation'?(owner.get(docs.get(id)?.url)||'Documents'):group.name==='Integrity'?'Health':'Engineering'
    const source=group.name==='Documentation'&&docs.get(id)?.url
-   add(key,domain,priority,message,source?'Open source':'Inspect '+group.name.toLowerCase(),source||(filters[group.name]?'?view=Health&point='+filters[group.name]:'?view=Health'))
+   const display=group.name==='Integrity'?integrityLabels.get(message):
+    source&&row.code==='empty'&&docs.get(id).path?{shortTitle:'Missing description in '+docs.get(id).path}:undefined
+   add(key,domain,priority,message,source?'Open source':'Inspect '+group.name.toLowerCase(),source||(filters[group.name]?'?view=Health&point='+filters[group.name]:'?view=Health'),display)
   }
  }
  for(const id of c.staleEvidence||[])add(id,'Validation','Review',id+' · Evidence needs review','Review evidence','?view=Testing#evidence')

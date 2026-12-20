@@ -23,7 +23,7 @@ export function integrationLink(state={},patch={}){
 export function engineeringTabs(m){
  return Object.entries({
   architecture:'Architecture',
-  flow:(m.content?.flow?.nodes?.length||m.studioDetails?.flow)&&'Full-stack canvas',
+  flow:(m.content?.flow?.nodes?.length||m.content?.codeSummary||m.studioDetails?.flow)&&'Full-stack canvas',
   implementations:m.implementations?.length&&'Implementations',
   contracts:(m.endpoints?.length||!m.screens?.length||m.capabilities?.some(x=>['api','job'].includes(x)))&&'Contracts',
   data:(m.services?.length||m.entities?.length||m.capabilities?.includes('database'))&&'Services & Data',

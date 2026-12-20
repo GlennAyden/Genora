@@ -28,6 +28,8 @@ export function indexSteps(operation,nodes,links,warnings){
 // and table siblings are context, not evidence of a call between them.
 export function stackTrace(m,inv,id){
  const records=new Map(inv.entries.map(r=>[r.id,r]))
+ const sources=new Map(['screens','bindings','services','entities','implementations','endpoints'].flatMap(k=>
+  (m[k]||[]).map(x=>[x.id,x])))
  if(!records.has(id))throw Error('Unknown project record ID')
  const selected=new Set([id]),edges=[],operations=new Map(),ids=new Set(),limits=new Set()
  const outgoing=new Map(),incoming=new Map(),graph=new Map()
@@ -75,10 +77,14 @@ export function stackTrace(m,inv,id){
   edges.push({from:edge.from,to:edge.to,field:edge.field})
  }
  return {id,scope:'Documented relationships. Ordered steps reflect the author’s model. No runtime execution.',nodes:[...selected].map(key=>{
-  const {type,name}=records.get(key)
-  return {id:key,type,name}
+  const {type,name,code,codeFiles}=records.get(key)
+  const item=sources.get(key)
+  const source=code||item?.source
+  return {id:key,type,name,...(source?{source}:{}),...(codeFiles?.length?{codeFiles}:{}),
+   ...(item?.handler?{handler:item.handler}:{}),...(item?.route?{route:item.route}:{})}
  }),edges,operations:[...ids].map(k=>{
   const op=operations.get(k)
-  return {id:k,kind:op.kind,method:op.method,path:op.path,handler:op.handler,source:op.source,steps:Array.isArray(op.executionPath)?op.executionPath:[]}
+  return {id:k,kind:op.kind,method:op.method,path:op.path,handler:op.handler,source:op.source,
+   ...(op.trigger?{trigger:op.trigger}:{}),...(op.operation?{operation:op.operation}:{}),steps:Array.isArray(op.executionPath)?op.executionPath:[]}
  }),limits:[...limits]}
 }

@@ -126,3 +126,124 @@ test('SQL drop history preserves a separate current ORM model without restoring 
  const links=storageContracts({scan,emit:()=>{},limit:()=>{}})
  assert.ok(!links.some(row=>row.confidence==='observed'))
 })
+
+test('SQL read sites and foreign keys reach the canvas without inventing execution',t=>{
+ const {run}=fixture(t,{
+  'schema.sql':'CREATE TABLE authors(id INT PRIMARY KEY); CREATE TABLE books(id INT, author_id INT REFERENCES authors(id));',
+  'query.sql':'SELECT books.id FROM books JOIN authors ON books.author_id=authors.id; SELECT id FROM books;'
+ })
+ const database=run()
+ const flow=sourceFlow({scan:{database}})
+ const byId=new Map(flow.nodes.map(n=>[n.id,n]))
+ const edges=kind=>flow.edges.filter(e=>e.kind===kind).map(e=>[byId.get(e.from).label,byId.get(e.to).label,e.label])
+ assert.deepEqual(edges('reference'),[['books','authors','author_id → authors.id']])
+ assert.deepEqual(edges('storage').map(e=>e.slice(1)),[['books','read'],['authors','read'],['books','read']])
+ assert.deepEqual(flow.paths,[])
+})
+test('an absent schema stays unresolved, without a cross-product name guess',t=>{
+ const owner=p=>p.split('/')[0]
+ const {run}=fixture(t,{'one/old.sql':'CREATE TABLE books(id INT)','two/query.sql':'SELECT id FROM books;'})
+ const flow=sourceFlow({scan:{database:run(undefined,owner)},owner})
+ assert.ok(flow.edges.some(e=>e.kind==='storage'&&e.confidence==='unmapped'))
+ assert.ok(!flow.edges.some(e=>e.kind==='storage'&&flow.nodes.find(n=>n.id===e.to).kind==='table'))
+})
+
+test('physical reads and keys never bind implicitly to remapped logical models',t=>{
+ const {run}=fixture(t,{
+  'schema.prisma':'model Item {\n id Int @id\n @@map("inventory")\n}',
+  'queries.sql':'CREATE TABLE purchase(item_id INT REFERENCES Item(id)); SELECT id FROM Item;'
+ })
+ const flow=sourceFlow({scan:{database:run()}})
+ assert.ok(flow.nodes.some(n=>n.kind==='table'&&n.label==='Item'))
+ assert.ok(flow.edges.some(e=>e.kind==='storage'&&e.confidence==='unmapped'))
+ assert.ok(!flow.edges.some(e=>e.kind==='reference'))
+})
+test('DROP of multiple qualified tables prevents stale physical links for every target',t=>{
+ const {run}=fixture(t,{'items.sql':'CREATE TABLE a(id INT); CREATE TABLE x.b(id INT); DROP TABLE IF EXISTS a, x.b CASCADE; SELECT id FROM x.b;'})
+ const database=run()
+ assert.deepEqual(database.entities,[])
+ assert.ok(sourceFlow({scan:{database}}).edges.some(e=>e.kind==='storage'&&e.confidence==='unmapped'))
+})
+
+test('explicit ORM mapping requires the same schema, product and physical declarations',t=>{
+ const {run}=fixture(t,{
+  'schema.prisma':`model Loan {
+    id Int @id
+    title String @map("book_title") @default("NEVER_SHOWN")
+    extra String @map("not_declared")
+    @@map("loans")
+    @@schema("office")
+  }`,
+  'tables.sql':'CREATE TABLE office.loans(id int,book_title text);CREATE TABLE shop.loans(id int,book_title int);'
+ })
+ const db=run()
+ const [loan,office,shop]=['Loan','office.loans','shop.loans'].map(name=>db.entities.find(e=>e.name===name))
+ assert.equal(loan.physical.name,office.name)
+ assert.equal(loan.physical.schemaRevision,office.schemaRevision)
+ assert.notEqual(shop.schemaRevision,office.schemaRevision)
+ assert.equal(loan.columns[1].physical,'book_title')
+ assert.equal(loan.columns[1].name,'title')
+ assert.doesNotMatch(JSON.stringify(db),/NEVER_SHOWN|not_declared/)
+ const split=run(undefined,p=>p.endsWith('.sql')?'other':'main')
+ assert.equal(split.entities.find(e=>e.name==='Loan').physical,undefined)
+ assert.deepEqual(run(),db)
+})
+
+test('drop history keeps alias revisions distinct without disclosing unconfirmed physical identifiers',t=>{
+ const load=alias=>fixture(t,{'old.sql':'DROP TABLE Item;','schema.prisma':'model Item {\n id Int @id\n @@map("'+alias+'")\n}'}).run().declarations[0]
+ const a=load('former_mapping'),b=load('new_mapping')
+ assert.ok(a.dropHistory&&!a.physical)
+ assert.notEqual(a.schemaRevision,b.schemaRevision)
+ assert.doesNotMatch(JSON.stringify([a,b]),/_mapping/)
+})
+
+test('SQL alias, CTE and derived-table projections preserve column origins and ambiguous gaps',t=>{
+ const {run}=fixture(t,{'report.sql':`
+ SELECT b.title AS book, a.name FROM books b JOIN authors a ON b.author_id=a.id;
+ WITH picked AS (SELECT author_id AS who FROM books) SELECT p.who AS writer FROM picked p;
+ SELECT s.caption AS label FROM (SELECT title AS caption FROM books) AS s;
+ SELECT id, * FROM books b JOIN authors a ON a.id=b.author_id;`})
+ const {statements,limits}=run()
+ assert.deepEqual(statements.map(r=>r.entity),['books','authors','books','books','books','authors'])
+ const [books,authors,picked,sub,...ambiguous]=statements
+ assert.deepEqual(books.reads.map(x=>[x.field,x.role]),[['title','select'],['author_id','filter']])
+ assert.deepEqual(authors.reads.map(x=>x.field),['name','id'])
+ assert.equal(picked.reads.find(x=>x.as==='writer').field,'author_id')
+ assert.equal(sub.reads.find(x=>x.as==='label').field,'title')
+ assert.ok(ambiguous.every(s=>s.reads.every(x=>x.role==='filter')))
+ assert.match(limits.join(' '),/qualifiers/)
+})
+
+test('fold unquoted CTE identifiers and stop at positional aliases',t=>{
+ const {run}=fixture(t,{'queries.sql':`
+ WITH Picked AS (SELECT author_id AS WHo FROM books) SELECT p.who AS writer FROM picked P;
+ SELECT s.caption AS label FROM (SELECT title AS caption, author_id AS who FROM books) AS s(who, caption);
+ WITH "Selected" AS (SELECT title FROM books) SELECT title FROM selected;`})
+ const {statements,limits}=run()
+ assert.equal(statements[0].reads.find(x=>x.as==='writer').field,'author_id')
+ assert.ok(!statements.some(s=>s.entity==='picked'||s.reads?.some(r=>r.as==='label')))
+ assert.ok(statements.some(s=>s.entity==='selected'))
+ assert.ok(limits.length)
+})
+
+test('SQL mutation roles and transaction boundaries never imply persistence',t=>{
+ const db=fixture(t,{'a.sql':"BEGIN; INSERT INTO items(id,title) VALUES(1,'PRIVATE'); UPDATE items SET title='X' WHERE id=1 AND tenant=2; DELETE FROM items WHERE id=2; ROLLBACK;"}).run()
+ const [create,update,remove]=db.statements
+ assert.deepEqual(create.writes,['id','title'])
+ assert.deepEqual(update.writes,['title'])
+ assert.deepEqual(update.reads.map(x=>x.field),['id','tenant'])
+ assert.equal(remove.rowRemoval,true)
+ assert.deepEqual(remove.writes,[])
+ assert.deepEqual(remove.reads.map(x=>x.field),['id'])
+ assert.ok(db.statements.every(s=>s.transaction==='rollback declared'))
+ const flow=sourceFlow({scan:{database:db}})
+ assert.ok(flow.nodes.some(n=>n.transaction==='rollback declared'&&n.writes?.includes('title')))
+ assert.doesNotMatch(JSON.stringify(db),/PRIVATE/)
+})
+
+test('a complex delete retains row removal without inventing filters',t=>{
+ const db=fixture(t,{'x.sql':'DELETE FROM loans USING books WHERE loans.book_id=books.id;'}).run()
+ assert.equal(db.statements[0].rowRemoval,true)
+ assert.deepEqual(db.statements[0].reads,[])
+ assert.ok(db.limits.length)
+})

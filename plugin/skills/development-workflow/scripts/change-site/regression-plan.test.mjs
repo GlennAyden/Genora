@@ -104,3 +104,19 @@ test('scoped conflicts block without rewriting run history, unrelated conflicts 
  m.findings[0].state='Open'
  assert.equal(plan().status,'blocked')
 })
+
+test('a shared service keeps its web regression first and preserves a separate native testing gap',()=>{
+ const {m,impact,plan}=fixture()
+ impact.ids.push('SVC')
+ m.implementations=['WEB','APP','APP'].map((platformId,i)=>({id:'I'+i,featureId:'F',platformId,serviceIds:['SVC']}))
+ m.cases[0].targets=m.cases[0].targets.slice(0,1)
+ m.runs=m.runs.filter(r=>r.platformId!=='APP')
+ const report=plan()
+ assert.equal(report.status,'review')
+ assert.deepEqual(report.cases.map(x=>x.caseId),['REG','OTHER'])
+ assert.match(report.cases[0].orderReason,/Regression.*Critical/)
+ assert.match(report.cases[0].reason,/Changed API/)
+ assert.deepEqual(report.cases[0].findingIds,['BUG-A','BUG-B'])
+ assert.deepEqual(report.cases[0].targets.map(r=>r.platformId),['WEB'])
+ assert.deepEqual(report.gaps.filter(x=>x.code==='target-unmapped'),[{code:'target-unmapped',featureId:'F',platformId:'APP'}])
+})

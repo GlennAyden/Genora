@@ -3,6 +3,7 @@ import {posix} from 'node:path'
 import {createHash} from 'node:crypto'
 import {dependencyIndex} from './architecture.mjs'
 import {discoveryPath,discoveryReader,testCandidate} from './test-sources.mjs'
+import {workspacePackages} from './workspace-packages.mjs'
 import {strictJSON} from './strict-json.mjs'
 
 // Resolve names against the inventory only. A boundary can be identified
@@ -66,11 +67,14 @@ export function createResolver(root,inventory,scope){
  const included=scope?.include||((path)=>known.has(path))
  const owner=scope?.owner||(()=>'.')
  const cache=new Map(),limits=new Set(),diagnostics=[],byImport=new Map()
+ const packages=workspacePackages(root,known,included,limits)
  const aliases=aliasRules(root,known,included,limits)
+ const certainty={resolved:0,candidate:0,versionMismatch:0,unknown:0,external:0}
  const counts={resolved:0,excluded:0,missing:0,ambiguous:0,unsupported:0}
  let truncated=false,crossProduct=0
  function find(from,specifier,product){
   const candidates=[]
+  let localPackage
   if(local(specifier))candidates.push(posix.join(posix.dirname(from),specifier))
   else{
    const rule=aliases(from).find(r=>r.wildcard?specifier.startsWith(r.prefix):specifier===r.prefix)
@@ -80,7 +84,13 @@ export function createResolver(root,inventory,scope){
    }else if(specifier.startsWith('@/')){
     for(const dir of ['src','.'])candidates.push(posix.join(product,dir,specifier.slice(2)))
    }else if(specifier.startsWith('~/'))return unsupported('No local path rule for this alias','unconfigured-alias')
-   else return unsupported('External package or unknown alias','external')
+   else{
+    const match=packages(from,specifier)
+    if(!match)return unsupported('External package or unknown alias','external')
+    if(match.status)return match
+    candidates.push(match.target)
+    localPackage=match.meta
+   }
   }
   const paths=new Set()
   let filtered=false
@@ -110,7 +120,7 @@ export function createResolver(root,inventory,scope){
   if(!paths.size)return {status:'missing',reason:'No target in the inventory',reasonCode:'not-in-inventory'}
   const path=paths.values().next().value,toProduct=owner(path)
   const picked=included(path)
-  return {path,toProduct,status:picked?'resolved':'excluded',
+  return {path,toProduct,...localPackage&&picked&&{localPackage},status:picked?'resolved':'excluded',
    reasonCode:!picked?'outside-products':product!==toProduct?'cross-product':'local',
    reason:!picked?'Target outside selected products':product!==toProduct?'Dependency crosses products':'Unique local match'}
  }
@@ -131,14 +141,19 @@ export function createResolver(root,inventory,scope){
   }
   const fromProduct=owner(from)
   const result={fromProduct,...find(from,specifier,fromProduct)}
+  result.certainty=result.reasonCode==='package-version'?'versionMismatch':
+   result.reasonCode==='external'?'external':result.status==='ambiguous'||result.reasonCode==='package-range'||result.localPackage?.optional?'candidate':
+   result.status==='resolved'?'resolved':'unknown'
+  certainty[result.certainty]++
   classification[dependencyClass(result)]++
   cache.set(key,result)
   counts[result.status]++
   const crosses=result.toProduct!==undefined&&result.toProduct!==fromProduct
   if(crosses)crossProduct++
-  if(result.status==='unsupported'&&!['external','build-output','not-inspected'].includes(result.reasonCode))
+  if(result.reasonCode?.startsWith('package-'))limits.add(result.reason)
+  else if(result.status==='unsupported'&&!['external','build-output','not-inspected'].includes(result.reasonCode))
    limits.add('Some internal imports use a filtered path or an unconfigured alias.')
-  if(crosses||result.status!=='resolved'&&result.reasonCode!=='external'){
+  if(crosses||result.localPackage||result.status!=='resolved'&&result.reasonCode!=='external'){
    if(diagnostics.length<maxDetails){
     // Repeated callers keep independent locations. Unverified strings are
     // identified by a digest instead of printing potential private values.
@@ -151,5 +166,5 @@ export function createResolver(root,inventory,scope){
   }
   return result
  }
- return {resolve,report:()=>({counts:{...counts},classification:{...classification},crossProduct,diagnostics:diagnostics.map(d=>({...d})),truncated,limits:[...limits]})}
+ return {resolve,report:()=>({certainty:{...certainty},counts:{...counts},classification:{...classification},crossProduct,diagnostics:diagnostics.map(d=>({...d})),truncated,limits:[...limits]})}
 }

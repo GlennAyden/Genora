@@ -1,3 +1,4 @@
+import {grammarFiles} from './grammar-inventory.mjs'
 // Node built-ins only. Doctor also works before npm or any runtime is installed.
 import {createHash} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
@@ -46,6 +47,34 @@ function storage(root){
 export function expectsCompiler(spec){
  return Object.hasOwn(spec.pkg.dependencies||{},'typescript')
 }
+export function scannerIssues(spec,path){
+ if(!Object.hasOwn(spec.pkg.dependencies||{},'web-tree-sitter'))return []
+ const issues=[]
+ let meta,required=grammarFiles
+ try{
+  const bytes=readFileSync(join(spec.dir,'scanner-distribution.json'))
+  meta=JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/,''))
+  // The first 4.4.0 kit predates grammar-inventory.mjs. Only its exact
+  // historical manifest may require fewer assets during update or restore.
+  if(spec.dir!==import.meta.dirname&&!existsSync(join(spec.dir,'grammar-inventory.mjs'))&&
+     sha(bytes)==='7e51bdc144d92dc3d3657a4aaaaa032f67ebb5e4d6c5bf7c8e6c22a9a4587fa7')
+   required=Object.keys(meta.grammars)
+  if(!meta?.grammars||!meta.runtime)throw Error('Incomplete inventory')
+ }
+ catch{return ['Scanner inventory missing. Reinstall the complete Genora package.']}
+ function check(folder,names,expected,repair){
+  for(const name of names){
+   try{
+    const file=join(folder,name)
+    if(lstatSync(file).isFile()&&sha(readFileSync(file))===expected?.[name])continue
+   }catch{}
+   issues.push('Missing or changed '+name+'. '+repair)
+  }
+ }
+ check(spec.dir,required,meta.grammars,'Reinstall the complete Genora package.')
+ if(path)check(join(path,'node_modules','web-tree-sitter'),['tree-sitter.js','tree-sitter.wasm'],meta.runtime,'Restore a verified offline kit or repair the runtime.')
+ return issues
+}
 export function inspectModules(spec,path){
  const issues=[]
  try{
@@ -57,12 +86,18 @@ export function inspectModules(spec,path){
    if(pkg.version!==spec.lock.packages['node_modules/'+name]?.version)issues.push('Version mismatch: '+name)
   }catch{issues.push('Missing package: '+name)}
  }
+ issues.push(...scannerIssues(spec,path))
  if(!issues.length){
   const result=spawnSync(process.execPath,['--input-type=module','-e',`
    if(${expectsCompiler(spec)})await import('typescript')
+   if(${Object.hasOwn(spec.pkg.dependencies||{},'web-tree-sitter')}){
+    const {Parser}=await import('web-tree-sitter')
+    await Parser.init()
+   }
    await Promise.all(['markdown-it','gpt-tokenizer/encoding/o200k_base','pngjs','pixelmatch','@dagrejs/dagre'].map(n=>import(n)))
    await import('playwright')
-   import.meta.resolve('mermaid')
+   const mermaid=(await import('mermaid')).default
+   if(typeof mermaid?.render!=='function')throw Error('Mermaid renderer missing')
    const {buildSync}=await import('esbuild')
    buildSync({stdin:{contents:"import React from 'react';import {createRoot} from 'react-dom/client';import {ReactFlow} from '@xyflow/react';console.log(React,createRoot,ReactFlow)",resolveDir:process.cwd()},write:false,bundle:true,minify:true,logLevel:'silent'})
   `],{cwd:path,timeout:20000,windowsHide:true,stdio:'ignore'})
@@ -102,6 +137,12 @@ export function doctor(dir,base,selected){
  const npm=v.status===0?v.stdout.trim():null
  const disk=storage(spec.root)
  const {path,...check}=selected||locate(spec)
+ const issues=scannerIssues(spec,path)
+ if(issues.length){
+  check.verified=false
+  check.state='invalid'
+  check.issues=[...new Set([...(check.issues||[]),...issues])]
+ }
  return {version,platform,arch,libc,node,nodeSupported,npm,storage:disk,
   runtime:{...check,target},offlineReady:nodeSupported&&disk.writable&&check.verified,
   checkedAt:new Date().toISOString()}
@@ -110,3 +151,8 @@ export function doctor(dir,base,selected){
 export function readyForOffline(report){
  return report?.offlineReady===true&&report.runtime?.verified===true&&report.runtime?.state==='ready'
 }
+
+// The Kotlin grammar has a very large generated parser function. Restrict
+// optimization to baseline WebAssembly in Genora's own CLI/build children.
+// Never change V8 flags in an embedding application or the user's shell.
+export const scannerNodeArgs=['--liftoff-only']

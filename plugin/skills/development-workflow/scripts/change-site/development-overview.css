@@ -1,0 +1,170 @@
+/* D01 uses the space left by the Studio navigation and the preview viewport. */
+#gw.gd .gd-overview{container:overview / inline-size}
+#gw.gd .gd-overview h1{font-size:31px;font-weight:600;line-height:38px}
+#gw.gd .gd-overview h2{font-size:20px;line-height:26px}
+#gw.gd .gdo-head{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0 16px;min-height:95px;color:var(--txt)}
+#gw.gd .gd-overview small{letter-spacing:normal}
+#gw.gd .gdo-head small{margin-top:7px;font-size:14px;line-height:20px;color:var(--sub)}
+#gw.gd .gdo-head small span{margin-inline:15px;color:inherit}
+#gw.gd .gdo-head small b,#gw.gd .gdo-head .gw-btn>span{font:inherit;color:inherit}
+#gw.gd .gdo-controls{display:flex;align-items:center;justify-content:flex-end;gap:15px;flex-wrap:wrap;padding-top:7px}
+#gw.gd .gdo-controls .gdo-badge{margin-right:4px}
+#gw.gd .gdo-controls .gw-btn{min-width:185px}
+#gw.gd .gdo-controls .gw-btn.gdo-help{min-width:166px;background:var(--surface);border-color:var(--surface);color:var(--link)}
+#gw.gd :is(.gd-overview,.gdo-sheet) .gw-btn{min-height:42px;padding:8px 16px;white-space:normal;font-size:15px;font-weight:600;line-height:20px;border-radius:9px;color:var(--txt);text-align:center}
+#gw.gd :is(.gd-overview,.gdo-sheet) .gw-btn.primary{color:white}
+#gw.gd .gdo-head .gdo-small,#gw.gd .gd-overview .gdo-phone{display:none}
+#gw.gd .gdo-grid{display:grid;grid-template-columns:minmax(0,684fr) minmax(0,448fr);grid-template-areas:"summary summary" "focus queue" "active next" "release release";gap:16px 20px}
+#gw.gd .gdo-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding-inline:21px}
+#gw.gd .gdo-line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:63px;padding-block:10px;border-bottom:1px solid var(--line)}
+#gw.gd .gd-overview .gdo-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--link)}
+#gw.gd .gdo-arrow{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1;color:var(--link);font-size:18px;font-weight:600}
+#gw.gd .gdo-arrow svg{width:1em;height:1em}
+#gw.gd .gdo-link .gdo-arrow{font-size:14px}
+#gw.gd .gdo-message{font-size:14px;line-height:21px;color:var(--sub);padding-block:15px}
+#gw.gd .gdo-badge{display:inline-block;background:color-mix(in srgb,currentColor 14%,var(--surface));border-radius:7px;color:var(--link);font-size:13px;line-height:18px;font-weight:500;padding:4px 10px}
+#gw.gd :is(.gd-overview,.gdo-sheet) [data-tone=good]{color:var(--teal)}
+#gw.gd :is(.gd-overview,.gdo-sheet) [data-tone=attention]{color:var(--gold)}
+#gw.gd :is(.gd-overview,.gdo-sheet) [data-tone=info]{color:var(--blue)}
+#gw.gd :is(.gd-overview,.gdo-sheet) [data-tone=muted]{color:var(--dim)}
+#gw.gd .gdo-summary{grid-area:summary;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:-5px}
+#gw.gd .gdo-summary button{display:flex;align-items:center;position:relative;gap:16px;min-height:88px;padding:12px 26px 15px 19px;background:var(--panel);border:1px solid var(--line);border-radius:13px;font-size:16px;font-weight:600;line-height:21px}
+#gw.gd .gdo-summary strong{font-size:33px;line-height:40px;font-weight:600;min-width:52px;color:var(--link)}
+#gw.gd .gdo-summary button>span{padding-bottom:5px}
+#gw.gd .gdo-summary small{margin-top:7px;color:var(--sub);font-size:13px;line-height:18px}
+#gw.gd .gdo-summary .gdo-arrow{position:absolute;right:19px;top:13px;font-size:15px;color:var(--dim)}
+
+/* Focus and its exact attempt. Never let long project names cover the actions. */
+#gw.gd .gdo-focus{grid-area:focus;display:flex;flex-direction:column;min-height:367px;padding:14px 23px 20px}
+#gw.gd .gdo-kicker{display:flex;align-items:center;gap:10px 41px;min-height:26px;font-size:13px;line-height:18px;color:var(--dim);font-weight:600}
+#gw.gd .gdo-kicker>span:first-child{color:var(--link);text-transform:uppercase}
+#gw.gd .gdo-kicker .gdo-badge{margin-left:auto}
+#gw.gd .gdo-focus h2{margin-top:14px;font-size:29px;line-height:37px}
+#gw.gd .gdo-focus .gdo-request{display:flex;align-items:center;align-self:flex-start;gap:17px;margin-top:10px;min-height:24px;font-size:16px;line-height:24px;font-weight:600;color:var(--sub)}
+#gw.gd .gdo-request .gdo-arrow{color:inherit;font-size:16px}
+#gw.gd .gdo-request .gdo-wide{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#gw.gd .gdo-progress{margin-top:21px}
+#gw.gd .gdo-amount{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px;font-weight:600;line-height:24px}
+#gw.gd .gdo-amount>.gdo-wide:last-child{font-size:17px;color:var(--link)}
+#gw.gd .gdo-bar{display:flex;gap:6px;margin-top:8px;height:9px}
+#gw.gd .gdo-bar.gdo-solid{display:none}
+#gw.gd .gdo-bar i,#gw.gd .gdo-bar b{display:block;height:100%;background:var(--line);border-radius:9px}
+#gw.gd .gdo-bar i{flex:1}
+#gw.gd .gdo-bar b{background:var(--purple)}
+#gw.gd .gd-overview .gdo-task{display:grid;align-content:center;gap:10px;min-height:78px;margin-top:20px;padding:10px 24px 10px 16px;background:var(--surface);border-radius:11px}
+#gw.gd .gdo-task>span{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;line-height:22px;font-weight:600}
+#gw.gd .gdo-task .gdo-attempt{font-size:13px;font-weight:500;color:var(--dim);margin-right:9px}
+#gw.gd .gdo-task>span+span{color:var(--sub);font-size:14px;font-weight:400;line-height:20px}
+#gw.gd .gdo-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-top:18px;margin-top:auto}
+#gw.gd .gdo-actions .gw-btn{min-width:min(174px,100%)}
+#gw.gd .gdo-actions .gw-btn.primary{min-width:min(232px,100%)}
+#gw.gd .gdo-actions .gdo-link{margin-left:auto;min-height:38px}
+
+/* Queue and project context. */
+#gw.gd .gdo-queue{grid-area:queue;display:flex;flex-direction:column;min-height:367px}
+#gw.gd .gdo-queue .gdo-line{min-height:66px;padding-bottom:13px}
+#gw.gd .gdo-queue h2{display:flex;gap:15px}
+#gw.gd .gdo-queue h2 span{font-size:16px;color:var(--dim)}
+#gw.gd .gdo-pager{display:flex;align-items:center;gap:6px;padding-right:2px}
+#gw.gd .gdo-pager span{font-size:14px;color:var(--sub);margin-right:20px;white-space:nowrap}
+#gw.gd .gdo-pager button{display:grid;place-items:center;width:40px;height:38px;border-radius:9px;background:var(--control);border:1px solid var(--line);font-size:20px}
+#gw.gd .gdo-pager button:disabled{background:var(--surface);border-color:transparent;color:var(--dim)}
+#gw.gd .gdo-pager .gdo-arrow{font-size:19px;color:inherit}
+#gw.gd .gdo-queue .gdo-issue{display:flex;align-items:flex-start;flex-direction:column;width:100%;min-height:115px;padding:12px 18px 10px 0;border-bottom:1px solid var(--line)}
+#gw.gd .gdo-queue .gdo-issue:first-of-type:not(:last-of-type){min-height:133px;padding-top:14px}
+#gw.gd .gdo-issue>strong{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;font-size:18px;font-weight:600;line-height:24px;margin-top:12px}
+#gw.gd .gdo-issue small{font-size:15px;line-height:20px;margin-top:9px;color:var(--sub)}
+#gw.gd .gdo-queue .gdo-health{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:51px;margin-top:auto;padding-block:6px;font-size:14px;color:var(--dim)}
+#gw.gd .gdo-health .gdo-arrow{font-size:14px}
+#gw.gd .gdo-active{grid-area:active;min-height:318px;padding-bottom:5px}
+#gw.gd .gdo-active .gdo-work{display:grid;grid-template-columns:minmax(0,223fr) minmax(0,158fr) minmax(0,182fr) 24px;gap:16px;align-items:center;width:100%;min-height:62px;padding:10px 5px 10px 0;font-size:16px;font-weight:600}
+#gw.gd .gdo-work+.gdo-work{border-top:1px solid var(--line)}
+#gw.gd .gdo-work>.gdo-arrow,#gw.gd .gdo-work>.gdo-badge{justify-self:end}
+#gw.gd .gdo-work-meter{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:400;color:var(--sub)}
+#gw.gd .gdo-work-meter .gdo-bar{width:65%;height:7px;margin:0}
+#gw.gd .gdo-next{grid-area:next;min-height:318px}
+#gw.gd .gdo-next button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:76px;width:100%;padding:10px 7px 8px 0;font-size:16px;font-weight:600;line-height:22px}
+#gw.gd .gdo-next small{font-size:14px;color:var(--sub);line-height:20px;margin-top:5px}
+#gw.gd .gdo-release{grid-area:release;display:flex;align-items:center;flex-wrap:wrap;gap:8px 54px;padding:8px 16px;min-height:42px;margin-top:-2px;background:var(--surface);border-radius:9px;font-size:14px;color:var(--sub)}
+#gw.gd .gdo-release h2{color:var(--txt);font-size:15px}
+#gw.gd .gdo-release button{margin-left:auto}
+
+/* Sheets mount inside the shared dialog, outside the page container. */
+#gw.gd .gdo-sheet{display:grid;gap:16px}
+#gw.gd .gdo-sheet dl>div{grid-template-columns:31% minmax(0,1fr);padding:10px 0}
+#gw.gd .gdo-sheet dt{text-transform:none}
+#gw.gd .gdo-sheet .gw-bar{gap:10px}
+#gw.gd .gdo-sheet .gw-btn{flex:1 1 148px;font-size:14px;padding-inline:11px}
+#gw.gd .gdo-sheet p{font-size:15px;line-height:22px}
+#gw.gd .gdo-sheet .gdo-message{padding:0}
+#gw.gd .gdo-sheet h3{font-size:16px}
+
+@container overview (max-width:949px){
+ #gw.gd .gdo-head{padding-top:19px;min-height:107px}
+ #gw.gd .gdo-head small{margin-top:5px}
+ #gw.gd .gdo-head .gdo-small{display:inline-flex;flex:none;min-width:111px}
+ #gw.gd .gdo-head .gdo-controls,#gw.gd .gdo-head .gdo-desktop,#gw.gd .gdo-summary .gdo-desktop,#gw.gd .gdo-queue h2 span{display:none}
+ #gw.gd .gdo-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"focus focus" "summary summary" "queue next" "active active" "release release";gap:18px 12px;align-items:start}
+ #gw.gd .gdo-summary{margin-bottom:6px;gap:10px}
+ #gw.gd .gdo-summary button{padding:11px 13px;gap:12px;align-items:flex-start;min-height:80px;font-size:15px}
+ #gw.gd .gdo-summary button>span{padding:7px 0 0}
+ #gw.gd .gdo-summary strong{min-width:28px;font-size:26px;line-height:32px;padding-top:8px}
+ #gw.gd .gdo-summary [data-tone]:not([data-tone=attention]){color:var(--link)}
+ #gw.gd .gdo-summary small{margin-top:2px}
+ #gw.gd .gdo-summary .gdo-small{display:block}
+ #gw.gd .gdo-head .gdo-path .gdo-small{display:inline;min-width:0}
+ #gw.gd .gdo-active{margin-top:3px}
+ #gw.gd .gdo-release{column-gap:18px}
+}
+@container overview (min-width:950px){
+ #gw.gd .gdo-summary .gdo-small{display:none}
+}
+@container overview (max-width:713px){
+ #gw.gd .gdo-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"focus" "summary" "queue" "next" "active" "release"}
+ #gw.gd .gdo-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gw.gd .gdo-work-meter .gdo-bar{display:none}
+ #gw.gd .gdo-active .gdo-work{grid-template-columns:minmax(0,1fr) auto auto 18px;gap:10px}
+ #gw.gd .gdo-release{align-items:start;flex-direction:column;padding:14px 16px}
+ #gw.gd .gdo-release button{margin-left:0}
+}
+@container overview (max-width:519px){
+ #gw.gd .gd-overview .gdo-wide{display:none}
+ #gw.gd .gd-overview .gdo-phone{display:inline}
+ #gw.gd .gd-overview .gdo-arrow.gdo-phone{display:inline-flex;color:inherit}
+ #gw.gd .gd-overview h1{font-size:24px;line-height:32px}
+ #gw.gd .gdo-head{min-height:100px;gap:6px}
+ #gw.gd .gdo-head small{margin-top:11px}
+ #gw.gd .gdo-focus{min-height:379px;padding:16px 15px 10px}
+ #gw.gd .gdo-kicker{font-size:12px;gap:9px;min-height:18px}
+ #gw.gd .gdo-kicker .gdo-id{order:-1;color:var(--link)}
+ #gw.gd .gdo-kicker .gdo-id::after{content:"/";margin-left:9px}
+ #gw.gd .gdo-focus h2{font-size:24px;line-height:32px;margin-top:13px}
+ #gw.gd .gdo-focus .gdo-request{font-size:14px;line-height:20px;min-height:20px;gap:12px;margin-top:10px}
+ #gw.gd .gdo-request .gdo-arrow{font-size:14px}
+ #gw.gd .gdo-progress{margin-top:21px}
+ #gw.gd .gdo-amount{font-size:14px}
+ #gw.gd .gdo-amount .gdo-phone:last-child{margin-left:auto}
+ #gw.gd .gdo-bar{height:8px;margin-top:10px}
+ #gw.gd .gdo-bar.gdo-steps{display:none}
+ #gw.gd .gd-overview .gdo-bar.gdo-solid{display:flex}
+ #gw.gd .gd-overview .gdo-task{min-height:74px;margin-top:21px;padding:9px 12px 12px;gap:8px;border-radius:15px}
+ #gw.gd .gdo-task>span{font-size:16px;justify-content:flex-start;gap:16px}
+ #gw.gd .gdo-actions{padding-top:15px;display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+ #gw.gd .gdo-actions .gw-btn:not(.primary){min-height:38px;background:transparent;border:0;color:var(--link)}
+ #gw.gd .gdo-summary{gap:8px 10px;margin-bottom:4px}
+ #gw.gd .gdo-summary button{min-height:72px;padding:9px 11px;gap:9px}
+ #gw.gd .gdo-summary strong{min-width:22px;font-size:23px;line-height:28px}
+ #gw.gd .gdo-summary small{font-size:12px;line-height:16px}
+ #gw.gd .gdo-active .gdo-line{flex-wrap:wrap}
+ #gw.gd .gdo-active .gdo-work{grid-template-columns:minmax(0,1fr) auto 18px;gap:7px}
+ #gw.gd .gdo-work>.gdo-badge{grid-area:2/1/3/3;justify-self:start}
+ #gw.gd .gdo-work>.gdo-arrow{grid-area:1/3/3/4}
+}
+@container overview (max-width:349px){
+ #gw.gd .gdo-queue .gdo-line{flex-wrap:wrap}
+ #gw.gd .gdo-summary button{flex-direction:column;gap:2px}
+ #gw.gd .gdo-summary button>span,#gw.gd .gdo-summary strong{padding:0}
+ #gw.gd .gdo-head small span{margin-inline:5px}
+ #gw.gd .gdo-head .gdo-small{min-width:82px}
+ #gw.gd .gdo-card{padding-inline:14px}
+}

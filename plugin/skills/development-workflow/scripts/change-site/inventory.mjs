@@ -30,7 +30,7 @@ export function inventory(input,m,options={}){
   texts.set(path,text)
   return {id,path,title:text.match(/^#\s+(.+)$/m)?.[1]||basename(file,'.md'),hash:digest(text)}
  }).sort((a,b)=>a.path.localeCompare(b.path,'en'))
- const {nodes,links,warnings,rules,stages}=validate(m,docs)
+ const {nodes,links,warnings,rules,stages,compatibility}=validate(m,docs,!!input.model&&input.model!==m)
  warnings.push(...input.manifest?.warnings||[])
  const sizes=new Map(),prototypes=new Map(),assets=new Map(),owned=new Map(),hashes=new Map(),watched=new Set()
  function fileHash(root,path,missing=false){
@@ -186,7 +186,7 @@ export function inventory(input,m,options={}){
  // Reuse the v1 document fingerprint, even for indexes created before move previews.
  const matchesDocument=(entry,hash)=>short([{id:entry.id,path:entry.source,title:entry.name,hash},undefined])===entry.hash
  const historyHashes=Array.isArray(m.history)&&m.history.length?m.history.map(x=>digest([x])):undefined
- const inv={root,verifySource,matchesDocument,historyHashes,semantics:semantics(nodes),project:m.id,sources,prototypes,architecture,entries,links,rules,stages,assets:[...assets.values()],docs,fingerprints,revision,warnings,missingCode,nodes,owned,watched}
+ const inv={root,compatibility,verifySource,matchesDocument,historyHashes,semantics:semantics(nodes),project:m.id,sources,prototypes,architecture,entries,links,rules,stages,assets:[...assets.values()],docs,fingerprints,revision,warnings,missingCode,nodes,owned,watched}
  Object.defineProperty(inv,'documentTexts',{value:texts})
  return m.schemaVersion===1&&!legacy&&basename(root)==='.room'?observeDocuments(m,inv,texts,files):inv
 }

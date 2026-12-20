@@ -8,6 +8,11 @@ export const screenLink=(view,id,params={})=>{
  return '?'+query
 }
 
+export function preferredVariant(candidates,previous={}){
+ const score=x=>Number(x.theme===previous.theme)*2+Number(x.orientation===previous.orientation)
+ return candidates.reduce((best,x)=>!best||score(x)>score(best)?x:best,null)
+}
+
 // Only the destination owns the view ID. Use matching dimensions, never the
 // origin's ID, to carry a preference across a transition.
 export function destination(screen,device,state,requested,previous={},source={}){
@@ -16,8 +21,7 @@ export function destination(screen,device,state,requested,previous={},source={})
  const d=explicit?.device||(available.includes(device)?device:available[0]||device||'Desktop')
  const s=explicit?.state||state||initialState(screen,d)
  const candidates=variants(screen,d,s)
- const score=x=>Number(x.theme===previous.theme)*2+Number(x.orientation===previous.orientation)
- const chosen=explicit||candidates.reduce((best,x)=>!best||score(x)>score(best)?x:best,null)
+ const chosen=explicit||preferredVariant(candidates,previous)
  const differences=[]
  if(requested&&!explicit)differences.push('Requested variant unavailable')
  if(source.platformId&&screen.platformId&&screen.platformId!==source.platformId)differences.push('Target changed')

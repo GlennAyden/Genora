@@ -85,7 +85,7 @@ function Hotspots({actions,run,label,show}){
   {actions.map((action,i)=>{
    const h=action.hotspot
    if(!h)return null
-   return <button key={action.id||i} className="prototype-hotspot" data-action-id={action.id} aria-label={label(action)} title={label(action)}
+   return <button key={action.id||i} className="prototype-hotspot" data-action-id={action.id} data-choice-index={i} aria-label={label(action)} title={label(action)}
     style={{left:h.x+'%',top:h.y+'%',width:h.width+'%',height:h.height+'%'}}
     onPointerDown={e=>e.stopPropagation()} onClick={()=>run(action)}>
     <span aria-hidden="true">{i+1}</span>
@@ -167,7 +167,7 @@ export function Prototype({m,screen,view,actions,navigate,flow,goStep,steps,scre
      {hasSpots&&<label><input type="checkbox" checked={show} onChange={e=>toggle(e.target.checked)}/> Show hotspots</label>}
     </div>
     <div className="prototype-buttons" role="group" aria-label="Actions">
-     {actions.length?actions.map((t,i)=><button key={t.id||i} onClick={()=>run(t)}>
+     {actions.length?actions.map((t,i)=><button key={t.id||i} data-prototype-choice={i} aria-label={label(t)} onClick={()=>run(t)}>
       <span aria-hidden="true">{i+1}</span>{label(t)}
      </button>):<p role="status">{stop}</p>}
     </div>

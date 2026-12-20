@@ -72,24 +72,65 @@ export function validateTargetEvidence(m,nodes){
  }
 }
 
+// Date.parse handles the zone but loses fractional digits after milliseconds.
+const tail=value=>/\.(\d{3})(\d+)(?:Z|[+-])/.exec(value)?.[2].replace(/0+$/,'')||''
+
+export function afterInstant(at,other){
+ const a=Date.parse(at),b=Date.parse(other)
+ return a>b||a===b&&tail(at)>tail(other)
+}
+
+// The last contradictory instant remains relevant even if a later run claims success.
+export function conflictCutoffs(runs){
+ const seen=new Map(),latest=new Map()
+ const scope=r=>JSON.stringify([r.caseId,key(r),r.revision])
+ for(const r of runs||[]){
+  const owner=scope(r),instant=JSON.stringify([owner,Date.parse(r.at),tail(r.at)])
+  if(!seen.has(instant))seen.set(instant,r.result)
+  else if(seen.get(instant)!==r.result&&(!latest.has(owner)||afterInstant(r.at,latest.get(owner))))latest.set(owner,r.at)
+ }
+ return r=>latest.get(scope(r))
+}
+
 // Keep the historical environment-only output shape when the test is unscoped.
 export function caseRows(m){
  const latest=new Map(),targeted=!!m.targets?.length
+ let declared
  for(const r of m.runs||[]){
   if(!latest.has(r.caseId))latest.set(r.caseId,new Map())
   const runs=latest.get(r.caseId),id=targeted?key(r):r.environment
-  const prev=runs.get(id)
-  if(!prev||Date.parse(prev.at)<=Date.parse(r.at))runs.set(id,r)
+  const prev=runs.get(id),at=Date.parse(r.at)
+  if(!prev||prev.at<at)runs.set(id,{at,items:[r]})
+  else if(at===prev.at){
+   const old=tail(prev.items[0].at),next=tail(r.at)
+   if(next>old)prev.items=[r]
+   else if(next===old)prev.items.push(r)
+  }
+ }
+ function resolve(group){
+  if(!group)return {run:undefined}
+  const all=group.items
+  if(all.length===1)return {run:all[0]}
+  const current=m.testing?.revision&&all.filter(r=>r.revision===m.testing.revision)
+  const tied=current?.length?current:all
+  // A stable representative for equivalent results is not a claim about chronology.
+  const ids=tied.map(r=>r.id).sort()
+  if(tied.some(r=>r.revision!==tied[0].revision))return {run:undefined,ambiguousRevisionIds:ids}
+  if(tied.some(r=>r.result!==tied[0].result))return {run:undefined,conflictIds:ids}
+  const batches=m.testing?.batches
+  declared??=new Set(Array.isArray(batches)?batches.flatMap(b=>b?.runIds||[]):[])
+  const representative=ids.find(id=>declared.has(id))||ids[0]
+  return {run:tied.find(r=>r.id===representative)}
  }
  return c=>{
   const rows=latest.get(c.id)||new Map()
   if(targeted&&c.targets?.length)return c.targets.map(entry=>{
    const scope=tuple(entry)
-   return {...scope,run:rows.get(key(scope)),required:true}
+   return {...scope,...resolve(rows.get(key(scope))),required:true}
   })
-  const environments=new Set([...(c.environments||[]),...[...rows.values()].map(r=>r.environment)])
+  const environments=new Set([...(c.environments||[]),...[...rows.values()].map(group=>group.items[0].environment)])
   return [...environments].map(environment=>({
-   environment,run:rows.get(targeted?key({environment}):environment),
+   environment,...resolve(rows.get(targeted?key({environment}):environment)),
    required:!c.environments?.length||c.environments.includes(environment)
   }))
  }

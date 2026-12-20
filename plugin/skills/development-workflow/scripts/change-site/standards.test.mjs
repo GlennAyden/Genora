@@ -109,3 +109,14 @@ test('old alias retained at input, invalid deployment code fails only in opt-in 
  delete m.standardsVersion
  assert.doesNotThrow(()=>compile(m))
 })
+
+test('35-12 lifecycle checks do not allow jumping from proposed to released',()=>{
+ const m=example()
+ m.features[0].lifecycle='Proposed'
+ m.events=[{id:'CHG-001',name:'Stage',at:'2026-01-01T00:00:00Z',affectedIds:[record.id],
+  fromStage:'Proposed',toStage:'Released',reason:'Review'}]
+ assert.throws(()=>validate(m),/transisi/)
+ m.events[0].toStage='Defined'
+ assert.equal(validate(m).stages.get(record.id),'Defined')
+ assert.equal(m.features[0].lifecycle,'Proposed')
+})

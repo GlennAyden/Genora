@@ -2,12 +2,12 @@ import React,{useMemo,useState} from 'react'
 import {prototypeMessage,views} from './canvas-model.mjs'
 import {hasPrototypeFlow,prototypeLabel} from './prototype-panel.jsx'
 import {Time} from './studio-time.jsx'
-import {guidance,reviewFrames,sharedFrames,variantName,designTab} from './experience-preview.mjs'
+import {guidance,reviewFrames,sharedFrames,variantName,designTab,previewSources} from './experience-preview.mjs'
 import {screenLink} from './experience-model.mjs'
 import {assetRows} from './experience-resources.mjs'
 import {DesignLinks,Filmstrip} from './design-controls.jsx'
-import {ImageViewer} from './design-viewer.jsx'
-import {Compare,Switch} from './design-compare.jsx'
+import {PreviewDevices,PreviewGallery} from './preview-gallery.jsx'
+import {Compare} from './design-compare.jsx'
 import './design-review.css'
 
 const labels={missing:'Incomplete',stale:'Outdated',incompatible:'Incompatible',provisional:'Provisional',ready:'Comparable'}
@@ -52,8 +52,8 @@ function Prompt({a,v,message}){
  </div>
 }
 
-function Guidance({a,v,hybrid,tab,choose,onVariant,frames}){
- const other=!frames.length&&views(a).find(t=>reviewFrames(t).frames.length)
+function Guidance({a,v,hybrid,tab,choose,onVariant,frames,reviewInSummary}){
+ const other=!frames.length&&views(a).find(t=>tab==='Preview'?previewSources(t).length:reviewFrames(t).frames.length)
  const hasOptions=!!a.options?.length
  const needDesign=!v.design
  const missing=!frames.length||tab==='Compare'&&frames.length<2
@@ -63,7 +63,7 @@ function Guidance({a,v,hybrid,tab,choose,onVariant,frames}){
  return <div className={'dr-result'+(missing?' dr-empty':'')} role="status">
   {missing&&<b>{!frames.length?'No preview for this variant':'Another image is needed for comparison'}</b>}
   {notes.map(text=><p key={text}>{text}</p>)}
-  {needDesign&&hasOptions&&<button onClick={()=>choose('Exploration')}>Review options →</button>}
+  {needDesign&&hasOptions&&!reviewInSummary&&<button onClick={()=>choose('Exploration')}>Review options →</button>}
   {other&&<button onClick={()=>onVariant(other)}>Show {variantName(other)||other.id} →</button>}
   {missing&&!(needDesign&&hasOptions)&&<Prompt {...{a,v,message:action}}/>}
  </div>
@@ -87,27 +87,54 @@ function Assets({assets,a,v,info,onVariant}){
  </>
 }
 
-function Preview({frames,info}){
- const [i,select]=useState(0)
- const current=info[frames[i]||frames[0]]
- const names=frames.map(f=>info[f].title)
- return <>
-  {frames.length>1&&<Switch items={names} value={current.title} choose={x=>select(names.indexOf(x))} label="Preview source"/>}
-  <ImageViewer key={current.field} items={[current]}/>
- </>
+function PreviewSummary({a,v,d,s,context,frames,info,status,progress,guide,decision,onReview,children}){
+ const alert=!v.design||['incompatible','stale'].includes(v.comparison?.state)
+ const showAction=frames.length>0&&alert
+ return <div className="pv-summary">
+  <div className="pv-evidence">{status}{progress}
+   {onReview&&<button type="button" className="pv-review-options" onClick={onReview}>Review options <span aria-hidden="true">→</span></button>}
+  </div>
+  {showAction&&guide}
+  {children}
+  <div className="pv-summary-bottom">
+   <details className="dr-info">
+    <summary>Design details</summary>
+    <div className="pv-details">
+     <dl>
+      <dt>Screen</dt><dd>{[a.id,a.route].filter(Boolean).join(' · ')}</dd>
+      <dt>Variant</dt><dd>{[context,v.id].filter(Boolean).join(' · ')}</dd>
+      {v.note&&<><dt>Note</dt><dd>{v.note}</dd></>}
+      {decision&&<><dt>Decision</dt><dd>{decision}</dd></>}
+      {frames.length>0&&!showAction&&<><dt>Evidence</dt><dd>{guide}</dd></>}
+     </dl>
+     {frames.length>0&&<div className="pv-files">
+      {frames.map(k=><div key={k}>
+       <span>{info[k].title}{info[k].detail&&<small>{info[k].detail}</small>}</span>
+       <a href={v[k]} target="_blank" rel="noreferrer" aria-label={'Open original · '+info[k].title}>Open original ↗</a>
+      </div>)}
+     </div>}
+    </div>
+   </details>
+   <DesignLinks {...{a,v,d,s}}/>
+  </div>
+ </div>
 }
 
-export function DesignReview({m,a,v,d,s,onVariant,children}){
+export function DesignReview({m,a,v,d,s,onVariant,decision,children}){
  const [requested,setTab]=useState(()=>new URLSearchParams(location.search).get('xp_design'))
  const tab=designTab(requested,a,v)
  const assets=useMemo(()=>assetRows(m),[m])
- const {frames}=reviewFrames(v)
+ const preview=tab==='Preview'
+ const exploring=tab==='Exploration'&&!!a.options?.length
+ const reviewInSummary=preview&&a.designPhase==='Awaiting Selection'&&!!a.options?.length
+ const frames=preview?previewSources(v):reviewFrames(v).frames
  const target=m.targets?.find(x=>x.id===a.platformId)
  const hybrid=hasPrototypeFlow(a),report=v.comparison
  const label=report?.verified?'Verified':labels[report?.state]||'Incomplete'
  const approved=a.designStatus==='Approved'
  const item=(field,title,detail)=>({field,title,detail,src:v[field]})
  const info={
+  before:item('before','Previous design'),
   design:item('design',approved?'Approved design':'Reference design',
    [a.approval?.optionId&&'Option '+a.approval.optionId,v.designRevision?.slice(0,12)].filter(Boolean).join(' · ')),
   prototypeImage:item('prototypeImage','Code prototype',[prototypeLabel(a),a.codePrototype?.revision].filter(Boolean).join(' · ')),
@@ -124,18 +151,38 @@ export function DesignReview({m,a,v,d,s,onVariant,children}){
  const context=[target?.name||a.platformId,variantName({...v,device:v.device||d,state:v.state||s}),v.width&&v.height&&v.width+' × '+v.height].filter(Boolean).join(' · ')
  const key=[a.id,d,s,v.id].join('/')
  const panel=name=>({role:'tabpanel',id:'panel-'+name,'aria-labelledby':'dr-'+name,hidden:tab!==name})
- return <div className="design-review" data-portrait={tab==='Preview'&&!!frames.length&&(v.orientation==='portrait'||v.height>v.width)}>
-  <div className="dr-top">
-   <div><h2>{a.name||a.id}</h2><small>{context}</small></div>
-   <Progress key={a.id} stages={m.content?.designStages||[]} phase={a.designPhase}/>
-  </div>
-  <TabBar active={tab} choose={choose}/>
-  <div className="dr-status">
+ const progress=<Progress key={a.id} stages={m.content?.designStages||[]} phase={a.designPhase}/>
+ function selectView(value){
+  if(preview&&requested!=='Preview')choose('Preview')
+  onVariant(value)
+ }
+ function reviewOptions(){
+  choose('Exploration')
+  requestAnimationFrame(()=>{
+   const target=document.getElementById('dr-Exploration')
+   target?.focus({preventScroll:true})
+   target?.scrollIntoView({block:'start',inline:'nearest'})
+  })
+ }
+ const guide=<Guidance key={key} {...{a,v,tab,choose,onVariant:selectView,hybrid,frames,reviewInSummary}}/>
+ const status=<div className="dr-status">
    <span>Design <b>{v.design?(approved?'Approved':'Reference'):a.options?.length?'Options available':'No reference'}</b></span>
    {hybrid&&<span>Prototype <b>{prototypeLabel(a)}</b></span>}
-   <span>Evidence <b data-pass={!!report?.verified}>{label}</b></span>
-   {v.captured&&<span>Captured <span><Time at={v.captured}/></span></span>}
+   <span>Evidence <b data-pass={!!report?.verified} data-evidence={report?.state||'missing'}>{label}</b></span>
+   {v.captured&&<span>Captured <Time at={v.captured}/></span>}
   </div>
+ const assetNotes=<Assets {...{assets,a,v,info,onVariant:selectView}}/>
+ return <><div className="design-review" data-preview={preview} data-exploring={exploring}>
+  {!preview&&!exploring&&<div className="dr-top">
+   <div><h2>{a.name||a.id}</h2><small>{context}</small></div>
+   {progress}
+  </div>}
+  <div className="dr-tab-line">
+   <TabBar active={tab} choose={choose}/>
+   {preview&&<PreviewDevices {...{a,d,s,onVariant:selectView}}/>}
+   {exploring&&progress}
+  </div>
+  {tab==='Compare'&&status}
   <div {...panel('Exploration')}>
    {a.options?.length?children:tab==='Exploration'&&<div className="dr-result dr-empty">
     <b>{approved?'Design already selected':'No design options for this screen'}</b>
@@ -144,24 +191,30 @@ export function DesignReview({m,a,v,d,s,onVariant,children}){
      <Prompt {...{a,v}} message="Map the screen and states, then prepare three visual alternatives A/B/C for review. Keep the existing design until selection."/></>}
    </div>}
   </div>
-  {tab!=='Exploration'&&<>
-   <Guidance key={key} {...{a,v,tab,choose,onVariant,hybrid,frames}}/>
-   <Assets {...{assets,a,v,info,onVariant}}/>
-  </>}
   <div {...panel('Preview')}>
-   {tab==='Preview'&&frames.length>0&&<Preview key={key} {...{frames,info}}/>}
+   {preview&&<>
+    <PreviewGallery key={a.id} project={m.review?.id||m.id||m.title} {...{a,d,s,v,info,onVariant:selectView}}>{guide}</PreviewGallery>
+    <PreviewSummary {...{a,v,d,s,context,frames,info,status,progress,guide,decision}} onReview={reviewInSummary?reviewOptions:null}>{assetNotes}</PreviewSummary>
+   </>}
   </div>
+  {tab==='Compare'&&<>{guide}{assetNotes}</>}
   <div {...panel('Compare')}>
    {tab==='Compare'&&frames.length>1&&<Compare key={key} {...{v,frames,info}}/>}
   </div>
-  <Filmstrip {...{a,v,onVariant}}/>
-  <div className="dr-foot">
-   <details className="dr-info"><summary>Design details</summary>
-    <p>{[a.id,a.route,v.id,v.note].filter(Boolean).join(' · ')}</p>
-    {frames.map(k=><div key={k}>{info[k].title} · <a href={v[k]} target="_blank" rel="noreferrer">Open original ↗</a> {info[k].detail}</div>)}
-   </details>
+  {tab==='Exploration'&&<div className="ex-footer">
+   {decision}
    <DesignLinks {...{a,v,d,s}}/>
-  </div>
- </div>
+  </div>}
+  {tab==='Compare'&&<>
+   <Filmstrip {...{a,v,onVariant}}/>
+   <div className="dr-foot">
+    <details className="dr-info"><summary>Design details</summary>
+     <p>{[a.id,a.route,v.id,v.note].filter(Boolean).join(' · ')}</p>
+     {frames.map(k=><div key={k}>{info[k].title} · <a href={v[k]} target="_blank" rel="noreferrer">Open original ↗</a> {info[k].detail}</div>)}
+    </details>
+    <DesignLinks {...{a,v,d,s}}/>
+   </div>
+  </>}
+ </div>{tab==='Compare'&&decision}</>
 }
 

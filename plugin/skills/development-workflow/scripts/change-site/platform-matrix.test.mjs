@@ -39,3 +39,20 @@ test('matrix through a clean CLI process accepts a legacy backend without adding
  mkdirSync(join(root,'.room'))
  assert.notEqual(invoke('matrix',root).status,0)
 })
+
+import {targetReadiness} from './target-readiness.mjs'
+import {targetReadiness as oldExport} from './overview-readiness.mjs'
+test('35-17 platform readiness is shared and does not infer distribution from runtime',()=>{
+ assert.equal(oldExport,targetReadiness)
+ assert.deepEqual(platformMatrix({}).targets,[])
+ const m={targets:[{id:'A',platform:'android',name:'App'}],
+  releases:[{id:'R',environment:'QA',platformId:'A',status:'Ready'}],
+  content:{environmentResults:[{runId:'RUN',platformId:'A',result:'passed',required:true}],
+   technical:[{point:32,items:[{id:'RUN',level:'verified'}]},{point:33,items:[{id:'R',level:'issue'}]}]}}
+ const {platforms}=targetReadiness(m)
+ assert.equal(platforms[0].state,'Evidence verified')
+ assert.equal(platforms[0].evidence[0].level,'issue')
+ assert.deepEqual(platformMatrix(m).targets[0].evidence,platforms[0].evidence)
+ m.content.findings=[{id:'F',platformId:'A',state:'Open',blocking:true}]
+ assert.equal(platformMatrix(m).targets[0].state,'Blocked')
+})

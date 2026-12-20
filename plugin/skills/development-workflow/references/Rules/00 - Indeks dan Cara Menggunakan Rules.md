@@ -21,6 +21,8 @@ Aturan ini merupakan kesepakatan kerja sesi. Berlaku sesuai jenis, dampak, dan o
 
 ## Sumber aturan
 
+Jika ada perbedaan, ikuti [penilaian konflik](<06 - Klarifikasi dan Pengambilan Keputusan.md#bila-aturan-tampak-bertentangan>).
+
 Aturan lengkap berada pada Rules 01–07 sesuai topiknya. Indeks, canvas, dan AGENTS hanya memberi penunjuk atau pengingat singkat. Template menyimpan isian pekerjaan; contoh tidak menjadi sumber aturan baru.
 
 Tentukan jumlah dan isi dokumen menurut [alur aktif dan padanan lama](../Studio.md#routing-konteks-dan-template). Ikuti [protokol baca](../Context.md). Keputusan mempertahankan versi atau memilih PATCH, MINOR dan MAJOR mengikuti [aturan versi aplikasi](../Versioning.md). Revisi dokumen lama mengikuti [panduan versioning](<../Rancangan Room/06 - Versioning Dokumentasi Perubahan.md>).

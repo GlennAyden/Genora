@@ -1,83 +1,12 @@
-import {closeSync,constants,fstatSync,lstatSync,openSync,readdirSync,readFileSync,realpathSync} from 'node:fs'
-import {basename,dirname,join,resolve} from 'node:path'
-import {domains} from './document-sources.mjs'
+import {dirname,join} from 'node:path'
+import {projectRoot,stat,read} from './project-detection.mjs'
+export {detectProject} from './project-detection.mjs'
 import {projectDestination} from './project-destination.mjs'
 import {replace} from './project.mjs'
 import {checksum,durable,vault} from './checkpoints.mjs'
 
-const stat=file=>lstatSync(file,{throwIfNoEntry:false})
-const safeDir=dir=>{
- const s=stat(dir)
- if(!s?.isDirectory()||s.isSymbolicLink())throw Error('Select a real project directory without a link.')
- return realpathSync(dir)
-}
-function projectRoot(input){
- const dir=safeDir(resolve(input))
- return basename(dir)==='.room'?dirname(dir):dir
-}
-function read(file,entry){
- if(!entry.isFile()||entry.nlink!==1||entry.size>1024*1024)throw Error('Expected a small, unshared regular file.')
- const fd=openSync(file,constants.O_RDONLY|(constants.O_NOFOLLOW||0))
- try{
-  const s=fstatSync(fd)
-  if(!s.isFile()||s.nlink!==1||s.dev!==entry.dev||s.ino!==entry.ino||s.size!==entry.size)
-   throw Error('Source changed. Inspect it before retrying.')
-  return readFileSync(fd)
- }finally{closeSync(fd)}
-}
-
-const metadata=/^(?:~~~+|```+)(?:genora|gramework)-(?:data|canvas|baseline)\b/m
-const scaffold=/^(?:\.git|\.github|\.gitignore|\.gitattributes|\.editorconfig|\.vscode|\.idea|\.DS_Store|AGENTS\.md|README(?:\.md)?|LICEN[CS]E(?:\.(?:md|txt))?)$/i
-
-// A short list of established source locations keeps discovery independent
-// of project size. Do not treat application READMEs as competing models.
-function sourceKind(dir,room=false){
- const files=readdirSync(dir,{withFileTypes:true})
- const json=files.find(e=>e.name==='studio.json')
- if(json)return json.isFile()?'legacy':'ambiguous'
- let domainCount=0,marker=false
- for(const item of files){
-  const name=item.name.toLowerCase()
-  if(name!=='index.md'&&!domains.some(d=>name===d+'.md'))continue
-  if(!item.isFile())return 'ambiguous'
-  if(name!=='index.md')domainCount++
-  const file=join(dir,item.name)
-  try{
-   const text=read(file,stat(file)).toString('utf8').replace(/^\uFEFF/,'')
-   if(metadata.test(text)){
-    if(name==='index.md'&&/"schemaVersion"\s*:\s*1\b/.test(text)&&/genora-data\b/.test(text))return 'genora'
-    marker=true
-   }
-  }catch{return 'ambiguous'}
- }
- if(marker||domainCount>=2||room&&files.some(e=>e.isFile()&&/\.md$/i.test(e.name)))return 'legacy'
- return room?'ambiguous':null
-}
-
-export function detectProject(input){
- const root=projectRoot(input)
- const candidates=[]
- for(const dir of [root,join(root,'.room'),join(root,'docs')]){
-  const entry=stat(dir)
-  if(!entry)continue
-  const room=basename(dir)==='.room'
-  if(!entry.isDirectory()||entry.isSymbolicLink()){
-   if(room)candidates.push({source:dir,kind:'ambiguous'})
-   continue
-  }
-  const kind=sourceKind(dir,room)
-  if(kind)candidates.push({kind,source:dir})
- }
- const unresolved=candidates.length>1||candidates[0]?.kind==='ambiguous'
- if(unresolved)return {kind:'ambiguous',root,source:null,candidates,reason:'Select the intended source explicitly. Resolve linked, unreadable or incomplete project folders first.'}
- if(candidates.length)return {root,...candidates[0],candidates,reason:'Read the existing source in place.'}
- const existing=readdirSync(root).some(name=>!scaffold.test(name))
- return {root,kind:existing?'existing':'new',source:null,candidates,
-  reason:existing?'Inspect the permitted source inventory before creating documents.':'Only project setup files were found.'}
-}
-
 const start='<!-- genora:workflow -->',end='<!-- /genora:workflow -->'
-const guide=[
+const previousGuide=[
  start,
  '## Genora project workflow',
  '',
@@ -91,10 +20,17 @@ const guide=[
  end
 ].join('\n')
 
+// Add guidance only to newly installed blocks. Recognize pristine older blocks without rewriting them.
+const guide=previousGuide.replace('4. Complete each task',[
+ '4. Record the goal immediately and revise the same draft during discussion. Review relevant gaps and tradeoffs. Ask only material questions, respect declined options and stop exploring when asked.',
+ '5. After scope agreement is recorded, map affected layers and prepare the roadmap and visuals. Start authorized development as soon as both are ready. Respect planning-only and design decisions.',
+ '6. Complete each task'
+].join('\n')).replace('5. Before completion','7. Check integration, update the project and verify each phase before continuing automatically within scope. Validate the original goal at the end. Before completion')
+
 function merge(original){
  const clean=original.replace(/\r\n/g,'\n')
  if(/<!--\s*\/?genora:workflow\b/i.test(clean)){
-  if(clean.split(start).length!==2||clean.split(end).length!==2||!clean.includes(guide)||
+  if(clean.split(start).length!==2||clean.split(end).length!==2||(!clean.includes(guide)&&!clean.includes(previousGuide))||
     clean.match(/<!--\s*\/?genora:workflow\b/ig)?.length!==2)
    throw Error('Genora instruction block changed or duplicated. Preserve local edits and reconcile the block before retrying.')
   return original

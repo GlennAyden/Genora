@@ -1,4 +1,5 @@
 import React,{useLayoutEffect,useMemo,useRef,useState} from 'react'
+import {integrationLink} from './engineering-route.mjs'
 import {directory} from './directory.mjs'
 import {registryModel,typeOf} from './registry-model.mjs'
 import {registryTab,simulationTarget} from './registry-tools.mjs'
@@ -137,11 +138,20 @@ export function Simulation({m,go}){
    </div>
    {point&&point!=='26'&&fields.action!=='baseline'&&<p className="si-context" role="status">{result.change.assumption}</p>}
    {has('26')&&<Editor {...{model,id,fields,change:result.change,update,choose,reset,input}}/>}
+   {result.columns.length>0&&<article data-column-simulation="">
+    <h3>Column impact · Simulation only</h3>
+    <p>Recorded consumers remain in scope. Static links may be incomplete.</p>
+    {result.columns.map(row=><details key={row.field}>
+     <summary>{row.change} · {row.field} · {row.total??'Unknown'} consumers</summary>
+     <p>{row.status} {row.id&&<a href={integrationLink({tab:'flow',q:row.id})}>Trace all links →</a>}</p>
+     {row.consumers.map(item=><p key={item.id}><a href={integrationLink({tab:'flow',q:item.id})}>{item.label}</a> · {item.distance} steps · {item.relation} · {item.confidence}</p>)}
+    </details>)}
+   </article>}
    <div className="si-stats" aria-label="Mapped scope">
     {[[direct,'Direct','28'],[scope.chain.length-direct,'Indirect','28'],[scope.gates.length,'Features','30'],[scope.tests.length,'Linked tests','29']].map(([count,label,key])=>
      <React.Fragment key={label}>{tab(key,<><b>{count}</b>{label}</>,'si-stat',key==='28'?label.toLowerCase():'')}</React.Fragment>)}
    </div>
-   {empty&&<article className="si-empty"><h2>Limited mapping</h2><p>No consumers, linked tests or feature assessments are mapped. Other dependencies may exist.</p><Record model={model} id={id}/></article>}
+   {empty&&<article className="si-empty"><h2>Limited mapping</h2><p>No consumers, linked tests or feature assessments are mapped in the registry. Static column references are listed separately.</p><Record model={model} id={id}/></article>}
    {!point&&!empty&&<div className="si-line si-next"><Record id={id} model={model}/><a href={props.graph}>Focus in graph →</a></div>}
    {!empty&&point==='25'&&<Impact {...props}/>}
    {has('27')&&(!empty||result.proposed)&&<Compatibility {...props}/>}

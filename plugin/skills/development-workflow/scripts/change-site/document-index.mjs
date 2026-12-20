@@ -1,4 +1,5 @@
 // Build only. Reuse resolved link tokens, project IDs, change packages and Health.
+import {isMermaid} from './document-pages.mjs'
 const unique=values=>[...new Set(values.filter(Boolean))]
 function groups(rows,key){
  const map=new Map()
@@ -10,9 +11,11 @@ function groups(rows,key){
  return map
 }
 function readPage(page,byURL){
+ let diagramCount=0
  let section={anchor:'',heading:'',text:[]}
  const sections=[section],links=new Set(),broken=new Set()
  for(const [i,token] of page.tokens.entries()){
+  if(isMermaid(token))diagramCount++
   if(token.type==='heading_open'){
    const anchor=token.attrGet('id')
    section={anchor,heading:page.headings.get(anchor)||'',text:[]}
@@ -31,7 +34,7 @@ function readPage(page,byURL){
   }
   if(['fence','code_block'].includes(token.type)&&! /^(?:genora-|gramework-|mermaid\b)/i.test(token.info?.trim()||''))section.text.push(token.content)
  }
- return {links:[...links],broken:[...broken],sections:sections.map(s=>({...s,text:s.text.join(' ').replace(/\s+/g,' ').trim()})).filter(s=>s.heading||s.text)}
+ return {diagramCount,links:[...links],broken:[...broken],sections:sections.map(s=>({...s,text:s.text.join(' ').replace(/\s+/g,' ').trim()})).filter(s=>s.heading||s.text)}
 }
 const docTypes={proposal:'Proposal',plan:'Plan',review:'Review',brief:'Brief',requirements:'Requirements',investigation:'Investigation',design:'Design',validation:'Validation',summary:'Summary'}
 export function documentIndex(m,pages){
@@ -46,7 +49,7 @@ export function documentIndex(m,pages){
  const references=new Map()
  const index=m.docs.map((doc,i)=>{
   const {id,url,file,title,label,path,hash}=doc
-  const {sections,links,broken}=readPage(pages[i],byURL)
+  const {sections,links,broken,diagramCount}=readPage(pages[i],byURL)
   for(const to of links)if(to!==id){
    if(!references.has(to))references.set(to,[])
    references.get(to).push(id)
@@ -68,7 +71,7 @@ export function documentIndex(m,pages){
   const date=pages[i].front
   const value=date?.match(/^(?:updatedAt|updated|last_updated):\s*["']?(\d{4}-\d{2}-\d{2})(?:T[^\s"']+)?["']?\s*$/mi)?.[1]
   const updated=value&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().startsWith(value)?value:undefined
-  return {id,url,file,title,label,lang:doc.lang,path,collection,type,domain,change,sections,health,reasons,hasHealthCheck:problems.length>0,features,updated,revision:hash?.slice(0,12)}
+  return {id,url,file,title,label,lang:doc.lang,path,collection,type,domain,change,sections,diagramCount,health,reasons,hasHealthCheck:problems.length>0,features,updated,revision:hash?.slice(0,12)}
  })
  for(const d of index)d.referencedBy=references.get(d.id)||[]
  const features=Object.fromEntries((c.features||[]).map(f=>[f.id,f.name||f.id]))

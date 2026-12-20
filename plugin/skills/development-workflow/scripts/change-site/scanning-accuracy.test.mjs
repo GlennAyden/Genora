@@ -141,3 +141,12 @@ test('HTTP discovery includes scheduled jobs, server pages and multi-operation a
  assert.deepEqual(s.operationConflicts,[])
  assert.ok(s.relationships.filter(x=>['P','J','O'].includes(x.id)).every(x=>x.basis==='action ID'))
 })
+
+test('deployment configuration at the root is shared and SQL in drizzle is inventoried without inferring deployment',t=>{
+ const root=fixture(t,{'vercel.json':'{}','web/index.html':'<main/>','apps/tasks/drizzle/0000_init.sql':'CREATE TABLE notes(id int);','apps/tasks/src/main.jsx':'const Page=()=>null'})
+ const {boundaries}=scanProject(root,{products:['all']}).products
+ assert.equal(boundaries.find(b=>b.root==='.').kind,'shared')
+ assert.deepEqual(boundaries.find(b=>b.root==='apps/tasks').roots.database,['apps/tasks/drizzle'])
+ writeFileSync(join(root,'index.html'),'Root site')
+ assert.equal(scanProject(root,{products:['all']}).products.boundaries.find(b=>b.root==='.').kind,'application')
+})

@@ -1,3 +1,4 @@
+import {archivedRoute} from './route-source.mjs'
 const eventName=/^(?:on[A-Z][\w$]{0,52}|action|formAction)$/
 const safeTag=/^[A-Za-z][\w-]{0,63}$/
 const appPage=/(?:^|\/)app\/(?:.*\/)?page\.[cm]?[jt]sx?$/
@@ -48,7 +49,7 @@ export function registeredHandlers(ctx,active,nodes,observations,limits){
   const confidence=r.policyOnly||r.confidence==='candidate'?'candidate':'observed'
   const prior=registrations.get(group)
   if(prior===null)continue
-  if(!prior)registrations.set(group,{registerStart,item:{id,path,method,route,line,confidence}})
+  if(!prior)registrations.set(group,{registerStart,item:{id,path,method,route,line,confidence,...r.framework?{framework:r.framework}:{},...r.middleware?{middleware:r.middleware}:{}}})
   else if(prior.item.id!==id||prior.registerStart!==registerStart||prior.item.line!==line){
    limits.add('Multiple HTTP registrations share a route and method. Review the handler manually.')
    registrations.set(group,null)
@@ -91,7 +92,7 @@ export function flowRoles(ctx,nodes,limits,registered=[]){
    const kind=boundary==='use client'?'client-component':entry?'server-component':'component'
    return {id,role:kind,...entry?{entry:true}:primary?{defaultComponent:true}:{}}
   }
-  if(handlers.has(id)||row.exported&&verb.test(name)&&httpRoute.test(path))return {id,role:'handler'}
+  if(handlers.has(id)||row.exported&&verb.test(name)&&httpRoute.test(path)&&!archivedRoute(path))return {id,role:'handler'}
  }
  // Only attribute the binding itself. An inline function owns its own
  // calls. A handler factory call does not identify the returned function.
@@ -111,16 +112,21 @@ export function flowRoles(ctx,nodes,limits,registered=[]){
    expr=expr.expression.expression
    possible=true
   }
-  const target=resolveExpression(expr)
-  if(!target?.id||!nodes.has(target.id)||target.declarationOnly||!['function','arrow','method'].includes(target.kind))
-   return {...item,confidence:'unmapped'}
-  if(target.path!==n.getSourceFile().fileName&&!ts.isExternalModule(nodes.get(target.id).getSourceFile()))
-   return {...item,confidence:'unmapped'}
+  const target=callback(expr,n)
+  if(!target)return {...item,confidence:'unmapped'}
   // A subsequent spread or repeated property can replace a static handler.
   const props=n.parent.properties
   if(props.length>128||props.some(p=>p.pos>n.pos&&(ts.isJsxSpreadAttribute(p)||p.name?.text===name)))possible=true
   handlers.add(target.id)
   return {...item,to:target.id,confidence:possible?'candidate':'observed'}
  }
- return {event,role}
+ function callback(expr,n){
+  const target=resolveExpression(expr)
+  if(!target?.id||!nodes.has(target.id)||target.declarationOnly||!['function','arrow','method'].includes(target.kind))
+   return
+  if(target.path!==n.getSourceFile().fileName&&!ts.isExternalModule(nodes.get(target.id).getSourceFile()))
+   return
+  return target
+ }
+ return {event,role,callback}
 }

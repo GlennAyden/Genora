@@ -54,7 +54,7 @@ def matrix_status(reports, candidate):
         if node == "22.12.0":
             matched.add("minimum")
         if (node == "24.16.0" and isinstance(host, dict) and host.get("current") == candidate["version"]
-                and host.get("previous") == ("4.2.0" if candidate["version"] in {"4.2.1", "4.3.0", "4.3.1", "4.4.0"} else "4.0.1")
+                and host.get("previous") == ("4.2.0" if candidate["version"] in {"4.2.1", "4.3.0", "4.3.1", "4.4.0", "4.5.0"} else "4.0.1")
                 and all(host.get(k) is True for k in ("rollback", "resume", "uninstall", "examplePlan"))):
             matched.add("primary")
     return problems + ["Missing matrix " + name for name in sorted({"minimum", "primary"} - matched)]
@@ -62,7 +62,9 @@ def matrix_status(reports, candidate):
 
 def blockers(data, tree, matrices, review, github):
     result = []
-    if not tree["clean"]:
+    if tree.get("byteMismatch"):
+        result.append("Checkout bytes differ from Git. Check line endings and filters: " + ", ".join(tree["byteMismatch"]))
+    elif not tree["clean"]:
         result.append("Working tree differs from HEAD")
     if not github.get("verified"):
         result.append("GitHub installation unverified for this revision")

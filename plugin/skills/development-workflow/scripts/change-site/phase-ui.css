@@ -1,0 +1,12 @@
+.phase-reviews{display:grid;gap:6px;margin:10px 0 14px;min-width:0;font-size:var(--meta-size);line-height:1.5;overflow-wrap:anywhere}
+.phase-reviews .phase-review{margin:0;min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+.phase-reviews summary{cursor:pointer;min-height:40px;padding:10px 12px;color:var(--text)}
+.phase-reviews summary strong{color:var(--link)}
+.phase-reviews summary [data-phase-next]{display:block;color:var(--muted);margin:3px 0 0 16px}
+.phase-reviews [data-phase-status="blocked"]{border-inline-start:3px solid var(--input)}
+.phase-reviews :is(summary,a):focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.phase-reviews .phase-body{padding:0 14px 10px;display:grid;gap:6px}
+.phase-reviews [data-phase-check]{border-top:1px solid var(--line);padding-top:8px}
+.phase-reviews .phase-links{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;color:var(--muted)}
+.phase-reviews .phase-links a{max-width:100%;min-height:28px;display:inline-flex;align-items:center;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.phase-reviews .phase-links a{min-height:40px}}

@@ -8,6 +8,8 @@ import {Gallery} from './canvas-view.jsx'
 import {named,names} from './canvas-model.mjs'
 import {resultLabel} from './validation-model.mjs'
 import {RouteScope} from './route-scope.jsx'
+import {TaskOrigins} from './task-trace.jsx'
+import {PhaseReviews} from './phase-ui.jsx'
 
 function VisualCheck({a,v,s}){
  const items=['before','design','actual','diff'].map((k,i)=>({name:['Before','Reference','Implementation','Difference'][i],image:v[k]}))
@@ -103,6 +105,7 @@ function TestCases({m,focus,reset,query,search}){
      {c.info?.status&&<span className="tc-state" data-good={c.info.status==='Lulus'}>{statusLabel(c.info.status)}</span>}
     </div>
     <h2>{c.name}</h2>
+    <TaskOrigins m={m} id={c.id}/>
     <p>Target · {c.target}{c.target!==c.targetId&&' ('+c.targetId+')'}</p>
     <p>Expected result · {c.expected}</p>
     {!!c.info?.featureIds?.length&&<p>Features · {names(m.features,c.info.featureIds)}</p>}
@@ -196,6 +199,7 @@ export function TestingReview({m,g,filter}){
  const standalone=(m.evidence||[]).filter(e=>(!scope||scope.evidence.includes(e.id))&&!covered.has(e.id))
  const regression=<div id="regression" tabIndex={-1}><Findings m={model} onPick={pick}/></div>
  return <div className="tc-review">
+  <PhaseReviews m={m} change={g} filter={filter}/>
   <div id="coverage" data-focus="13" tabIndex={-1}><TestingCoverage m={model} g={g} filter={filter} onPick={pick}/></div>
   {g&&regression}
   <div id="evidence" tabIndex={-1} className="tc-cases">
